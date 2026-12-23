@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Burning Tires</title>
+  <link rel="stylesheet" href="/src/style.css" />
+</head>
+<body>
+<div id="stage">
+  <div id="app"></div>
+
+  <!-- Loading -->
+  <div id="loading" class="screen">
+    <div class="logo big"><span>BURNING</span><span class="accent">TIRES</span></div>
+    <div class="loadbar"><div id="loadfill"></div></div>
+    <div id="loadtext">Starting engines…</div>
+  </div>
+
+  <!-- Title screen -->
+  <div id="title" class="screen hidden">
+    <div class="logo"><span>BURNING</span><span class="accent">TIRES</span></div>
+    <div class="tagline">Street Racing League</div>
+    <nav class="title-menu">
+      <button id="continueBtn" class="tbtn primary-t"><b>Continue</b><small id="continueInfo"></small></button>
+      <button id="newBtn" class="tbtn"><b>New Career</b><small>Pick a Tier E starter car</small></button>
+      <button id="catalogBtn" class="tbtn"><b>Model Catalog</b><small>Every model &amp; animation</small></button>
+      <button id="settingsBtn" class="tbtn"><b>Settings</b><small>Display, graphics, sound, controls</small></button>
+      <button id="quitGameBtn" class="tbtn hidden"><b>Quit</b><small>Close Burning Tires</small></button>
+    </nav>
+    <div class="hint">Drag to rotate the car &middot; Mouse wheel to zoom</div>
+  </div>
+
+  <!-- Starter car -->
+  <div id="starter" class="screen hidden">
+    <div class="logo"><span>BURNING</span><span class="accent">TIRES</span></div>
+    <div class="tagline">Choose your first car</div>
+    <div class="car-title">
+      <button class="arrow" id="prevCar">&#9664;</button>
+      <div>
+        <div id="carName"></div>
+        <div id="carClass"></div>
+      </div>
+      <button class="arrow" id="nextCar">&#9654;</button>
+    </div>
+    <div class="panel">
+      <div class="panel-head"><span class="tier-badge" id="starterTier">E</span><span id="starterPI"></span></div>
+      <div class="stats" id="stats"></div>
+      <div class="label">Paint</div>
+      <div class="swatches" id="paints"></div>
+      <p class="blurb">You start with <b>$3,000</b> and a Tier E car. Win races to earn money, buy upgrades and new cars, and work your way up to Tier A.</p>
+      <div class="btnrow"><button id="starterBack" class="ghost">Back</button><button id="starterGo" class="primary">Start career</button></div>
+    </div>
+  </div>
+
+  <!-- Shop (garage / dealer / tuning) -->
+  <div id="shop" class="screen hidden">
+    <div class="shop-head">
+      <div class="shop-kind" id="shopKind"></div>
+      <div class="shop-name" id="shopName"></div>
+    </div>
+    <div class="money-tag" id="shopMoney"></div>
+    <div class="car-title shop-car">
+      <div>
+        <div id="shopCarName"></div>
+        <div id="shopCarSub"></div>
+      </div>
+    </div>
+    <div class="panel shop-panel">
+      <div class="tabs" id="shopTabs"></div>
+      <div class="tabpage" id="shopBody"></div>
+      <div id="shopFoot"></div>
+      <button id="shopLeave" class="ghost leave">Leave &middot; Esc</button>
+    </div>
+  </div>
+
+  <!-- Model catalog -->
+  <div id="catalog" class="screen hidden">
+    <aside class="cat-side">
+      <button id="catBack" class="cat-back">&#9664; Main menu</button>
+      <div class="cat-title">Model Catalog</div>
+      <div class="cat-count" id="catCount"></div>
+      <div id="catList"></div>
+    </aside>
+    <section class="cat-panel">
+      <div class="cat-head">
+        <div id="catName"></div>
+        <div id="catSub"></div>
+      </div>
+      <div class="cat-info" id="catInfo"></div>
+      <div class="cat-stats" id="catStats"></div>
+      <div id="catVariantWrap">
+        <div class="label">Variant</div>
+        <div class="chips" id="catVariants"></div>
+      </div>
+      <div class="label">Animations</div>
+      <div id="catAnims"></div>
+      <div id="catParams"></div>
+    </section>
+    <div class="cat-bottom">
+      <div class="cat-views" id="catViews"></div>
+      <div class="cat-tools">
+        <div class="seg" id="catLight"></div>
+        <div class="seg" id="catSpeed"></div>
+        <button class="tool" id="catWire">Wireframe</button>
+        <button class="tool active" id="catRotate">Auto-rotate</button>
+      </div>
+    </div>
+    <div class="cat-caption hidden" id="catCaption"><b></b><span></span></div>
+    <div class="cat-hint">Drag to orbit &middot; Right-drag to pan &middot; Wheel to zoom &middot; Esc to exit</div>
+  </div>
+
+  <!-- HUD -->
+  <div id="hud" class="hidden">
+    <div class="hud-world">
+      <div class="w-money" id="wMoney"></div>
+      <div class="w-clock"><span id="wClock"></span><small id="wDay"></small></div>
+      <div class="w-car">
+        <div class="w-carname"><span class="tier-badge" id="wTier">E</span><span id="wCar"></span><small id="wPI"></small></div>
+        <div class="w-health"><div id="wHealth"></div></div>
+        <div class="w-hlabel" id="wHealthText"></div>
+      </div>
+      <div class="w-gps hidden" id="wGps"></div>
+    </div>
+    <div class="race-health"><span>CAR</span><div class="w-health"><div id="rHealth"></div></div></div>
+    <div id="prompt" class="hidden"><div class="p-title" id="pTitle"></div><div class="p-sub" id="pSub"></div><div class="p-action" id="pAction"></div></div>
+    <div class="map-hint" id="mapHint">TAB &middot; Map</div>
+    <div class="hud-tl">
+      <div class="pos"><span id="hudPos">1</span><span class="of">/<span id="hudCount">6</span></span></div>
+      <div class="lap">LAP <span id="hudLap">1</span>/<span id="hudLaps">3</span></div>
+      <div class="times">
+        <div><span>LAP</span><b id="hudLapTime">0:00.000</b></div>
+        <div><span>BEST</span><b id="hudBest">--:--.---</b></div>
+        <div><span>TOTAL</span><b id="hudTotal">0:00.000</b></div>
+      </div>
+      <div id="board"></div>
+    </div>
+    <canvas id="minimap" width="440" height="440"></canvas>
+    <div class="hud-br">
+      <canvas id="tacho" width="560" height="560"></canvas>
+    </div>
+    <div id="countdown"></div>
+    <div id="message"></div>
+    <div id="wrongway">WRONG WAY</div>
+    <div id="drift"><div id="driftScore">0</div><div id="driftCombo">x1.0</div></div>
+    <div id="toasts"></div>
+    <div id="camLabel"></div>
+    <div id="copFlash"></div>
+    <div id="pursuit" class="pursuit hidden">
+      <div class="pur-title" id="purTitle">POLICE PURSUIT</div>
+      <div class="pur-sub" id="purSub"></div>
+      <div class="pur-bar"><div id="purFill"></div></div>
+      <div class="pur-bust"><span>BUSTED</span><div class="pur-bar red"><div id="purBust"></div></div></div>
+    </div>
+  </div>
+
+  <!-- Big map -->
+  <div id="bigmap" class="screen hidden">
+    <canvas id="bigmapCanvas"></canvas>
+    <div class="bm-side">
+      <div class="bm-title">City map</div>
+      <div class="bm-legend" id="bmLegend"></div>
+      <div class="bm-info" id="bmInfo">Click a marker to set your GPS route.</div>
+      <div class="bm-hint">Tab / Esc to close</div>
+    </div>
+  </div>
+
+  <!-- Wrecked overlay -->
+  <div id="wrecked" class="screen hidden">
+    <div class="wr-title">WRECKED</div>
+    <div class="wr-sub" id="wrSub"></div>
+  </div>
+
+  <!-- Event card -->
+  <div id="eventCard" class="screen dim hidden">
+    <div class="modal event-modal">
+      <div class="ev-top"><span class="tier-badge" id="evTier">E</span><span class="ev-diff" id="evDiff"></span></div>
+      <h2 id="evName"></h2>
+      <div class="ev-circuit" id="evCircuit"></div>
+      <canvas id="evTrack" width="420" height="220"></canvas>
+      <div class="ev-grid" id="evGrid"></div>
+      <div class="ev-police hidden" id="evPolice">🚨 Night race: the police will join the chase. Win, then lose them before the cooldown runs out to keep the prize. Stop next to a cop for 3 s and you are busted.</div>
+      <div class="ev-warn" id="evWarn"></div>
+      <div class="btnrow"><button id="evCancel">Cancel</button><button id="evStart" class="primary">Start race</button></div>
+    </div>
+  </div>
+
+  <!-- Settings -->
+  <div id="settings" class="screen dim hidden">
+    <div class="modal settings-modal">
+      <div class="set-head"><h2>Settings</h2><div class="tabs" id="setTabs"></div></div>
+      <div class="set-body" id="setBody"></div>
+      <div class="set-note" id="setNote"></div>
+      <div class="danger-zone" id="eraseWrap"><button id="eraseBtn" class="danger">Delete career save</button></div>
+      <div class="btnrow"><button id="settingsDefaults">Reset to defaults</button><button id="settingsClose" class="primary">Done</button></div>
+    </div>
+  </div>
+
+  <!-- Pause -->
+  <div id="pause" class="screen dim hidden">
+    <div class="modal">
+      <h2>Paused</h2>
+      <button id="resumeBtn" class="primary">Resume</button>
+      <button id="restartBtn">Restart race</button>
+      <button id="abandonBtn">Abandon race</button>
+      <button id="pauseSettingsBtn">Settings</button>
+      <button id="quitBtn">Save &amp; quit to title</button>
+    </div>
+  </div>
+
+  <!-- Results -->
+  <div id="results" class="screen dim hidden">
+    <div class="modal wide">
+      <h2 id="resultTitle">Race results</h2>
+      <table id="resultTable"></table>
+      <div class="result-extra" id="resultExtra"></div>
+      <div class="prize" id="resultPrize"></div>
+      <div class="btnrow">
+        <button id="againBtn">Retry</button>
+        <button id="menuBtn" class="primary">Continue</button>
+      </div>
+    </div>
+  </div>
+
+</div>
+  <script>
+    // size the 1920x1080 stage before the modules load (viewport.js takes over)
+    (function () {
+      var st = document.getElementById('stage');
+      var phone = /[?&]platform=android/.test(location.search) || (window.Capacitor && window.Capacitor.getPlatform && window.Capacitor.getPlatform() === 'android');
+      var w = innerWidth, h = innerHeight, s = phone ? h / 1080 : Math.min(w / 1920, h / 1080);
+      st.style.width = (phone ? Math.round(w / s) : 1920) + 'px';
+      st.style.zoom = s;
+      st.style.left = (phone ? 0 : (w - 1920 * s) / 2 / s) + 'px';
+      st.style.top = (phone ? 0 : (h - 1080 * s) / 2 / s) + 'px';
+    })();
+  </script>
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>

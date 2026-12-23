@@ -1,0 +1,161 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 28856715e41395646b8d0762b87e7768, type: 3}
+  m_Name: mako
+  m_EditorClassIdentifier: BurningTires.Runtime::BurningTires.Vehicles.CarSpec
+  id: mako
+  displayName: Mako Turbo
+  tier: E
+  price: 14000
+  carClass: "Coupe \xB7 1.8 Turbo I4"
+  badge: M
+  defaultColor: {r: 0.18431373, g: 0.7490196, b: 0.2901961, a: 1}
+  body:
+    length: 4.1
+    width: 1.84
+    wheelbase: 2.5
+    axleShift: 0
+    track: 1.58
+    wheelRadius: 0.32
+    tireWidthF: 0.25
+    tireWidthR: 0.26
+    rimRatio: 0.72
+    rideHeight: 0.14
+    noseHeight: 0.62
+    hoodHeight: 0.88
+    deckHeight: 1
+    tailHeight: 0.98
+    roofHeight: 1.36
+    uWB: 0.66
+    uRF: 0.56
+    uRR: 0.2
+    uRB: 0.08
+    uB: 0.44
+    cabinWidth: 0.88
+    roofWidth: 0.72
+    noseP: 4
+    tailP: 9
+    fender: 0.05
+    spoiler: ducktail
+    wingHeight: 0
+    hoodScoop: 0
+    hoodVents: 0
+    sideIntake: 0
+    exhaust: 1
+    spokes: five
+  physics:
+    mass: 1150
+    cgHeight: 0.49
+    weightFront: 0.57
+    torque: 230
+    peakRpm: 5400
+    redline: 7000
+    idle: 900
+    gears:
+    - 3.5
+    - 2.3
+    - 1.7
+    - 1.32
+    - 1.07
+    - 0.88
+    final: 4.2
+    shiftTime: 0.17
+    grip: 1.02
+    downforce: 0.35
+    drag: 0.39
+    brake: 11000
+    steerMax: 0.62
+    nitroForce: 3000
+    nitroTime: 3.6
+    cylinders: 4
+    soundCharacter: 1.6
+  look:
+    section: 
+    lampsLed: 1
+    bulges:
+    - u0: 0.74
+      u1: 0.95
+      h: 0.022
+      w: 0.28
+      x: 0
+    grille:
+      x: 0.34
+      y0: 0.62
+      y1: 0.7
+      on: 1
+    grilleLower:
+      x: 0.62
+      y0: 0.08
+      y1: 0.44
+      on: 1
+    grilleChrome: 0
+    corners:
+      x0: 0
+      x1: 0
+      y0: 0
+      y1: 0
+      rise: 0
+      on: 0
+    lamps:
+    - t: front
+      group: head
+      a:
+      - 0.5
+      - 0.9
+      - 0.56
+      - 0.76
+      - 0.03
+      - 0.04
+      refR: 0
+      zone: 0
+    - t: front
+      group: head
+      a:
+      - 0.86
+      - 0.97
+      - 0.47
+      - 0.54
+      - 0
+      - 0.02
+      refR: 0
+      zone: 4
+    - t: rear
+      group: tail
+      a:
+      - 0.48
+      - 0.92
+      - 0.6
+      - 0.8
+      - 0.03
+      refR: 0
+      zone: 1
+    - t: rear
+      group: tail
+      a:
+      - 0.52
+      - 0.66
+      - 0.62
+      - 0.68
+      refR: 0
+      zone: 3
+    tips:
+    - x: 0.42
+      r: 0.055
+      len: 0.2
+      dy: 0.1
+      u: 0
+      oval: 1
+      tilt: 0
+      up: 0
+    caliper: 
+  prefab: {fileID: 1887435791357869582, guid: f7a80b67fd886a44c9cf101fbeb9985f, type: 3}
+  thumb: {fileID: 2800000, guid: d3584ce3b3e99164eb8a606d8c6d3a1c, type: 3}

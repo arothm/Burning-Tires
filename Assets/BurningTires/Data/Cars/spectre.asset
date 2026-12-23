@@ -1,0 +1,172 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 28856715e41395646b8d0762b87e7768, type: 3}
+  m_Name: spectre
+  m_EditorClassIdentifier: BurningTires.Runtime::BurningTires.Vehicles.CarSpec
+  id: spectre
+  displayName: Spectre X
+  tier: A
+  price: 420000
+  carClass: "Hypercar \xB7 Twin-turbo V12"
+  badge: S
+  defaultColor: {r: 0.9098039, g: 0.9098039, b: 0.91764706, a: 1}
+  body:
+    length: 4.68
+    width: 2.05
+    wheelbase: 2.74
+    axleShift: -0.06
+    track: 1.76
+    wheelRadius: 0.36
+    tireWidthF: 0.28
+    tireWidthR: 0.35
+    rimRatio: 0.75
+    rideHeight: 0.11
+    noseHeight: 0.44
+    hoodHeight: 0.72
+    deckHeight: 0.93
+    tailHeight: 0.97
+    roofHeight: 1.12
+    uWB: 0.67
+    uRF: 0.55
+    uRR: 0.4
+    uRB: 0.12
+    uB: 0.5
+    cabinWidth: 0.8
+    roofWidth: 0.56
+    noseP: 2.8
+    tailP: 4.5
+    fender: 0.06
+    spoiler: bigwing
+    wingHeight: 0.34
+    hoodScoop: 0
+    hoodVents: 1
+    sideIntake: 1
+    exhaust: 2
+    spokes: turbine
+  physics:
+    mass: 1360
+    cgHeight: 0.4
+    weightFront: 0.42
+    torque: 900
+    peakRpm: 6900
+    redline: 9200
+    idle: 1000
+    gears:
+    - 3.4
+    - 2.36
+    - 1.8
+    - 1.43
+    - 1.17
+    - 0.96
+    - 0.8
+    final: 3.38
+    shiftTime: 0.17
+    grip: 1.3
+    downforce: 2.7
+    drag: 0.46
+    brake: 18500
+    steerMax: 0.55
+    nitroForce: 5400
+    nitroTime: 3.6
+    cylinders: 12
+    soundCharacter: 1.18
+  look:
+    section: 
+    lampsLed: 1
+    bulges: []
+    grille:
+      x: 0.34
+      y0: 0.08
+      y1: 0.36
+      on: 1
+    grilleLower:
+      x: 0
+      y0: 0
+      y1: 0
+      on: 0
+    grilleChrome: 0
+    corners:
+      x0: 0.55
+      x1: 0.92
+      y0: 0.06
+      y1: 0.32
+      rise: 0.04
+      on: 1
+    lamps:
+    - t: front
+      group: head
+      a:
+      - 0.54
+      - 0.95
+      - 0.54
+      - 0.66
+      - 0.1
+      - 0.08
+      refR: 0
+      zone: 0
+    - t: front
+      group: head
+      a:
+      - 0.56
+      - 0.94
+      - 0.515
+      - 0.535
+      - 0.1
+      - 0.08
+      refR: 0
+      zone: 6
+    - t: front
+      group: head
+      a:
+      - 0.88
+      - 0.96
+      - 0.48
+      - 0.52
+      refR: 0
+      zone: 4
+    - t: rear
+      group: tail
+      a:
+      - 0.4
+      - 0.5
+      - 0.66
+      - 0.72
+      refR: 0
+      zone: 3
+    - t: cRear
+      group: center
+      a:
+      - 0.96
+      - 0.75
+      - 0.78
+      refR: 0
+      zone: 1
+    tips:
+    - x: -0.16
+      r: 0.05
+      len: 0.15
+      dy: 0.2
+      u: 0
+      oval: 1
+      tilt: 0
+      up: 0
+    - x: 0.16
+      r: 0.05
+      len: 0.15
+      dy: 0.2
+      u: 0
+      oval: 1
+      tilt: 0
+      up: 0
+    caliper: 
+  prefab: {fileID: 3551962494296339577, guid: 7f35f653d06427c4ba01c1b67c6b1beb, type: 3}
+  thumb: {fileID: 2800000, guid: 5c85e76c00b400648b617e1430c982aa, type: 3}

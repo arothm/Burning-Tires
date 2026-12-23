@@ -1,0 +1,268 @@
+/* Burning Tires UI: dark glass panels, a hot orange accent, Inter. Laid out at 1920x1080. */
+
+.bt-root {
+    position: absolute;
+    left: 0; top: 0; right: 0; bottom: 0;
+    -unity-font-definition: url("Fonts/Inter-Regular.ttf");
+    color: rgb(244, 246, 250);
+    font-size: 24px;
+}
+
+.bt-semibold { -unity-font-definition: url("Fonts/Inter-SemiBold.ttf"); }
+.bt-italic { -unity-font-definition: url("Fonts/Inter-SemiBoldItalic.ttf"); }
+.bt-dim { color: rgba(236, 240, 248, 0.58); }
+.bt-accent { color: rgb(255, 106, 40); }
+.bt-caps { letter-spacing: 3px; -unity-font-definition: url("Fonts/Inter-SemiBold.ttf"); font-size: 18px; color: rgba(236, 240, 248, 0.62); }
+
+/* panels */
+.bt-panel {
+    background-color: rgba(10, 12, 17, 0.78);
+    border-width: 1px;
+    border-color: rgba(255, 255, 255, 0.08);
+    border-radius: 18px;
+}
+.bt-panel-solid { background-color: rgba(10, 12, 17, 0.92); }
+.bt-glass { background-color: rgba(14, 16, 22, 0.55); border-width: 1px; border-color: rgba(255, 255, 255, 0.07); border-radius: 16px; }
+
+/* menu screens */
+.bt-screen { position: absolute; left: 0; top: 0; right: 0; bottom: 0; }
+.bt-backdrop { position: absolute; left: 0; top: 0; right: 0; bottom: 0; }
+.bt-header { position: absolute; left: 96px; top: 64px; right: 96px; height: 120px; flex-direction: row; align-items: center; }
+.bt-title { font-size: 56px; -unity-font-definition: url("Fonts/Inter-SemiBold.ttf"); letter-spacing: 2px; }
+.bt-subtitle { font-size: 24px; color: rgba(236, 240, 248, 0.6); margin-top: 2px; }
+.bt-body { position: absolute; left: 96px; top: 210px; right: 96px; bottom: 120px; flex-direction: row; }
+.bt-list-panel { width: 780px; padding: 18px; }
+.bt-info { flex-grow: 1; margin-left: 32px; padding: 36px; }
+.bt-footer { position: absolute; left: 96px; right: 96px; bottom: 44px; height: 44px; flex-direction: row; align-items: center; }
+
+.bt-back {
+    width: 72px; height: 72px; border-radius: 36px; margin-right: 24px;
+    background-color: rgba(255, 255, 255, 0.08);
+    border-width: 1px; border-color: rgba(255, 255, 255, 0.12);
+    align-items: center; justify-content: center;
+    transition-duration: 0.12s;
+}
+.bt-back:hover { background-color: rgba(255, 106, 40, 0.9); }
+
+.bt-chip {
+    flex-direction: row; align-items: center;
+    padding: 8px 18px; margin-left: 12px;
+    border-radius: 22px;
+    background-color: rgba(255, 255, 255, 0.07);
+    border-width: 1px; border-color: rgba(255, 255, 255, 0.1);
+}
+.bt-chip-label { -unity-font-definition: url("Fonts/Inter-SemiBold.ttf"); font-size: 22px; margin-left: 8px; }
+
+.bt-key {
+    padding: 4px 12px; margin-right: 10px; border-radius: 8px;
+    background-color: rgba(255, 255, 255, 0.14);
+    border-width: 1px; border-bottom-width: 3px; border-color: rgba(255, 255, 255, 0.22);
+    -unity-font-definition: url("Fonts/Inter-SemiBold.ttf"); font-size: 18px;
+}
+.bt-hint { flex-direction: row; align-items: center; margin-right: 34px; color: rgba(236, 240, 248, 0.7); font-size: 20px; }
+
+.bt-section {
+    -unity-font-definition: url("Fonts/Inter-SemiBold.ttf");
+    font-size: 18px; letter-spacing: 3px;
+    color: rgb(255, 128, 70);
+    margin: 22px 10px 8px 10px;
+}
+
+/* rows */
+.bt-row {
+    flex-direction: row; align-items: center;
+    min-height: 76px;
+    padding: 0 22px;
+    margin-bottom: 8px;
+    border-radius: 14px;
+    background-color: rgba(255, 255, 255, 0.045);
+    border-width: 1px; border-color: rgba(255, 255, 255, 0.04);
+    transition-property: background-color, border-color, translate;
+    transition-duration: 0.12s;
+}
+.bt-row:hover { background-color: rgba(255, 255, 255, 0.09); }
+.bt-row--sel {
+    background-color: rgba(255, 106, 40, 0.16);
+    border-color: rgba(255, 128, 70, 0.85);
+}
+.bt-row--disabled { opacity: 0.42; }
+.bt-row-icon { margin-right: 18px; }
+.bt-row-text { flex-grow: 1; flex-shrink: 1; min-width: 0; overflow: hidden; }
+.bt-row-label { -unity-text-overflow-position: end; text-overflow: ellipsis; white-space: nowrap; }
+.bt-row-label { font-size: 27px; -unity-font-definition: url("Fonts/Inter-SemiBold.ttf"); }
+.bt-row-detail { font-size: 18px; color: rgba(236, 240, 248, 0.55); margin-top: 2px; }
+.bt-row-value { font-size: 23px; color: rgba(236, 240, 248, 0.75); -unity-text-align: middle-right; margin-left: 12px; }
+.bt-swatch { width: 40px; height: 40px; border-radius: 20px; margin-right: 18px; border-width: 2px; border-color: rgba(255, 255, 255, 0.35); }
+
+/* the big menu buttons (main menu, pause) */
+.bt-nav {
+    flex-direction: row; align-items: center;
+    height: 88px; padding: 0 28px; margin-bottom: 10px;
+    border-radius: 16px;
+    background-color: rgba(10, 12, 17, 0.6);
+    border-width: 1px; border-color: rgba(255, 255, 255, 0.06);
+    transition-property: background-color, border-color, translate;
+    transition-duration: 0.14s;
+}
+.bt-nav:hover { background-color: rgba(30, 32, 40, 0.8); }
+.bt-nav--sel { background-color: rgb(255, 98, 32); border-color: rgb(255, 150, 90); translate: 14px 0; }
+.bt-nav-label { font-size: 32px; -unity-font-definition: url("Fonts/Inter-SemiBold.ttf"); letter-spacing: 1px; margin-left: 20px; }
+
+/* pills */
+.bt-pills { flex-direction: row; flex-shrink: 0; margin-left: 12px; }
+.bt-pill {
+    min-width: 96px; height: 48px; margin-left: 6px; padding: 0 14px;
+    border-radius: 24px;
+    background-color: rgba(255, 255, 255, 0.07);
+    border-width: 1px; border-color: rgba(255, 255, 255, 0.1);
+    -unity-text-align: middle-center;
+    font-size: 19px; -unity-font-definition: url("Fonts/Inter-SemiBold.ttf");
+    color: rgba(236, 240, 248, 0.72);
+    transition-property: background-color, color, border-color;
+    transition-duration: 0.12s;
+}
+.bt-pill:hover { background-color: rgba(255, 255, 255, 0.16); color: rgb(255, 255, 255); }
+.bt-pill--on { background-color: rgb(255, 98, 32); border-color: rgb(255, 160, 100); color: rgb(255, 255, 255); }
+.bt-pill--off-on { background-color: rgba(255, 255, 255, 0.28); color: rgb(255, 255, 255); }
+
+.bt-tabs { flex-direction: row; margin-left: 40px; }
+.bt-tab {
+    flex-direction: row; align-items: center;
+    height: 60px; padding: 0 26px; margin-right: 10px;
+    border-radius: 30px;
+    background-color: rgba(255, 255, 255, 0.06);
+    border-width: 1px; border-color: rgba(255, 255, 255, 0.08);
+    transition-duration: 0.12s;
+}
+.bt-tab:hover { background-color: rgba(255, 255, 255, 0.14); }
+.bt-tab--on { background-color: rgb(244, 246, 250); }
+.bt-tab--on > .bt-tab-label { color: rgb(16, 18, 24); }
+.bt-tab-label { margin-left: 10px; font-size: 22px; -unity-font-definition: url("Fonts/Inter-SemiBold.ttf"); }
+
+/* slider */
+.bt-slider { width: 360px; height: 48px; justify-content: center; margin-left: 12px; }
+.bt-slider-track { height: 10px; border-radius: 5px; background-color: rgba(255, 255, 255, 0.12); }
+.bt-slider-fill { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 5px; background-color: rgb(255, 98, 32); }
+.bt-slider-knob { position: absolute; width: 30px; height: 30px; top: -10px; margin-left: -15px; border-radius: 15px; background-color: rgb(255, 255, 255); }
+
+/* info card */
+.bt-info-title { font-size: 44px; -unity-font-definition: url("Fonts/Inter-SemiBold.ttf"); }
+.bt-info-text { font-size: 25px; white-space: normal; color: rgba(236, 240, 248, 0.86); margin-top: 14px; }
+.bt-stat { flex-direction: row; align-items: center; margin-top: 12px; }
+.bt-stat-label { width: 180px; font-size: 18px; letter-spacing: 2px; color: rgba(236, 240, 248, 0.6); -unity-font-definition: url("Fonts/Inter-SemiBold.ttf"); }
+.bt-stat-track { flex-grow: 1; height: 10px; border-radius: 5px; background-color: rgba(255, 255, 255, 0.1); }
+.bt-stat-fill { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 5px; background-color: rgb(255, 98, 32); }
+.bt-stat-fill--new { background-color: rgb(110, 235, 150); }
+
+/* modal */
+.bt-modal-dim { position: absolute; left: 0; top: 0; right: 0; bottom: 0; background-color: rgba(0, 0, 0, 0.6); align-items: center; justify-content: center; }
+.bt-modal { width: 760px; padding: 44px; }
+
+/* main menu */
+.bt-logo { position: absolute; left: 96px; top: 84px; flex-direction: row; align-items: center; }
+.bt-logo-title { font-size: 108px; -unity-font-definition: url("Fonts/Inter-SemiBoldItalic.ttf"); letter-spacing: 2px; margin-left: 24px; }
+.bt-logo-sub { font-size: 26px; letter-spacing: 12px; color: rgb(255, 106, 40); -unity-font-definition: url("Fonts/Inter-SemiBold.ttf"); margin-left: 32px; margin-top: -8px; }
+.bt-main-nav { position: absolute; left: 96px; bottom: 140px; width: 560px; }
+.bt-version { position: absolute; right: 64px; bottom: 40px; font-size: 18px; color: rgba(236, 240, 248, 0.45); }
+
+/* ------------------------------------------------------------ HUD */
+.hud-card { flex-direction: row; align-items: center; padding: 14px 22px; }
+.hud-big { -unity-font-definition: url("Fonts/Inter-SemiBoldItalic.ttf"); }
+.hud-label { font-size: 16px; letter-spacing: 3px; color: rgba(236, 240, 248, 0.6); -unity-font-definition: url("Fonts/Inter-SemiBold.ttf"); }
+.hud-value { font-size: 26px; -unity-font-definition: url("Fonts/Inter-SemiBold.ttf"); }
+.hud-tier {
+    padding: 2px 12px; margin-left: 12px; border-radius: 10px;
+    background-color: rgb(255, 98, 32);
+    font-size: 17px; -unity-font-definition: url("Fonts/Inter-SemiBold.ttf"); color: rgb(255, 255, 255);
+}
+.hud-prompt { position: absolute; bottom: 170px; left: 50%; width: 760px; margin-left: -380px; flex-direction: row; align-items: center; padding: 22px 26px; }
+.hud-prompt-icon { width: 76px; height: 76px; border-radius: 38px; align-items: center; justify-content: center; margin-right: 22px; }
+.hud-prompt-title { font-size: 28px; -unity-font-definition: url("Fonts/Inter-SemiBold.ttf"); }
+.hud-prompt-text { font-size: 20px; color: rgba(236, 240, 248, 0.72); margin-top: 2px; white-space: normal; }
+.hud-prompt-key { margin-left: 18px; padding: 12px 22px; border-radius: 14px; background-color: rgb(255, 98, 32); -unity-font-definition: url("Fonts/Inter-SemiBold.ttf"); font-size: 22px; }
+.hud-toast {
+    position: absolute; top: 140px; left: 50%; width: 1000px; margin-left: -500px;
+    -unity-text-align: middle-center; font-size: 40px; -unity-font-definition: url("Fonts/Inter-SemiBoldItalic.ttf");
+    text-shadow: 0 3px 12px rgba(0, 0, 0, 0.8);
+}
+.hud-countdown {
+    position: absolute; left: 50%; top: 32%; width: 600px; margin-left: -300px;
+    -unity-text-align: middle-center; font-size: 220px; -unity-font-definition: url("Fonts/Inter-SemiBoldItalic.ttf");
+    text-shadow: 0 6px 30px rgba(0, 0, 0, 0.7);
+}
+.hud-round-btn {
+    width: 96px; height: 96px; border-radius: 48px; align-items: center; justify-content: center;
+    background-color: rgba(10, 12, 17, 0.55);
+    border-width: 2px; border-color: rgba(255, 255, 255, 0.18);
+}
+.hud-round-btn--down { background-color: rgba(255, 98, 32, 0.85); border-color: rgb(255, 170, 120); scale: 0.94 0.94; }
+.hud-standing { flex-direction: row; align-items: center; height: 40px; padding: 0 14px; margin-top: 4px; border-radius: 10px; background-color: rgba(10, 12, 17, 0.5); }
+.hud-standing--you { background-color: rgba(255, 98, 32, 0.75); }
+.hud-standing-pos { width: 34px; font-size: 20px; -unity-font-definition: url("Fonts/Inter-SemiBold.ttf"); }
+.hud-standing-name { flex-grow: 1; font-size: 20px; }
+
+/* scroll views */
+.bt-scroll .unity-scroller--vertical { width: 10px; border-width: 0; background-color: rgba(0, 0, 0, 0); margin-left: 6px; }
+.bt-scroll .unity-scroller__low-button, .bt-scroll .unity-scroller__high-button { display: none; }
+.bt-scroll .unity-base-slider__tracker { background-color: rgba(255, 255, 255, 0.05); border-width: 0; border-radius: 5px; }
+.bt-scroll .unity-base-slider__dragger { background-color: rgba(255, 255, 255, 0.28); border-width: 0; border-radius: 5px; }
+.bt-scroll .unity-base-slider__dragger-border { display: none; }
+
+/* phones: bigger targets */
+.bt-touch .bt-pill { height: 62px; min-width: 110px; border-radius: 31px; font-size: 21px; }
+.bt-touch .bt-row { min-height: 92px; }
+.bt-touch .bt-back { width: 92px; height: 92px; border-radius: 46px; }
+.bt-touch .bt-tab { height: 72px; border-radius: 36px; }
+.bt-touch .bt-slider { height: 64px; }
+
+/* loading screen and frame rate */
+.bt-load-title { font-size: 46px; letter-spacing: 3px; -unity-font-definition: url("Fonts/Inter-SemiBoldItalic.ttf"); }
+.bt-load-tip { font-size: 25px; color: rgba(236, 240, 248, 0.78); margin-top: 4px; white-space: normal; }
+.bt-load-unity { font-size: 22px; color: rgba(236, 240, 248, 0.8); -unity-font-definition: url("Fonts/Inter-SemiBold.ttf"); margin-left: 40px; }
+.bt-fps { font-size: 26px; -unity-font-definition: url("Fonts/Inter-SemiBold.ttf"); padding: 2px 12px; border-radius: 9px; background-color: rgba(8, 10, 14, 0.62); }
+.bt-fps-detail { font-size: 17px; padding: 2px 10px; margin-top: 4px; border-radius: 8px; background-color: rgba(8, 10, 14, 0.62); color: rgba(236, 240, 248, 0.8); }
+
+/* showrooms */
+.shop-info { position: absolute; right: 64px; top: 196px; width: 500px; padding: 26px 30px; background-color: rgba(10, 12, 17, 0.7); }
+.shop-info .bt-info-title { font-size: 36px; }
+.shop-info .bt-stat-label { width: 140px; font-size: 16px; }
+.shop-info .bt-info-text { font-size: 21px; }
+.shop-actions { margin-top: 22px; }
+.shop-btn {
+    height: 64px; margin-top: 10px; border-radius: 14px; -unity-text-align: middle-center;
+    font-size: 24px; letter-spacing: 1px; -unity-font-definition: url("Fonts/Inter-SemiBold.ttf");
+    background-color: rgba(255, 255, 255, 0.1); border-width: 1px; border-color: rgba(255, 255, 255, 0.16);
+    transition-property: background-color, scale; transition-duration: 0.12s;
+}
+.shop-btn:hover { background-color: rgba(255, 255, 255, 0.2); }
+.shop-btn:active { scale: 0.97 0.97; }
+.shop-btn--primary { background-color: rgb(255, 98, 32); border-color: rgb(255, 160, 100); }
+.shop-btn--primary:hover { background-color: rgb(255, 122, 62); }
+.shop-btn--off, .shop-btn--off:hover { background-color: rgba(255, 255, 255, 0.07); border-color: rgba(255, 255, 255, 0.08); color: rgba(236, 240, 248, 0.45); }
+.shop-swatches { flex-direction: row; flex-wrap: wrap; margin-top: 20px; }
+.shop-dot { width: 40px; height: 40px; border-radius: 20px; margin: 0 9px 9px 0; border-width: 2px; border-color: rgba(255, 255, 255, 0.3); }
+.shop-dot--on { border-width: 4px; border-color: rgb(255, 255, 255); scale: 1.12 1.12; }
+.shop-strip { position: absolute; left: 64px; right: 588px; bottom: 100px; height: 226px; }
+.shop-strip .unity-scroll-view__content-container { flex-direction: row; align-items: flex-end; }
+.shop-card {
+    width: 300px; height: 210px; margin-right: 14px; border-radius: 16px; overflow: hidden; flex-shrink: 0;
+    background-color: rgba(18, 21, 28, 0.86); border-width: 2px; border-color: rgba(255, 255, 255, 0.09);
+    transition-property: border-color, translate, background-color; transition-duration: 0.13s;
+}
+.shop-card--small { width: 214px; }
+.shop-card--sel { border-color: rgb(255, 98, 32); background-color: rgba(34, 26, 24, 0.95); translate: 0 -8px; }
+.shop-card-pic { flex-grow: 1; align-items: center; justify-content: center; background-color: rgb(23, 26, 34); }
+.shop-card-swatch { width: 92px; height: 92px; border-radius: 46px; border-width: 2px; border-color: rgba(255, 255, 255, 0.25); }
+.shop-card-foot { flex-direction: row; align-items: center; padding: 9px 14px 11px 14px; }
+.shop-card-title { font-size: 21px; -unity-font-definition: url("Fonts/Inter-SemiBold.ttf"); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.shop-card-sub { font-size: 16px; color: rgba(236, 240, 248, 0.6); }
+.shop-card-value { font-size: 18px; -unity-font-definition: url("Fonts/Inter-SemiBold.ttf"); margin-left: 8px; }
+.shop-dots { position: absolute; right: 12px; top: 12px; flex-direction: row; }
+.shop-level { width: 22px; height: 7px; margin-left: 5px; border-radius: 3px; }
+.bt-touch .shop-strip { bottom: 30px; }
+.bt-touch .shop-info { top: 170px; }
+.bt-touch .shop-btn { height: 74px; }
+.bt-touch .shop-dot { width: 50px; height: 50px; border-radius: 25px; }
+
+/* city map */
+.map-view { flex-grow: 1; margin-left: 28px; border-radius: 18px; background-color: rgba(8, 10, 14, 0.9); border-width: 1px; border-color: rgba(255, 255, 255, 0.1); }

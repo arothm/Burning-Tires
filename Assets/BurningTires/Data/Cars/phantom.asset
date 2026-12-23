@@ -1,0 +1,197 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 28856715e41395646b8d0762b87e7768, type: 3}
+  m_Name: phantom
+  m_EditorClassIdentifier: BurningTires.Runtime::BurningTires.Vehicles.CarSpec
+  id: phantom
+  displayName: Phantom V12
+  tier: A
+  price: 290000
+  carClass: "Grand tourer \xB7 6.5 V12"
+  badge: P
+  defaultColor: {r: 0.08627451, g: 0.09019608, b: 0.101960786, a: 1}
+  body:
+    length: 4.85
+    width: 1.95
+    wheelbase: 2.85
+    axleShift: 0.06
+    track: 1.66
+    wheelRadius: 0.36
+    tireWidthF: 0.27
+    tireWidthR: 0.31
+    rimRatio: 0.74
+    rideHeight: 0.12
+    noseHeight: 0.55
+    hoodHeight: 0.82
+    deckHeight: 0.98
+    tailHeight: 0.96
+    roofHeight: 1.24
+    uWB: 0.58
+    uRF: 0.45
+    uRR: 0.25
+    uRB: 0.14
+    uB: 0.38
+    cabinWidth: 0.84
+    roofWidth: 0.64
+    noseP: 3.6
+    tailP: 5.5
+    fender: 0.05
+    spoiler: ducktail
+    wingHeight: 0
+    hoodScoop: 0
+    hoodVents: 1
+    sideIntake: 0
+    exhaust: 4
+    spokes: turbine
+  physics:
+    mass: 1650
+    cgHeight: 0.46
+    weightFront: 0.5
+    torque: 900
+    peakRpm: 6200
+    redline: 8000
+    idle: 900
+    gears:
+    - 3.2
+    - 2.2
+    - 1.65
+    - 1.32
+    - 1.08
+    - 0.88
+    - 0.74
+    final: 3.3
+    shiftTime: 0.17
+    grip: 1.22
+    downforce: 1.8
+    drag: 0.44
+    brake: 17500
+    steerMax: 0.56
+    nitroForce: 5800
+    nitroTime: 3.6
+    cylinders: 12
+    soundCharacter: 1.12
+  look:
+    section: 
+    lampsLed: 1
+    bulges:
+    - u0: 0.62
+      u1: 0.94
+      h: 0.025
+      w: 0.2
+      x: 0
+    grille:
+      x: 0.3
+      y0: 0.14
+      y1: 0.66
+      on: 1
+    grilleLower:
+      x: 0.6
+      y0: 0.04
+      y1: 0.12
+      on: 1
+    grilleChrome: 1
+    corners:
+      x0: 0
+      x1: 0
+      y0: 0
+      y1: 0
+      rise: 0
+      on: 0
+    lamps:
+    - t: front
+      group: head
+      a:
+      - 0.44
+      - 0.92
+      - 0.58
+      - 0.72
+      - 0.05
+      - 0.06
+      refR: 0
+      zone: 0
+    - t: front
+      group: head
+      a:
+      - 0.46
+      - 0.9
+      - 0.555
+      - 0.575
+      - 0.05
+      - 0.06
+      refR: 0
+      zone: 6
+    - t: front
+      group: head
+      a:
+      - 0.8
+      - 0.92
+      - 0.6
+      - 0.64
+      - 0.02
+      - 0.06
+      refR: 0
+      zone: 4
+    - t: rear
+      group: tail
+      a:
+      - 0.4
+      - 0.95
+      - 0.72
+      - 0.78
+      - 0.01
+      refR: 0
+      zone: 1
+    - t: rear
+      group: tail
+      a:
+      - 0.3
+      - 0.38
+      - 0.72
+      - 0.78
+      refR: 0
+      zone: 3
+    tips:
+    - x: -0.62
+      r: 0.038
+      len: 0.14
+      dy: 0.1
+      u: 0
+      oval: 1.2
+      tilt: 0
+      up: 0
+    - x: -0.48
+      r: 0.038
+      len: 0.14
+      dy: 0.1
+      u: 0
+      oval: 1.2
+      tilt: 0
+      up: 0
+    - x: 0.48
+      r: 0.038
+      len: 0.14
+      dy: 0.1
+      u: 0
+      oval: 1.2
+      tilt: 0
+      up: 0
+    - x: 0.62
+      r: 0.038
+      len: 0.14
+      dy: 0.1
+      u: 0
+      oval: 1.2
+      tilt: 0
+      up: 0
+    caliper: 
+  prefab: {fileID: 7594817354069604779, guid: c42e5fb8e75c92c479055af00a7740fd, type: 3}
+  thumb: {fileID: 2800000, guid: cb820218d76ad5b4a872c29a2c92aa6b, type: 3}

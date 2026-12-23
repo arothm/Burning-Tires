@@ -1,0 +1,10 @@
+{
+  "note": "W1 wheel & brake corner. Before (P0 platform, per corner): ~1,930–2,280 tris, 4 meshes (tyre, rim, disc, caliper) with simple textures; before P0: 4,216–5,036 tris, 8 meshes, 9 materials. After: per-corner LOD0 tris / draw calls, LOD1 tris, LOD2 tris (front-left corner, measured in the Model Catalog).",
+  "budget": { "lod0": "<=2500 tris, <=5 draw calls", "lod1": "<=600", "lod2": "2-tri card" },
+  "five (Pico, Breeze, Mako, Ranger, Bandit, Tempest, Stallion, Nomad)": { "lod0": "2252 / 5 (Pico 2228 / 4: own suspension links)", "lod1": 300, "lod2": 2 },
+  "split5 (Saber, Cobalt, Valkyr, Kestrel, Zenith)": { "lod0": "2362 / 5", "lod1": 300, "lod2": 2 },
+  "turbine (Ronin, Raptor, Phantom, Spectre)": { "lod0": "2362 / 5", "lod1": 300, "lod2": 2 },
+  "mesh (Vector, Hornet, Aurora)": { "lod0": "2478 / 5", "lod1": 300, "lod2": 2 },
+  "whole car LOD0 (tris/meshes/materials/textures)": { "breeze": "24762/30/11/23", "kestrel": "25480/30/11/23", "spectre": "25584/30/11/23", "aurora": "26084/30/11/23" },
+  "draw calls per corner": ["tyre", "rim (barrel, lip, spokes, hub, nuts, cap, valve, weights)", "disc (ring, hat, bobbins)", "caliper + pads + bolts + nipple + knuckle + ball joint + hose", "control-arm + tie-rod stub"]
+}

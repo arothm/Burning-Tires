@@ -1,0 +1,172 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 28856715e41395646b8d0762b87e7768, type: 3}
+  m_Name: bandit
+  m_EditorClassIdentifier: BurningTires.Runtime::BurningTires.Vehicles.CarSpec
+  id: bandit
+  displayName: Bandit V8
+  tier: D
+  price: 22000
+  carClass: "Muscle \xB7 5.0 V8"
+  badge: B
+  defaultColor: {r: 0.4862745, g: 0.0627451, b: 0.0627451, a: 1}
+  body:
+    length: 4.82
+    width: 1.96
+    wheelbase: 2.82
+    axleShift: 0.05
+    track: 1.66
+    wheelRadius: 0.35
+    tireWidthF: 0.28
+    tireWidthR: 0.33
+    rimRatio: 0.72
+    rideHeight: 0.15
+    noseHeight: 0.72
+    hoodHeight: 0.93
+    deckHeight: 0.98
+    tailHeight: 0.95
+    roofHeight: 1.33
+    uWB: 0.56
+    uRF: 0.47
+    uRR: 0.3
+    uRB: 0.2
+    uB: 0.4
+    cabinWidth: 0.87
+    roofWidth: 0.7
+    noseP: 7
+    tailP: 8
+    fender: 0.03
+    spoiler: 
+    wingHeight: 0
+    hoodScoop: 1
+    hoodVents: 0
+    sideIntake: 0
+    exhaust: 2
+    spokes: five
+  physics:
+    mass: 1600
+    cgHeight: 0.53
+    weightFront: 0.55
+    torque: 520
+    peakRpm: 4400
+    redline: 6000
+    idle: 750
+    gears:
+    - 2.9
+    - 1.95
+    - 1.35
+    - 1
+    - 0.8
+    final: 3.45
+    shiftTime: 0.17
+    grip: 0.99
+    downforce: 0.4
+    drag: 0.46
+    brake: 13000
+    steerMax: 0.6
+    nitroForce: 5000
+    nitroTime: 3.6
+    cylinders: 8
+    soundCharacter: 0.8
+  look:
+    section: 
+    lampsLed: 0
+    bulges:
+    - u0: 0.6
+      u1: 0.95
+      h: 0.03
+      w: 0.26
+      x: 0
+    grille:
+      x: 0.95
+      y0: 0.36
+      y1: 0.8
+      on: 1
+    grilleLower:
+      x: 0
+      y0: 0
+      y1: 0
+      on: 0
+    grilleChrome: 1
+    corners:
+      x0: 0
+      x1: 0
+      y0: 0
+      y1: 0
+      rise: 0
+      on: 0
+    lamps:
+    - t: front
+      group: head
+      a:
+      - 0.58
+      - 0.93
+      - 0.44
+      - 0.74
+      refR: 0
+      zone: 0
+    - t: front
+      group: head
+      a:
+      - 0.66
+      - 0.86
+      - 0.28
+      - 0.33
+      refR: 0
+      zone: 4
+    - t: rear
+      group: tail
+      a:
+      - 0.2
+      - 0.44
+      - 0.62
+      - 0.78
+      refR: 0
+      zone: 1
+    - t: rear
+      group: tail
+      a:
+      - 0.56
+      - 0.9
+      - 0.62
+      - 0.78
+      refR: 0
+      zone: 1
+    - t: rear
+      group: tail
+      a:
+      - 0.46
+      - 0.54
+      - 0.64
+      - 0.76
+      refR: 0
+      zone: 3
+    tips:
+    - x: -0.56
+      r: 0.034
+      len: 0.16
+      dy: 0.05
+      u: 0
+      oval: 1
+      tilt: 0.12
+      up: 0
+    - x: 0.56
+      r: 0.034
+      len: 0.16
+      dy: 0.05
+      u: 0
+      oval: 1
+      tilt: 0.12
+      up: 0
+    caliper: 
+  prefab: {fileID: 7416917944730778446, guid: d618fd8f056437042a5ae88060f69dfc, type: 3}
+  thumb: {fileID: 2800000, guid: b88c1c56faadf3d4a8a92613621cd939, type: 3}

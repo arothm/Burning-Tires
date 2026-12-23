@@ -1,0 +1,67 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 28856715e41395646b8d0762b87e7768, type: 3}
+  m_Name: pico
+  m_EditorClassIdentifier: BurningTires.Runtime::BurningTires.Vehicles.CarSpec
+  id: pico
+  displayName: Pico GTi
+  tier: E
+  price: 12500
+  defaultColor: {r: 0.784, g: 0.063, b: 0.18, a: 1}
+  body:
+    length: 3.98
+    width: 1.76
+    wheelbase: 2.46
+    axleShift: 0.02
+    track: 1.52
+    wheelRadius: 0.31
+    tireWidth: 0.21
+    rimRatio: 0.66
+    rideHeight: 0.15
+    noseHeight: 0.66
+    hoodHeight: 0.9
+    deckHeight: 1.04
+    tailHeight: 1.02
+    roofHeight: 1.44
+    uWB: 0.7
+    uRF: 0.58
+    uRR: 0.16
+    uRB: 0.08
+    uB: 0.42
+    cabinWidth: 0.9
+    roofWidth: 0.76
+    noseP: 4
+    tailP: 10
+  physics:
+    mass: 1050
+    cgHeight: 0.5
+    weightFront: 0.6
+    torque: 175
+    peakRpm: 5800
+    redline: 7200
+    idle: 850
+    gears:
+    - 3.6
+    - 2.1
+    - 1.45
+    - 1.1
+    - 0.89
+    - 0.76
+    finalDrive: 4.06
+    shiftTime: 0.17
+    grip: 1
+    downforce: 0.3
+    drag: 0.38
+    brake: 10500
+    steerMax: 0.62
+    nitroForce: 2800
+    nitroTime: 3.6

@@ -1,0 +1,158 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 28856715e41395646b8d0762b87e7768, type: 3}
+  m_Name: ranger
+  m_EditorClassIdentifier: BurningTires.Runtime::BurningTires.Vehicles.CarSpec
+  id: ranger
+  displayName: Ranger V6
+  tier: E
+  price: 9000
+  carClass: "Coupe \xB7 3.8 V6"
+  badge: R
+  defaultColor: {r: 0.54901963, g: 0.3529412, b: 0.16862746, a: 1}
+  body:
+    length: 4.6
+    width: 1.96
+    wheelbase: 2.7
+    axleShift: 0.05
+    track: 1.66
+    wheelRadius: 0.34
+    tireWidthF: 0.28
+    tireWidthR: 0.33
+    rimRatio: 0.72
+    rideHeight: 0.15
+    noseHeight: 0.72
+    hoodHeight: 0.93
+    deckHeight: 0.98
+    tailHeight: 0.95
+    roofHeight: 1.33
+    uWB: 0.56
+    uRF: 0.47
+    uRR: 0.3
+    uRB: 0.2
+    uB: 0.4
+    cabinWidth: 0.87
+    roofWidth: 0.7
+    noseP: 7
+    tailP: 8
+    fender: 0.03
+    spoiler: 
+    wingHeight: 0
+    hoodScoop: 0
+    hoodVents: 0
+    sideIntake: 0
+    exhaust: 2
+    spokes: five
+  physics:
+    mass: 1450
+    cgHeight: 0.52
+    weightFront: 0.55
+    torque: 300
+    peakRpm: 4800
+    redline: 6200
+    idle: 750
+    gears:
+    - 3
+    - 1.9
+    - 1.3
+    - 1
+    - 0.78
+    final: 3.55
+    shiftTime: 0.17
+    grip: 0.97
+    downforce: 0.3
+    drag: 0.45
+    brake: 11800
+    steerMax: 0.6
+    nitroForce: 3800
+    nitroTime: 3.6
+    cylinders: 6
+    soundCharacter: 0.95
+  look:
+    section: square
+    lampsLed: 0
+    bulges: []
+    grille:
+      x: 0.94
+      y0: 0.42
+      y1: 0.78
+      on: 1
+    grilleLower:
+      x: 0
+      y0: 0
+      y1: 0
+      on: 0
+    grilleChrome: 0
+    corners:
+      x0: 0
+      x1: 0
+      y0: 0
+      y1: 0
+      rise: 0
+      on: 0
+    lamps:
+    - t: front
+      group: head
+      a:
+      - 0.56
+      - 0.9
+      - 0.46
+      - 0.74
+      refR: 0
+      zone: 0
+    - t: front
+      group: head
+      a:
+      - 0.7
+      - 0.88
+      - 0.3
+      - 0.36
+      refR: 0
+      zone: 4
+    - t: rear
+      group: tail
+      a:
+      - 0.1
+      - 0.94
+      - 0.62
+      - 0.8
+      refR: 0
+      zone: 1
+    - t: rear
+      group: tail
+      a:
+      - 0.16
+      - 0.3
+      - 0.64
+      - 0.78
+      refR: 0
+      zone: 3
+    tips:
+    - x: -0.62
+      r: 0.03
+      len: 0.16
+      dy: 0.05
+      u: 0
+      oval: 1
+      tilt: 0.55
+      up: 0
+    - x: 0.62
+      r: 0.03
+      len: 0.16
+      dy: 0.05
+      u: 0
+      oval: 1
+      tilt: 0.55
+      up: 0
+    caliper: 
+  prefab: {fileID: 2905316689872712730, guid: 7a1ef30df6bf42e4e8d8cf03a8da990c, type: 3}
+  thumb: {fileID: 2800000, guid: 5d463a74a66b89d4282557d98a5e6ca4, type: 3}

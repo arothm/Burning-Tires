@@ -1,0 +1,19 @@
+* text=auto
+*.cs text
+*.md text
+*.shader text
+*.hlsl text
+# Unity writes these itself; .asset files may be binary (mesh packs, terrain, lighting)
+*.unity -text
+*.asset -text
+*.prefab -text
+*.mat -text
+*.meta -text
+*.bytes binary
+*.graphicsstate -text
+*.png binary
+*.jpg binary
+*.wav binary
+*.ttf binary
+*.otf binary
+*.keystore binary

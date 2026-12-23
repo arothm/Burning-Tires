@@ -1,0 +1,71 @@
+{
+  "name": "burning-tires",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "electron:dev": "node scripts/electron-dev.mjs",
+    "electron:start": "vite build && electron .",
+    "dist:win": "vite build && electron-builder --win portable --x64",
+    "android:sync": "vite build && cap sync android",
+    "android:apk": "vite build && cap sync android && node scripts/android-apk.mjs"
+  },
+  "dependencies": {
+    "@capacitor/android": "^6.2.4",
+    "@capacitor/cli": "^6.2.4",
+    "@capacitor/core": "^6.2.4",
+    "three": "^0.187.0"
+  },
+  "devDependencies": {
+    "electron": "^45.8.2",
+    "electron-builder": "^26.18.0",
+    "vite": "^8.4.2"
+  },
+  "description": "Burning Tires: a street-racing game for PC.",
+  "author": "Burning Tires",
+  "main": "electron/main.cjs",
+  "build": {
+    "appId": "com.burningtires.game",
+    "productName": "Burning Tires",
+    "copyright": "Burning Tires",
+    "directories": {
+      "output": "release",
+      "buildResources": "build"
+    },
+    "files": [
+      "dist/**/*",
+      "electron/**/*",
+      "package.json"
+    ],
+    "asar": true,
+    "win": {
+      "target": [
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "build/icon.ico",
+      "artifactName": "BurningTires-${version}-Portable.exe"
+    },
+    "portable": {
+      "unpackDirName": "BurningTires"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "artifactName": "BurningTires-${version}-Setup.exe"
+    },
+    "linux": {
+      "target": [
+        "AppImage"
+      ],
+      "category": "Game"
+    }
+  }
+}

@@ -1,0 +1,193 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 28856715e41395646b8d0762b87e7768, type: 3}
+  m_Name: vector
+  m_EditorClassIdentifier: BurningTires.Runtime::BurningTires.Vehicles.CarSpec
+  id: vector
+  displayName: Vector RS
+  tier: D
+  price: 30000
+  carClass: "Hot hatch \xB7 2.0 Turbo I4"
+  badge: V
+  defaultColor: {r: 1, g: 0.41568628, b: 0, a: 1}
+  body:
+    length: 3.98
+    width: 1.76
+    wheelbase: 2.46
+    axleShift: 0.02
+    track: 1.52
+    wheelRadius: 0.32
+    tireWidthF: 0.23
+    tireWidthR: 0.23
+    rimRatio: 0.66
+    rideHeight: 0.13
+    noseHeight: 0.66
+    hoodHeight: 0.9
+    deckHeight: 1.04
+    tailHeight: 1.02
+    roofHeight: 1.44
+    uWB: 0.7
+    uRF: 0.58
+    uRR: 0.16
+    uRB: 0.08
+    uB: 0.42
+    cabinWidth: 0.9
+    roofWidth: 0.76
+    noseP: 4
+    tailP: 10
+    fender: 0.05
+    spoiler: roof
+    wingHeight: 0
+    hoodScoop: 0
+    hoodVents: 0
+    sideIntake: 0
+    exhaust: 2
+    spokes: mesh
+  physics:
+    mass: 1200
+    cgHeight: 0.48
+    weightFront: 0.6
+    torque: 330
+    peakRpm: 5500
+    redline: 7000
+    idle: 900
+    gears:
+    - 3.4
+    - 2.2
+    - 1.6
+    - 1.25
+    - 1
+    - 0.82
+    final: 4
+    shiftTime: 0.17
+    grip: 1.08
+    downforce: 0.45
+    drag: 0.38
+    brake: 12500
+    steerMax: 0.62
+    nitroForce: 3600
+    nitroTime: 3.6
+    cylinders: 4
+    soundCharacter: 1.55
+  look:
+    section: 
+    lampsLed: 1
+    bulges: []
+    grille:
+      x: 0.4
+      y0: 0.5
+      y1: 0.66
+      on: 1
+    grilleLower:
+      x: 0.42
+      y0: 0.06
+      y1: 0.36
+      on: 1
+    grilleChrome: 0
+    corners:
+      x0: 0.55
+      x1: 0.9
+      y0: 0.08
+      y1: 0.38
+      rise: 0.04
+      on: 1
+    lamps:
+    - t: front
+      group: head
+      a:
+      - 0.5
+      - 0.92
+      - 0.62
+      - 0.74
+      - 0.04
+      - 0.05
+      refR: 0
+      zone: 0
+    - t: front
+      group: head
+      a:
+      - 0.5
+      - 0.92
+      - 0.6
+      - 0.62
+      - 0.04
+      - 0.05
+      refR: 0
+      zone: 6
+    - t: front
+      group: head
+      a:
+      - 0.82
+      - 0.94
+      - 0.66
+      - 0.72
+      - 0.02
+      - 0.05
+      refR: 0
+      zone: 4
+    - t: rear
+      group: tail
+      a:
+      - 0.5
+      - 0.94
+      - 0.64
+      - 0.78
+      - 0.02
+      refR: 0
+      zone: 1
+    - t: rear
+      group: tail
+      a:
+      - 0.5
+      - 0.94
+      - 0.6
+      - 0.635
+      - 0.02
+      refR: 0
+      zone: 4
+    - t: rear
+      group: tail
+      a:
+      - 0.36
+      - 0.48
+      - 0.66
+      - 0.74
+      refR: 0
+      zone: 3
+    - t: cRear
+      group: center
+      a:
+      - 0.06
+      - 0.1
+      - 0.17
+      refR: 0
+      zone: 2
+    tips:
+    - x: -0.09
+      r: 0.042
+      len: 0.16
+      dy: 0.08
+      u: 0
+      oval: 1
+      tilt: 0
+      up: 0
+    - x: 0.09
+      r: 0.042
+      len: 0.16
+      dy: 0.08
+      u: 0
+      oval: 1
+      tilt: 0
+      up: 0
+    caliper: '#d01818'
+  prefab: {fileID: 7886171845236809110, guid: 9d5c8cc21ad53034aa1efcc103b281e9, type: 3}
+  thumb: {fileID: 2800000, guid: caf4c6914afa7834f947c835e2612b79, type: 3}

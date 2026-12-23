@@ -1,0 +1,211 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 28856715e41395646b8d0762b87e7768, type: 3}
+  m_Name: aurora
+  m_EditorClassIdentifier: BurningTires.Runtime::BurningTires.Vehicles.CarSpec
+  id: aurora
+  displayName: Aurora S
+  tier: A
+  price: 360000
+  carClass: "Supercar \xB7 5.2 V10"
+  badge: A
+  defaultColor: {r: 0.4862745, g: 0.22745098, b: 0.92941177, a: 1}
+  body:
+    length: 4.52
+    width: 2.02
+    wheelbase: 2.68
+    axleShift: -0.04
+    track: 1.7
+    wheelRadius: 0.35
+    tireWidthF: 0.27
+    tireWidthR: 0.32
+    rimRatio: 0.73
+    rideHeight: 0.13
+    noseHeight: 0.46
+    hoodHeight: 0.8
+    deckHeight: 0.98
+    tailHeight: 0.94
+    roofHeight: 1.13
+    uWB: 0.665
+    uRF: 0.535
+    uRR: 0.37
+    uRB: 0.13
+    uB: 0.47
+    cabinWidth: 0.86
+    roofWidth: 0.62
+    noseP: 3.2
+    tailP: 5
+    fender: 0.045
+    spoiler: wing
+    wingHeight: 0.3
+    hoodScoop: 0
+    hoodVents: 1
+    sideIntake: 1
+    exhaust: 4
+    spokes: mesh
+  physics:
+    mass: 1400
+    cgHeight: 0.42
+    weightFront: 0.42
+    torque: 860
+    peakRpm: 7000
+    redline: 8800
+    idle: 1000
+    gears:
+    - 3.3
+    - 2.3
+    - 1.75
+    - 1.4
+    - 1.15
+    - 0.94
+    - 0.78
+    final: 3.4
+    shiftTime: 0.17
+    grip: 1.28
+    downforce: 2.4
+    drag: 0.45
+    brake: 18000
+    steerMax: 0.55
+    nitroForce: 5400
+    nitroTime: 3.6
+    cylinders: 10
+    soundCharacter: 1.25
+  look:
+    section: faceted
+    lampsLed: 1
+    bulges: []
+    grille:
+      x: 0.5
+      y0: 0.06
+      y1: 0.36
+      on: 1
+    grilleLower:
+      x: 0
+      y0: 0
+      y1: 0
+      on: 0
+    grilleChrome: 0
+    corners:
+      x0: 0.6
+      x1: 0.95
+      y0: 0.06
+      y1: 0.3
+      rise: 0.08
+      on: 1
+    lamps:
+    - t: front
+      group: head
+      a:
+      - 0.52
+      - 0.95
+      - 0.56
+      - 0.68
+      - 0.1
+      - 0.08
+      refR: 0
+      zone: 0
+    - t: front
+      group: head
+      a:
+      - 0.54
+      - 0.94
+      - 0.53
+      - 0.55
+      - 0.1
+      - 0.08
+      refR: 0
+      zone: 6
+    - t: front
+      group: head
+      a:
+      - 0.6
+      - 0.66
+      - 0.38
+      - 0.53
+      - 0
+      - 0
+      refR: 0
+      zone: 6
+    - t: front
+      group: head
+      a:
+      - 0.88
+      - 0.96
+      - 0.5
+      - 0.54
+      refR: 0
+      zone: 4
+    - t: rear
+      group: tail
+      a:
+      - 0.5
+      - 0.95
+      - 0.7
+      - 0.78
+      - 0.06
+      refR: 0
+      zone: 1
+    - t: rear
+      group: tail
+      a:
+      - 0.62
+      - 0.7
+      - 0.56
+      - 0.7
+      - 0
+      refR: 0
+      zone: 1
+    - t: rear
+      group: tail
+      a:
+      - 0.42
+      - 0.5
+      - 0.71
+      - 0.77
+      refR: 0
+      zone: 3
+    tips:
+    - x: -0.42
+      r: 0.04
+      len: 0.14
+      dy: 0.36
+      u: 0
+      oval: 1
+      tilt: 0
+      up: 0
+    - x: -0.3
+      r: 0.04
+      len: 0.14
+      dy: 0.36
+      u: 0
+      oval: 1
+      tilt: 0
+      up: 0
+    - x: 0.3
+      r: 0.04
+      len: 0.14
+      dy: 0.36
+      u: 0
+      oval: 1
+      tilt: 0
+      up: 0
+    - x: 0.42
+      r: 0.04
+      len: 0.14
+      dy: 0.36
+      u: 0
+      oval: 1
+      tilt: 0
+      up: 0
+    caliper: 
+  prefab: {fileID: 717804932522656890, guid: a45c4978c1d25d840bf79ce9e2db8557, type: 3}
+  thumb: {fileID: 2800000, guid: bc22771563b84a440a88eabd6251af06, type: 3}

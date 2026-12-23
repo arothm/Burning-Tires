@@ -1,0 +1,107 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 28856715e41395646b8d0762b87e7768, type: 3}
+  m_Name: pico
+  m_EditorClassIdentifier: BurningTires.Runtime::BurningTires.Vehicles.CarSpec
+  id: pico
+  displayName: Pico GTi
+  tier: E
+  price: 12500
+  carClass: "Hatchback \xB7 1.6 I4"
+  badge: P
+  defaultColor: {r: 0.9098039, g: 0.9098039, b: 0.91764706, a: 1}
+  body:
+    length: 3.98
+    width: 1.76
+    wheelbase: 2.46
+    axleShift: 0.02
+    track: 1.52
+    wheelRadius: 0.31
+    tireWidthF: 0.21
+    tireWidthR: 0.21
+    rimRatio: 0.66
+    rideHeight: 0.15
+    noseHeight: 0.66
+    hoodHeight: 0.9
+    deckHeight: 1.04
+    tailHeight: 1.02
+    roofHeight: 1.44
+    uWB: 0.7
+    uRF: 0.58
+    uRR: 0.16
+    uRB: 0.08
+    uB: 0.42
+    cabinWidth: 0.9
+    roofWidth: 0.76
+    noseP: 4
+    tailP: 10
+    fender: 0.035
+    spoiler: roof
+    wingHeight: 0
+    hoodScoop: 0
+    hoodVents: 0
+    sideIntake: 0
+    exhaust: 1
+    spokes: five
+  physics:
+    mass: 1050
+    cgHeight: 0.5
+    weightFront: 0.6
+    torque: 175
+    peakRpm: 5800
+    redline: 7200
+    idle: 850
+    gears:
+    - 3.6
+    - 2.1
+    - 1.45
+    - 1.1
+    - 0.89
+    - 0.76
+    final: 4.06
+    shiftTime: 0.17
+    grip: 1
+    downforce: 0.3
+    drag: 0.38
+    brake: 10500
+    steerMax: 0.62
+    nitroForce: 2800
+    nitroTime: 3.6
+    cylinders: 4
+    soundCharacter: 1.5
+  look:
+    section: 
+    lampsLed: 0
+    bulges: []
+    grille:
+      x: 0
+      y0: 0
+      y1: 0
+      on: 0
+    grilleLower:
+      x: 0
+      y0: 0
+      y1: 0
+      on: 0
+    grilleChrome: 0
+    corners:
+      x0: 0
+      x1: 0
+      y0: 0
+      y1: 0
+      rise: 0
+      on: 0
+    lamps: []
+    tips: []
+    caliper: 
+  prefab: {fileID: 3859824473278880157, guid: 3ed5918aee27d544b861cebea635be18, type: 3}
+  thumb: {fileID: 2800000, guid: 10748565b10a0324eb46365c5914572a, type: 3}

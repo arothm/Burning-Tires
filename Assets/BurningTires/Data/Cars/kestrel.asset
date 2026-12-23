@@ -1,0 +1,174 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 28856715e41395646b8d0762b87e7768, type: 3}
+  m_Name: kestrel
+  m_EditorClassIdentifier: BurningTires.Runtime::BurningTires.Vehicles.CarSpec
+  id: kestrel
+  displayName: Kestrel GT
+  tier: B
+  price: 150000
+  carClass: "Supercar \xB7 Mid-engine V8"
+  badge: K
+  defaultColor: {r: 0.78431374, g: 0.078431375, b: 0.078431375, a: 1}
+  body:
+    length: 4.52
+    width: 1.98
+    wheelbase: 2.68
+    axleShift: -0.04
+    track: 1.7
+    wheelRadius: 0.35
+    tireWidthF: 0.27
+    tireWidthR: 0.32
+    rimRatio: 0.73
+    rideHeight: 0.13
+    noseHeight: 0.5
+    hoodHeight: 0.8
+    deckHeight: 0.98
+    tailHeight: 0.94
+    roofHeight: 1.17
+    uWB: 0.665
+    uRF: 0.535
+    uRR: 0.37
+    uRB: 0.13
+    uB: 0.47
+    cabinWidth: 0.86
+    roofWidth: 0.62
+    noseP: 3.2
+    tailP: 5
+    fender: 0.045
+    spoiler: wing
+    wingHeight: 0.24
+    hoodScoop: 0
+    hoodVents: 1
+    sideIntake: 1
+    exhaust: 2
+    spokes: split5
+  physics:
+    mass: 1450
+    cgHeight: 0.44
+    weightFront: 0.43
+    torque: 680
+    peakRpm: 6300
+    redline: 8300
+    idle: 950
+    gears:
+    - 3.15
+    - 2.18
+    - 1.66
+    - 1.33
+    - 1.1
+    - 0.9
+    - 0.76
+    final: 3.55
+    shiftTime: 0.17
+    grip: 1.2
+    downforce: 1.9
+    drag: 0.43
+    brake: 16500
+    steerMax: 0.56
+    nitroForce: 5200
+    nitroTime: 3.6
+    cylinders: 8
+    soundCharacter: 1
+  look:
+    section: 
+    lampsLed: 1
+    bulges: []
+    grille:
+      x: 0.5
+      y0: 0.06
+      y1: 0.4
+      on: 1
+    grilleLower:
+      x: 0
+      y0: 0
+      y1: 0
+      on: 0
+    grilleChrome: 0
+    corners:
+      x0: 0
+      x1: 0
+      y0: 0
+      y1: 0
+      rise: 0
+      on: 0
+    lamps:
+    - t: front
+      group: head
+      a:
+      - 0.5
+      - 0.94
+      - 0.56
+      - 0.72
+      - 0.08
+      - 0.06
+      refR: 0
+      zone: 0
+    - t: front
+      group: head
+      a:
+      - 0.52
+      - 0.92
+      - 0.535
+      - 0.555
+      - 0.08
+      - 0.06
+      refR: 0
+      zone: 6
+    - t: front
+      group: head
+      a:
+      - 0.86
+      - 0.95
+      - 0.46
+      - 0.52
+      refR: 0
+      zone: 4
+    - t: rear
+      group: tail
+      a:
+      - 0.55
+      - 0.95
+      - 0.68
+      - 0.8
+      - 0.02
+      refR: 0
+      zone: 1
+    - t: rear
+      group: tail
+      a:
+      - 0.44
+      - 0.53
+      - 0.7
+      - 0.78
+      refR: 0
+      zone: 3
+    tips:
+    - x: -0.32
+      r: 0.05
+      len: 0.16
+      dy: 0.12
+      u: 0
+      oval: 1
+      tilt: 0
+      up: 0
+    - x: 0.32
+      r: 0.05
+      len: 0.16
+      dy: 0.12
+      u: 0
+      oval: 1
+      tilt: 0
+      up: 0
+    caliper: 
+  prefab: {fileID: 8772558677968398301, guid: 3825b204a0c421a4584706c330dc5def, type: 3}
+  thumb: {fileID: 2800000, guid: 9aa5f952a847500449ff2c76d3988ae4, type: 3}
