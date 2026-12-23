@@ -16,7 +16,7 @@ namespace BurningTires.EditorTools
     {
         // body submeshes (one material each)
         public const int PAINT = 0, GLASS = 1, TRIM = 2, CHROME = 3, DARK = 4, UNDER = 5, HEAD = 6, TAIL = 7, REV = 8, IND = 9,
-                         LENS = 10, PLATE = 11, INTERIOR = 12, CARBON = 13, BODY_SUBS = 14;
+                         LENS = 10, PLATE = 11, INTERIOR = 12, CARBON = 13, ACCENT = 14, CLOTH = 15, BODY_SUBS = 16;
         // wheel submeshes
         const int TYRE = 0, RIM = 1, DISC = 2, WDARK = 3, WHEEL_SUBS = 4;
         // corner (caliper + knuckle) submeshes
@@ -97,6 +97,8 @@ namespace BurningTires.EditorTools
             m[PLATE] = Shared("plate", () => GenAssets.Lit("Car_Plate", Color.white, TextureGen.Plate(), 1f, 0f, 0.7f, 0.6f));
             m[INTERIOR] = Shared("interior", () => GenAssets.Lit("Car_Interior", new Color(0.09f, 0.09f, 0.095f), TextureGen.Fabric(), 6f, 0f, 0.55f, 0.6f));
             m[CARBON] = Shared("carbon", () => GenAssets.Lit("Car_Carbon", Color.white, TextureGen.Carbon(), 6f, 0f, 1f, 0.4f, clearCoat: 1f, clearCoatSmoothness: 0.92f));
+            m[ACCENT] = Shared("accent", () => GenAssets.Lit("Car_TrimRed", new Color(0.80f, 0.03f, 0.025f), TextureGen.PaintDetail(), 4f, 0f, 0.6f, 0.2f)); // red trim lines
+            m[CLOTH] = m[INTERIOR]; // the middle of the seats, for cars with a cloth of their own
             return m;
         }
 
@@ -821,7 +823,7 @@ namespace BurningTires.EditorTools
                 var w1 = GenAssets.SaveMeshShared(M != null ? M.Wheel(1, front) : Wheel(spec, tw, 1));
                 var corner = GenAssets.SaveMeshShared(Corner(spec, tw, front));
                 float zA = B.axleShift + (front ? B.wheelbase * 0.5f : -B.wheelbase * 0.5f);
-                float x = (leftSide ? -1f : 1f) * B.track * 0.5f;
+                float x = (leftSide ? -1f : 1f) * B.TrackAt(front) * 0.5f;
                 var design = new Vector3(x, B.wheelRadius, zA);
                 var mount = new GameObject("Mount " + names[i]).transform;
                 mount.SetParent(root.transform, false);

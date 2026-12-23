@@ -167,18 +167,8 @@ namespace BurningTires.EditorTools
             public override Vector3 HeadLamp => new Vector3(0.55f, 0.60f, 1.76f);
             public override Vector3 TailLamp => new Vector3(0.58f, 0.622f, -1.80f);
             public override Vector3[] Exhausts => new[] { new Vector3(-0.44f, 0.236f, -1.838f) };
-            public override void WheelMaterials(Material[] m) => m[RIM] = Shared("rimsilver", () => GenAssets.Lit("Car_RimSilver", new Color(0.56f, 0.57f, 0.585f), TextureGen.PaintDetail(), 2f, 0.97f, 0.62f, 0.15f));
-            // lamps of the eighties: ribbed clear glass, a bright bowl, one bulb
-            public override void Materials(Material[] m)
-            {
-                m[GLASS] = Shared("glass80", () => Transparent(GenAssets.Lit("Car_GlassGreenGrey", new Color(0.075f, 0.095f, 0.088f), null, 1f, 0f, 0.95f), 0.42f)); m[PAINT].SetFloat("_DetailNormalMapScale", 0.12f);
-                m[INTERIOR] = Shared("interior80", () => GenAssets.Lit("Car_InteriorCharcoal", new Color(0.19f, 0.19f, 0.2f), TextureGen.Fabric(), 6f, 0f, 0.5f, 0.6f));
-                m[LENS] = Shared("lens80", () => Transparent(GenAssets.Lit("Car_LampLensRibbed", new Color(0.30f, 0.31f, 0.32f), TextureGen.LampRibs(), 9f, 0f, 0.95f, 0.2f), 0.2f));
-                m[HEAD] = Shared("head80", () => Emissive(GenAssets.Lit("Car_LampReflector", new Color(0.88f, 0.89f, 0.9f), TextureGen.LampRibs(), 1f, 0.15f, 0.8f, 0.4f), Color.black, TextureGen.LampGlow(true)));
-                m[TAIL] = Shared("tail80", () => Emissive(GenAssets.Lit("Car_LampTailRibbed", new Color(0.62f, 0.022f, 0.025f), TextureGen.LampRibs(), 9f, 0f, 0.95f, 0.3f), Color.black, TextureGen.LampGlow(false)));
-                m[IND] = Shared("ind80", () => Emissive(GenAssets.Lit("Car_LampAmberRibbed", new Color(0.95f, 0.36f, 0.03f), TextureGen.LampRibs(), 9f, 0f, 0.95f, 0.3f), Color.black, null));
-                m[REV] = Shared("rev80", () => Emissive(GenAssets.Lit("Car_LampClearRibbed", new Color(0.78f, 0.79f, 0.8f), TextureGen.LampRibs(), 9f, 0.25f, 0.95f, 0.3f), Color.black));
-            }
+            public override void WheelMaterials(Material[] m) => m[RIM] = SilverRim();
+            public override void Materials(Material[] m) => EightiesMaterials(m);
             // ---------------------------------------------------------------- fitted parts
             protected override void Fittings()
             {
@@ -209,8 +199,6 @@ namespace BurningTires.EditorTools
             }
             float Flank(float y, float z) => Mathf.Abs(Hit(new Vector3(1.2f, Mathf.Clamp(y, 0.24f, 0.7f), z), Vector3.left).x);
 
-            static List<Vector3> Circle(Vector3 c, float r, Quaternion q) { var l = new List<Vector3>(); for (int i = 0; i <= 24; i++) { float a = i / 24f * Mathf.PI * 2f; l.Add(c + q * new Vector3(Mathf.Cos(a) * r, Mathf.Sin(a) * r, 0)); } return l; }
-
             protected override Vector2 UV(Piece q, Vector3 p, Vector3 n) => q.mat == HEAD ? LampUV(p) : base.UV(q, p, n);
             static Vector2 LampUV(Vector3 p) => new Vector2(0.5f + (Mathf.Abs(p.x) - 0.555f) * 3.4f, Mathf.Clamp((p.y - 0.550f) * 8f, 0.02f, 0.86f));
 
@@ -234,24 +222,13 @@ namespace BurningTires.EditorTools
                 {
                     string g = sd < 0 ? "Door_FL" : "Door_FR"; var foot = Hit(new Vector3(sd * 1.3f, 0.866f, 0.415f), Vector3.left * sd);
                     // the black triangle in the corner of the window carries the arm
-                    if (lod == 0) { var tri = new Outline(0.553f, 0.808f, 0.006f, 0.367f, 0.943f, 0.01f, 0.360f, 0.822f, 0.01f); int side = sd; var mb = In(g); Patch(mb, UNDER, tri, side, 0.007f); }
+                    if (lod == 0) { var tri = new Outline(0.553f, 0.808f, 0.006f, 0.367f, 0.943f, 0.01f, 0.360f, 0.822f, 0.01f); int side = sd; var mb = In(g); SidePatch(mb, UNDER, tri, side, 0.007f); }
                     Pad(g, UNDER, foot + new Vector3(sd * 0.035f, 0.004f, -0.005f), new Vector3(0.11f, 0.05f, 0.085f), 0.5f);
                     var q = Quaternion.Euler(0, sd * -7f, 0); var c = foot + new Vector3(sd * 0.128f, 0.022f, 0.004f);
                     Pad(g, UNDER, c, new Vector3(0.186f, 0.118f, 0.098f), 0.42f, q, 26, 14);
                     if (lod == 0) Pad(g, CHROME, c + q * new Vector3(0, 0, -0.0455f), new Vector3(0.160f, 0.094f, 0.012f), 0.28f, q, 22, 6);
                 }
             }
-            // a flat trim laid on the side of the car, given in the side view
-            void Patch(MeshBuilder mb, int sub, Outline o, int side, float lift)
-            {
-                var pts = new List<Vector3>(); Vector2 mid = Vector2.zero; foreach (var p in o.Points) mid += p; mid /= o.Points.Count;
-                Vector3 At(Vector2 p) { var h = Hit(new Vector3(side * 1.3f, p.y, p.x), Vector3.left * side); return h + Out(h) * lift; }
-                int c = mb.Add(At(mid), Out(At(mid)), CLEAN), first = mb.v.Count, n = o.Points.Count;
-                foreach (var p in o.Points) { var h = At(p); mb.Add(h, Out(h), CLEAN); }
-                for (int i = 0; i < n; i++) mb.TriN(sub, c, first + i, first + (i + 1) % n);
-                foreach (var p in o.Points) pts.Add(At(p) - Out(At(p)) * 0.004f); pts.Add(pts[0]); mb.Tube(sub, pts, 0.0045f, 6, 1, CLEAN);
-            }
-
             // the rubber strip and the door handle of the farthest model
             void SideFar()
             {
@@ -351,40 +328,10 @@ namespace BurningTires.EditorTools
                 foreach (int sd in new[] { -1, 1 }) RoundBox(mb, INTERIOR, new Vector3(sd * 0.30f, 1.172f, 0.03f), new Vector3(0.36f, 0.016f, 0.13f), Quaternion.Euler(16f, 0, 0), 0.3f, 16, 6);
             }
 
-            static void Bucket(MeshBuilder mb, Vector3 at)
-            {
-                var lean = Quaternion.Euler(-22f, 0, 0); Vector3 hip = at + new Vector3(0, 0.17f, -0.17f);
-                RoundBox(mb, INTERIOR, at + new Vector3(0, 0.045f, 0.10f), new Vector3(0.40f, 0.07f, 0.42f), Quaternion.identity, 0.2f, 14, 6);
-                RoundBox(mb, INTERIOR, at + new Vector3(0, 0.15f, 0.10f), new Vector3(0.34f, 0.14f, 0.50f), Quaternion.Euler(-9f, 0, 0), 0.32f, 22, 10);
-                RoundBox(mb, INTERIOR, hip + lean * new Vector3(0, 0.27f, 0), new Vector3(0.36f, 0.60f, 0.12f), lean, 0.30f, 22, 12);
-                foreach (float s in new[] { -1f, 1f })
-                {
-                    RoundBox(mb, INTERIOR, at + new Vector3(s * 0.205f, 0.175f, 0.10f), new Vector3(0.10f, 0.15f, 0.47f), Quaternion.Euler(-9f, 0, s * -12f), 0.5f, 16, 8);
-                    RoundBox(mb, INTERIOR, hip + lean * new Vector3(s * 0.20f, 0.23f, 0.045f), new Vector3(0.10f, 0.46f, 0.15f), lean * Quaternion.Euler(0, s * -18f, 0), 0.5f, 16, 10);
-                    mb.Cylinder(CHROME, hip + lean * new Vector3(s * 0.045f, 0.54f, 0), hip + lean * new Vector3(s * 0.045f, 0.62f, 0), 0.0055f, 0.0055f, 8, false, false);
-                }
-                RoundBox(mb, INTERIOR, hip + lean * new Vector3(0, 0.665f, 0.008f), new Vector3(0.25f, 0.15f, 0.085f), lean, 0.42f, 20, 10);
-            }
             // ---------------------------------------------------------------- wheels
             // Fourteen-inch alloy: a plain, mostly closed face with a ring of small slots near the rim.
             static readonly Outline Slot = new Outline(0.121f, -0.019f, 0.008f, 0.147f, -0.022f, 0.009f, 0.147f, 0.022f, 0.009f, 0.121f, 0.019f, 0.008f);
-            const int Slots = 10;
-            public override Mesh Wheel(int lod, bool front)
-            {
-                float tw = front ? B.tireWidthF : B.tireWidthR, R = B.wheelRadius, Rr = R * B.rimRatio, w = tw / 2f; var mb = new MeshBuilder(WHEEL_SUBS);
-                WheelBase(mb, R, Rr, tw, lod, 0.121f);
-                float r1 = Rr - 0.006f; const float T = Mathf.PI * 2f / Slots;
-                float X(float r, float a) => w * 0.62f + 0.016f * Field.Step(0.05f, 0.105f, r) - 0.012f * Field.Step(0.118f, r1 - 0.006f, r) + 0.006f * Field.Step(r1 - 0.012f, r1, r);
-                var s = Face(X, 0.012f, r1, lod == 0 ? 26 : lod == 1 ? 9 : 6, lod == 0 ? 132 : lod == 1 ? 48 : 30);
-                // fold a point into the first sector: radius outward, y along the turn
-                float Cut(Vector3 p) { float r = Mathf.Sqrt(p.y * p.y + p.z * p.z), a = Mathf.Atan2(p.z, p.y); a = Mathf.Repeat(a + T / 2f, T) - T / 2f; return Slot.D(r * Mathf.Cos(a), r * Mathf.Sin(a)); }
-                if (lod == 0) s.Refine((a, b, _, _) => (a - b).magnitude > 0.0045f && Mathf.Abs(Cut((a + b) * 0.5f)) < (a - b).magnitude * 0.7f, 2);
-                s = s.Part(Cut, 0f, false, 0); s.Thin(lod == 0 ? 0.00025f : 0.0015f, lod == 0 ? 12f : 26f, 0.05f, 0, lod == 0 ? 0.0002f : 0.001f); s.Emit(mb, RIM, (p, n) => new Vector2(p.y * 2f, p.z * 2f), lod == 0 ? 0.024f : 0.01f, 0.0022f, lod == 0 ? 2 : 0);
-                int seg = lod == 0 ? 40 : 14; float hx = w * 0.62f;
-                mb.Dome(RIM, new Vector3(hx - 0.001f, 0, 0), Quaternion.Euler(0, 90, 0), new Vector3(0.047f, 0.047f, 0.013f), seg, lod == 0 ? 8 : 3);
-                if (lod == 0) { var l = new List<Vector3>(); for (int k = 0; k <= 40; k++) { float a = k / 40f * Mathf.PI * 2f; l.Add(new Vector3(hx + 0.0004f, Mathf.Cos(a) * 0.0495f, Mathf.Sin(a) * 0.0495f)); } mb.Tube(WDARK, l, 0.0016f, 5, 1); }
-                return mb.Tidy().ToMesh($"wheel_{spec.id}_{(front ? "F" : "R")}_{lod}");
-            }
+            public override Mesh Wheel(int lod, bool front) => SlottedWheel(lod, front, Slot, 10, (r, w, r1) => w * 0.62f + 0.016f * Field.Step(0.05f, 0.105f, r) - 0.012f * Field.Step(0.118f, r1 - 0.006f, r) + 0.006f * Field.Step(r1 - 0.012f, r1, r), 0.121f, 0.047f, 0.013f);
         }
     }
 }

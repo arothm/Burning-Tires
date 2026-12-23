@@ -166,7 +166,7 @@ namespace BurningTires.EditorTools
         }
 
         // front faces the way the field grows
-        void Orient()
+        public void Orient()
         {
             int good = 0, bad = 0;
             for (int i = 0; i < t.Count; i += 97 * 3) { var c = Vector3.Cross(p[t[i + 1]] - p[t[i]], p[t[i + 2]] - p[t[i]]); if (Vector3.Dot(c, Field.Grad(field, p[t[i]])) > 0f) good++; else bad++; }
@@ -225,7 +225,7 @@ namespace BurningTires.EditorTools
         // ---------------------------------------------------------------- cutting
         // The part of the surface where f < level (or > level). New vertices lie on the cut line and
         // on the surface, and carry the cut's bit.
-        public Soup Part(Func<Vector3, float> f, float level, bool below, int bit)
+        public Soup Part(Func<Vector3, float> f, float level, bool below, int bit, bool needles = false)
         {
             var o = new Soup { field = field }; ulong mark = bit >= 0 ? 1UL << bit : 0;
             var pp = p.ToArray(); var v = new float[pp.Length]; float sg = below ? 1f : -1f;
@@ -263,12 +263,13 @@ namespace BurningTires.EditorTools
                 }
                 return edge[key] = o.Add(q, cc[a] & cc[b] | mark);
             }
-            void T(int a, int b, int c) { if (a == b || b == c || a == c) return; if (Vector3.Cross(o.p[b] - o.p[a], o.p[c] - o.p[a]).sqrMagnitude < 1e-16f) return; o.t.Add(a); o.t.Add(b); o.t.Add(c); }
+            void T(int a, int b, int c) { if (a == b || b == c || a == c) return; if (!needles && Vector3.Cross(o.p[b] - o.p[a], o.p[c] - o.p[a]).sqrMagnitude < 1e-16f) return; o.t.Add(a); o.t.Add(b); o.t.Add(c); }
             for (int i = 0; i < t.Count; i += 3)
             {
                 int a = t[i], b = t[i + 1], c = t[i + 2];
                 int S(int k) => v[k] < 0f ? -1 : v[k] > 0f ? 1 : 0;
                 int sa = S(a), sb = S(b), sc = S(c);
+                if (sa == 0 && sb == 0 && sc == 0) { if (below) T(V(a), V(b), V(c)); continue; } // on the line: to one side, or both would leave a slit
                 if (sa >= 0 && sb >= 0 && sc >= 0) continue;
                 if (sa <= 0 && sb <= 0 && sc <= 0) { T(V(a), V(b), V(c)); continue; }
                 for (int k = 0; k < 2 && sa <= 0; k++) { (a, b, c) = (b, c, a); (sa, sb, sc) = (sb, sc, sa); } // a is outside
@@ -278,6 +279,12 @@ namespace BurningTires.EditorTools
                 else if (sc < 0) { int x = X(a, c), y = sb == 0 ? V(b) : X(b, c); T(y, V(c), x); }
             }
             return o;
+        }
+
+        // two parts of one cut joined again, so the cut's line stays as an edge inside the piece
+        public static Soup Join(Soup a, Soup b)
+        {
+            var o = new Soup { field = a.field }; var at = new Dictionary<Vector3, int>(); foreach (var s in new[] { a, b }) { var map = new int[s.p.Count]; for (int i = 0; i < map.Length; i++) if (!at.TryGetValue(s.p[i], out map[i])) at[s.p[i]] = map[i] = o.Add(s.p[i], s.cut[i]); foreach (int i in s.t) o.t.Add(map[i]); } return o;
         }
 
         public Soup Where(Func<Vector3, bool> keep) // whole triangles by their middle
@@ -350,12 +357,19 @@ namespace BurningTires.EditorTools
                 for (int i = 0; i < N; i++)
                 {
                     if (at[i].Count == 0 || hold[i]) continue; Ring(i); int edges = 0; for (int k = 0; k < count.Count; k++) if (count[k] == 1) edges++;
-                    bool border = edges > 0; order.Clear();
+                    bool border = edges > 0, line = !border && (cut[i] & keep) != 0; order.Clear();
                     if (border)
                     {
                         if (edges != 2 || (cut[i] & keep) != 0 || cut[i] == 0 || (cut[i] & cut[i] - 1) != 0) continue;
                         int a = -1, b = -1; for (int k = 0; k < count.Count; k++) if (count[k] == 1) { if (a < 0) a = ring[k]; else b = ring[k]; }
                         if ((cut[a] & cut[b] & cut[i]) == 0) continue; var e = pp[b] - pp[a]; float el = e.magnitude; if (el < 1e-7f || Vector3.Cross(e, pp[i] - pp[a]).magnitude > lineTol * el) continue;
+                        order.Add(((pp[a] - pp[i]).sqrMagnitude, a)); order.Add(((pp[b] - pp[i]).sqrMagnitude, b));
+                    }
+                    else if (line)
+                    {
+                        // on a fold: along it only, and only where it runs straight
+                        int a = -1, b = -1, c = 0; foreach (int q in ring) if ((cut[q] & cut[i] & keep) != 0) { c++; if (a < 0) a = q; else b = q; }
+                        if (c != 2) continue; var e = pp[b] - pp[a]; float el = e.magnitude; if (el < 1e-7f || Vector3.Cross(e, pp[i] - pp[a]).magnitude > lineTol * 2f * el) continue;
                         order.Add(((pp[a] - pp[i]).sqrMagnitude, a)); order.Add(((pp[b] - pp[i]).sqrMagnitude, b));
                     }
                     else foreach (int q in ring) order.Add(((pp[q] - pp[i]).sqrMagnitude, q));

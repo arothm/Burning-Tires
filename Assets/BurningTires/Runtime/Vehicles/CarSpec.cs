@@ -9,6 +9,9 @@ namespace BurningTires.Vehicles
     public class CarBody
     {
         public float length = 3.98f, width = 1.76f, wheelbase = 2.46f, axleShift = 0.02f, track = 1.52f;
+        [Tooltip("Distance between the rear wheels where it differs from the front; 0: the same.")]
+        public float trackRear;
+        public float TrackAt(bool front) => front || trackRear <= 0f ? track : trackRear;
         public float wheelRadius = 0.31f, tireWidthF = 0.21f, tireWidthR = 0.21f, rimRatio = 0.66f;
         public float rideHeight = 0.15f, noseHeight = 0.66f, hoodHeight = 0.9f, deckHeight = 1.04f, tailHeight = 1.02f, roofHeight = 1.44f;
         // stations along the length, 0 = rear bumper, 1 = front bumper:

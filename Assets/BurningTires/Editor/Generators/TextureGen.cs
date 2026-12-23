@@ -574,6 +574,15 @@ namespace BurningTires.EditorTools
             h = weave * 0.3f - stitch * 0.6f; met = 0f; sm = 0.25f + weave * 0.08f; ao = 1f - stitch * 0.35f;
         });
 
+        // Tartan seat cloth: a dark ground with light and red threads both ways, woven in a twill
+        public static Set Tartan() => Make("Tartan", 512, 2.2f, (float u, float v, out Color c, out float h, out float met, out float sm, out float ao) =>
+        {
+            const int T = 128; int x = Mathf.FloorToInt(u * T), y = Mathf.FloorToInt(v * T);
+            Color Thread(int i) { i %= 64; if (i >= 30 && i < 34) return new Color(0.50f, 0.03f, 0.03f); if (i >= 8 && i < 14 || i >= 50 && i < 56) return new Color(0.46f, 0.46f, 0.45f); if (i >= 20 && i < 22 || i >= 42 && i < 44) return new Color(0.62f, 0.62f, 0.60f); return new Color(0.035f, 0.035f, 0.038f); }
+            bool warp = ((x + y) & 3) < 2; float fx = Mathf.Repeat(u * T, 1f) - 0.5f, fy = Mathf.Repeat(v * T, 1f) - 0.5f, d = warp ? fx : fy, n = Fbm(u, v, 8, 3, 143);
+            c = Thread(warp ? x : y) * (0.92f + n * 0.12f); c.a = 1f; h = 1f - d * d * 3f; met = 0f; sm = 0.2f; ao = 0.75f + 0.25f * (1f - Mathf.Abs(d) * 2f);
+        });
+
         // the same noises spread over 0..1
         static float Fb(float u, float v, int freq, int octaves, int seed) => Mathf.Clamp01(Fbm(u, v, freq, octaves, seed) * 0.75f + 0.5f);
         static float Pn(float u, float v, int freq, int seed) => Mathf.Clamp01(Perlin(u * freq, v * freq, freq, seed) * 0.5f + 0.5f);

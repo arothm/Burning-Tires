@@ -14,7 +14,7 @@ namespace BurningTires.EditorTools
             var B = M.B; var root = new GameObject("Bake"); var off = new Vector3(0, -300, 0); root.transform.position = off;
             void Col(Mesh m, Vector3 at, bool mirror = false) { var g = new GameObject("c"); g.transform.SetParent(root.transform, false); g.transform.localPosition = at; if (mirror) g.transform.localScale = new Vector3(-1, 1, 1); g.AddComponent<MeshCollider>().sharedMesh = m; }
             foreach (var q in parts) Col(q.mesh, q.pivot);
-            for (int i = 0; i < 4; i++) Col(i < 2 ? wheelF : wheelR, new Vector3((i % 2 == 0 ? -1 : 1) * B.track * 0.5f, B.wheelRadius, B.axleShift + (i < 2 ? 0.5f : -0.5f) * B.wheelbase), i % 2 == 0);
+            for (int i = 0; i < 4; i++) Col(i < 2 ? wheelF : wheelR, new Vector3((i % 2 == 0 ? -1 : 1) * B.TrackAt(i < 2) * 0.5f, B.wheelRadius, B.axleShift + (i < 2 ? 0.5f : -0.5f) * B.wheelbase), i % 2 == 0);
             var ground = new GameObject("g").AddComponent<BoxCollider>(); ground.transform.SetParent(root.transform, false); ground.size = new Vector3(20, 1, 20); ground.center = new Vector3(0, -0.5f, 0);
             bool back = Physics.queriesHitBackfaces; Physics.queriesHitBackfaces = true; Physics.SyncTransforms();
 

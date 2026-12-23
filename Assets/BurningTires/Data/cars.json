@@ -267,169 +267,103 @@
   },
   {
    "id": "mako",
-   "name": "Mako Turbo",
+   "name": "Volkswerk Golv GTI",
    "tier": "E",
    "price": 14000,
-   "cls": "Coupe · 1.8 Turbo I4",
-   "badge": "M",
-   "color": "#2fbf4a",
+   "cls": "Hatchback · 1.6 I4",
+   "badge": "V",
+   "color": "#A81E1C",
    "body": {
-    "length": 4.1,
-    "width": 1.84,
-    "wheelbase": 2.5,
+    "length": 3.705,
+    "width": 1.628,
+    "wheelbase": 2.4,
     "axleShift": 0,
-    "track": 1.58,
-    "wheelRadius": 0.32,
-    "tireWidthF": 0.25,
-    "tireWidthR": 0.26,
-    "rimRatio": 0.72,
-    "rideHeight": 0.14,
-    "noseHeight": 0.62,
-    "hoodHeight": 0.88,
-    "deckHeight": 1,
-    "tailHeight": 0.98,
-    "roofHeight": 1.36,
-    "uWB": 0.66,
-    "uRF": 0.56,
-    "uRR": 0.2,
-    "uRB": 0.08,
-    "uB": 0.44,
-    "cabinWidth": 0.88,
-    "roofWidth": 0.72,
-    "noseP": 4,
-    "tailP": 9,
+    "track": 1.404,
+    "wheelRadius": 0.288,
+    "tireWidthF": 0.175,
+    "tireWidthR": 0.175,
+    "rimRatio": 0.573,
+    "rideHeight": 0.17,
+    "noseHeight": 0.8,
+    "hoodHeight": 0.93,
+    "deckHeight": 0.94,
+    "tailHeight": 0.9,
+    "roofHeight": 1.39,
+    "uWB": 0.71,
+    "uRF": 0.58,
+    "uRR": 0.17,
+    "uRB": 0.05,
+    "uB": 0.36,
+    "cabinWidth": 0.94,
+    "roofWidth": 0.76,
+    "noseP": 6,
+    "tailP": 10,
     "fender": 0.05,
-    "spoiler": "ducktail",
+    "spoiler": "",
     "exhaust": 1,
     "spokes": "five",
     "hoodScoop": false,
     "hoodVents": false,
     "sideIntake": false,
-    "wingHeight": 0
+    "wingHeight": 0,
+    "trackRear": 1.372
    },
    "physics": {
-    "mass": 1150,
-    "cgHeight": 0.49,
-    "weightFront": 0.57,
-    "torque": 230,
-    "peakRpm": 5400,
-    "redline": 7000,
+    "mass": 840,
+    "cgHeight": 0.48,
+    "weightFront": 0.62,
+    "torque": 126.6,
+    "peakRpm": 6100,
+    "redline": 6900,
     "idle": 900,
     "gears": [
-     3.5,
-     2.3,
-     1.7,
-     1.32,
-     1.07,
-     0.88
+     3.45,
+     2.12,
+     1.44,
+     1.13,
+     0.91
     ],
-    "final": 4.2,
-    "grip": 1.02,
-    "downforce": 0.35,
+    "final": 3.9,
+    "grip": 0.98,
+    "downforce": 0.25,
     "drag": 0.39,
-    "brake": 11000,
+    "brake": 8600,
     "steerMax": 0.62,
-    "nitroForce": 3000,
+    "nitroForce": 2500,
     "cylinders": 4,
-    "soundCharacter": 1.6
+    "soundCharacter": 1.7,
+    "roll": 6
    },
    "look": {
     "section": "",
-    "lampsLed": true,
-    "bulges": [
-     {
-      "u0": 0.74,
-      "u1": 0.95,
-      "h": 0.022,
-      "w": 0.28,
-      "x": 0
-     }
-    ],
+    "lampsLed": false,
+    "bulges": [],
     "grille": {
-     "x": 0.34,
-     "y0": 0.62,
-     "y1": 0.7,
-     "on": true
+     "x": 0,
+     "y0": 0,
+     "y1": 0,
+     "on": false
     },
     "grilleLower": {
-     "x": 0.62,
-     "y0": 0.08,
-     "y1": 0.44,
-     "on": true
+     "x": 0,
+     "y0": 0,
+     "y1": 0,
+     "on": false
     },
     "grilleChrome": false,
     "corners": {
      "on": false
     },
-    "lamps": [
-     {
-      "t": "front",
-      "a": [
-       0.5,
-       0.9,
-       0.56,
-       0.76,
-       0.03,
-       0.04
-      ],
-      "refR": false,
-      "zone": 0,
-      "group": "head"
-     },
-     {
-      "t": "front",
-      "a": [
-       0.86,
-       0.97,
-       0.47,
-       0.54,
-       0,
-       0.02
-      ],
-      "refR": false,
-      "zone": 4,
-      "group": "head"
-     },
-     {
-      "t": "rear",
-      "a": [
-       0.48,
-       0.92,
-       0.6,
-       0.8,
-       0.03
-      ],
-      "refR": false,
-      "zone": 1,
-      "group": "tail"
-     },
-     {
-      "t": "rear",
-      "a": [
-       0.52,
-       0.66,
-       0.62,
-       0.68
-      ],
-      "refR": false,
-      "zone": 3,
-      "group": "tail"
-     }
-    ],
-    "tips": [
-     {
-      "x": 0.42,
-      "r": 0.055,
-      "len": 0.2,
-      "dy": 0.1,
-      "up": false,
-      "u": 0,
-      "oval": 1,
-      "tilt": 0
-     }
-    ],
-    "caliper": ""
-   }
+    "lamps": [],
+    "tips": [],
+    "caliper": "#3A3A3C"
+   },
+   "model": "E02",
+   "paints": [
+    "#A81E1C",
+    "#EDEDE6",
+    "#141414"
+   ]
   },
   {
    "id": "ranger",

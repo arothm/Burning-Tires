@@ -13,7 +13,7 @@ namespace BurningTires.EditorTools
         // and lids become separate objects with a real gap and folded edges. Each car gives the
         // field, the cut lines and its parts; everything else is shared.
         // Car space: +Z forward, +X right, origin on the ground midway between the axles.
-        public abstract class Model
+        public abstract partial class Model
         {
             public sealed class Piece { public Soup s; public int mat; public string group = "Body"; public ulong noFold; public float edge = 0.014f; public int edgeSub = -1; public string tag = ""; }
             // a separate object of the finest level: its mesh is in car space, the pivot is its hinge
@@ -29,7 +29,7 @@ namespace BurningTires.EditorTools
 
             protected Model(CarSpec s) { spec = s; B = s.body; }
 
-            public static Model For(CarSpec s) => s.model switch { "E01" => new CarE01(s), _ => null };
+            public static Model For(CarSpec s) => s.model switch { "E01" => new CarE01(s), "E02" => new CarE02(s), _ => null };
 
             // ---------------------------------------------------------------- what a car provides
             protected abstract float Shape(Vector3 p);              // p.x >= 0: both sides are alike
@@ -40,6 +40,7 @@ namespace BurningTires.EditorTools
             public abstract Vector3 HeadLamp { get; }                // right-hand side
             public abstract Vector3 TailLamp { get; }
             public abstract Vector3[] Exhausts { get; }
+            public virtual float PopUp => 0f;                        // degrees the pop-up lamps (parts "Pop_L", "Pop_R") turn to open
             protected abstract (Vector3 lo, Vector3 hi) Box { get; }
             public virtual void Materials(Material[] m) { }
             public virtual void WheelMaterials(Material[] m) { }
@@ -57,7 +58,7 @@ namespace BurningTires.EditorTools
             // removes what lies inside the line (wheel arches, openings)
             protected void Hole(Func<Vector3, float> f, float edge, Func<Piece, bool> of = null) { int bit = bits++; open.Add(f); Each(f, of, (q, o) => { var r = Like(q, q.s.Part(f, 0f, false, bit)); r.edge = Mathf.Max(q.edge, edge); o.Add(r); }); }
             // what lies inside gets another material, and sits on another surface if `on` is given
-            protected void Area(Func<Vector3, float> f, int mat, float gap = 0f, Func<Vector3, float> on = null, Func<Piece, bool> of = null, string tag = null, float edge = 0.008f, int edgeSub = -1, Vector3 sink = default, Vector3 walls = default)
+            protected void Area(Func<Vector3, float> f, int mat, float gap = 0f, Func<Vector3, float> on = null, Func<Piece, bool> of = null, string tag = null, float edge = 0.008f, int edgeSub = -1, Vector3 sink = default, Vector3 walls = default, bool seal = false)
             {
                 if (mat == GLASS) open.Add(f); bool parted = gap > 0f; if (lod == 2) gap = 0f; // no gaps far away
                 int bit = bits++; sinks[bit] = sink != default ? sink : walls; if (on != null || sinks[bit].magnitude > 0.018f) dark |= 1UL << bit; // the walls round a sunk piece run down to it
@@ -67,6 +68,7 @@ namespace BurningTires.EditorTools
                     if (on != null && i.s.t.Count > 0) i.s = i.s.On(on); else if (sink != default) { fold = true; i.s = i.s.Moved(sink); }
                     i.mat = mat; i.edge = edge; i.edgeSub = edgeSub; if (tag != null) i.tag = tag; if (!fold) { r.noFold |= 1UL << bit; i.noFold |= 1UL << bit; }
                     o.Add(r); o.Add(i);
+                    if (seal && parted && lod < 2) { var fl = q.s.field; var strip = q.s.Part(f, 0.013f, true, -1).Part(f, -0.013f, false, -1); if (strip.t.Count > 0) o.Add(new Piece { s = strip.On(p => fl(p) + 0.0125f), mat = UNDER, group = q.group, tag = "seal", noFold = ulong.MaxValue }); }
                 });
             }
             // a shut line: both sides stay, `group` names the part inside it
@@ -91,7 +93,7 @@ namespace BurningTires.EditorTools
             // a crease or bead of the shape itself: fine mesh along it, no cut
             protected void Mark(Func<Vector3, float> f) => marks.Add(f);
             // the edge of a crease: vertices exactly along it, nothing to see but a clean reflection
-            protected void Crease(Func<Vector3, float> f) { if (lod > 0) return; int bit = bits++; Each(null, q => q.mat == PAINT, (q, o) => { foreach (bool side in new[] { false, true }) { var r = Like(q, q.s.Part(f, 0f, side, bit)); r.noFold |= 1UL << bit; o.Add(r); } }); }
+            protected void Crease(Func<Vector3, float> f, int upTo = 0) { if (lod > upTo) return; int bit = bits++; Each(null, q => q.mat == PAINT, (q, o) => { var a = q.s.Part(f, 0f, false, bit, true); var b = q.s.Part(f, 0f, true, bit, true); var r = Like(q, a.t.Count == 0 ? b : b.t.Count == 0 ? a : Soup.Join(a, b)); r.noFold |= 1UL << bit; o.Add(r); }); }
             protected void Then(Action a) => steps.Add(a);
 
             protected MeshBuilder In(string group) { if (lod > 0) group = "Body"; if (!builders.TryGetValue(group, out var mb)) builders[group] = mb = new MeshBuilder(BODY_SUBS); return mb; }
@@ -117,7 +119,7 @@ namespace BurningTires.EditorTools
             public List<Part> Build(int level)
             {
                 lod = level; cell = lod == 0 ? 0.034f : lod == 1 ? 0.056f : 0.1f; fine = lod == 0 ? 0.0135f : lod == 1 ? 0.034f : 0.075f;
-                pieces.Clear(); steps.Clear(); lines.Clear(); marks.Clear(); open.Clear(); builders.Clear(); bits = 0; Array.Clear(sinks, 0, 64); dark = 0; made.Clear();
+                pieces.Clear(); steps.Clear(); lines.Clear(); marks.Clear(); open.Clear(); builders.Clear(); bits = 0; Array.Clear(sinks, 0, 64); dark = 0; made.Clear(); solids.Clear();
                 var sw = System.Diagnostics.Stopwatch.StartNew(); var took = new System.Text.StringBuilder(); void Lap(string w) { took.Append($" {w} {sw.Elapsed.TotalSeconds:0.0}"); sw.Restart(); }
                 F = Sym(Shape); Cuts();
                 var (lo, hi) = Box; float pad = cell * 1.7f; lo -= Vector3.one * pad; hi += Vector3.one * pad;
@@ -135,7 +137,7 @@ namespace BurningTires.EditorTools
                 }, 6);
                 pieces.Add(new Piece { s = shell, mat = PAINT });
                 Lap("refine"); foreach (var s in steps) s(); Lap($"cut {shell.Triangles}");
-                System.Threading.Tasks.Parallel.ForEach(pieces, q => { bool seal = q.tag == "seal"; q.s.Thin((lod == 0 ? 0.0003f : lod == 1 ? 0.0014f : 0.009f) * (seal ? 5f : 1f), lod == 0 ? seal ? 25f : 11f : lod == 1 ? 24f : 55f, lod == 0 ? 0.2f : lod == 1 ? 0.35f : 0.7f, seal ? 0 : q.noFold, lod == 0 ? seal ? 0.001f : 0.00025f : lod == 1 ? 0.0012f : 0.005f); }); Lap("thin");
+                System.Threading.Tasks.Parallel.ForEach(pieces, q => { bool seal = q.tag == "seal", floor = q.tag == "floor", black = !seal && q.mat == UNDER; q.s.Thin((lod == 0 ? black ? 0.0005f : 0.0003f : lod == 1 ? 0.0014f : 0.009f) * (seal ? 5f : floor ? 2f : 1f), lod == 0 ? seal ? 35f : floor ? 24f : black ? 18f : 11f : lod == 1 ? seal ? 45f : 24f : 55f, lod == 0 ? 0.2f : lod == 1 ? 0.35f : 0.7f, q.tag == "seal" ? 0 : q.noFold, lod == 0 ? seal ? 0.0018f : 0.00025f : lod == 1 ? seal ? 0.004f : 0.0012f : 0.005f); }); Lap("thin");
                 if (lod == 2)
                 {
                     // a dark skin under the panels, open at the windows and wheels: nothing shows through where the coarse edges do not meet
@@ -145,8 +147,8 @@ namespace BurningTires.EditorTools
                 }
                 foreach (var q in pieces) { var piece = q; var mb = In(q.group); int had = mb.Triangles; bool seal = q.tag == "seal";
                     q.s.Emit(mb, q.mat, (p, n) => UV(piece, p, n), lod == 2 ? 0f : q.edge, 0.0014f, lod == 0 ? 1 : 0, q.noFold, null, q.edgeSub, Wall, c => (c & dark) != 0 ? UNDER : -1); Count(seal ? "seal" : q.tag == "" ? "paint " + q.group : q.tag, mb.Triangles - had); }
-                Lap("emit"); int before = Total; boxDetail = lod == 0 ? 0.72f : 1f; Fittings(); boxDetail = 1f; Count("fittings", Total - before);
-                Lap("fittings"); Debug.Log($"[BurningTires] car time {spec.id} LOD{lod}:{took}"); var parts = new List<Part>();
+                Lap("emit"); int before = Total; boxDetail = lod == 0 ? 0.66f : 1f; Fittings(); boxDetail = 1f; Count("fittings", Total - before);
+                Lap("fittings"); Debug.Log($"[BurningTires] car time {spec.id} LOD{lod}:{took}; {Made}"); var parts = new List<Part>();
                 foreach (var kv in builders) if (kv.Value.v.Count > 0) { Hinges.TryGetValue(kv.Key, out var pivot); parts.Add(new Part { name = kv.Key, mesh = Moved(kv.Value, pivot).Tidy().ToMesh($"{spec.id}_{kv.Key}{lod}"), pivot = pivot }); }
                 return parts;
             }
@@ -157,6 +159,8 @@ namespace BurningTires.EditorTools
             static MeshBuilder Moved(MeshBuilder mb, Vector3 pivot) { for (int i = 0; i < mb.v.Count; i++) mb.v[i] -= pivot; return mb; }
 
             // ---------------------------------------------------------------- measuring
+            // where the driver looks from, for pictures of the cabin
+            public virtual Vector3 Eye => new Vector3(-0.30f, 1.10f, -0.62f);
             // the shell without mirrors, wipers and exhaust
             public Bounds Bounds()
             {
@@ -166,7 +170,7 @@ namespace BurningTires.EditorTools
             public Vector3 Widest, Rearmost; public string WidestTag, RearTag;
             public abstract Vector2[] OutlinePoints { get; }
             // how far the finished surface is from a point of the side outline (below it, or behind the blunt ends)
-            public float OutlineError(Vector2 q) { var p = new Vector3(0f, q.y, q.x); var g = Field.Grad(F, p); return F(p) / Mathf.Max(0.3f, g.magnitude); }
+            public float OutlineError(Vector2 q) { var p = new Vector3(0f, q.y, q.x); var g = Field.Grad(Whole, p); return Whole(p) / Mathf.Max(0.3f, g.magnitude); }
             // smallest space between the front tyre and the arch line with the wheel turned and raised
             public float TyreClearance(float steer, float travel)
             {
@@ -180,18 +184,18 @@ namespace BurningTires.EditorTools
 
             // ---------------------------------------------------------------- parts every car has
             // inside skin of roof, pillars and door frames, seen through the glass
-            protected void Lining(float above, float behind, float depth, Func<Piece, bool> of) { foreach (var q in pieces.ToArray()) if (of(q) || q.tag == "seal") q.s.Part(p => Mathf.Max(above - p.y, behind - p.z), 0f, true, -1).EmitBack(In(q.group), INTERIOR, q.tag == "seal" ? depth - 0.010f : depth); }
+            protected void Lining(float above, float behind, float depth, Func<Piece, bool> of) { foreach (var q in pieces.ToArray()) if (of(q) || q.tag == "seal") { var s = q.s.Part(p => Mathf.Max(above - p.y, behind - p.z), 0f, true, -1); s.Thin(0.004f, 40f, 0.4f, 0, 0.003f); int had = Total; s.EmitBack(In(q.group), INTERIOR, q.tag == "seal" ? depth - 0.010f : depth); Count("(lining)", Total - had); } }
 
             // the closed dark drum over a wheel
-            protected void Liner(float z, float r, float inner, Func<float, float, float> outer)
+            protected void Liner(float z, float r, float inner, Func<float, float, float> outer, Func<float, float> under = null)
             {
-                var mb = In("Body"); int n = lod == 0 ? 28 : lod == 1 ? 14 : 8; float cy = B.wheelRadius, low = Mathf.Asin(Mathf.Clamp((cy - B.rideHeight - 0.03f) / r, 0f, 1f));
+                var mb = In("Body"); int n = lod == 0 ? 28 : lod == 1 ? 14 : 8; float cy = B.wheelRadius; float Low(float e) => Mathf.Asin(Mathf.Clamp((cy - (under != null ? under(z + e * (r + 0.03f)) + 0.006f : B.rideHeight + 0.03f)) / r, 0f, 1f)); float lowA = Low(1f), lowB = Low(-1f);
                 for (int sd = -1; sd <= 1; sd += 2)
                 {
                     var g = new Vector3[4, n + 1]; var t = new Vector2[4, n + 1];
                     for (int i = 0; i <= n; i++)
                     {
-                        float a = Lerp(-low, Mathf.PI + low, i / (float)n), y = cy + Mathf.Sin(a) * r, zz = z + Mathf.Cos(a) * r;
+                        float a = Lerp(-lowA, Mathf.PI + lowB, i / (float)n), y = cy + Mathf.Sin(a) * r, zz = z + Mathf.Cos(a) * r;
                         if (a < 0f) zz = z + r; else if (a > Mathf.PI) zz = z - r;
                         float ox = outer(y, zz) - 0.012f; Vector3 P(float x, float k) => new Vector3(sd * x, cy + (y - cy) * k, z + (zz - z) * k);
                         g[0, i] = P(inner, 0f); g[1, i] = P(inner, 0.96f); g[2, i] = P(inner + 0.03f, 1f); g[3, i] = P(ox, 1f);
@@ -199,6 +203,8 @@ namespace BurningTires.EditorTools
                     }
                     int from = mb.v.Count; mb.Grid(UNDER, g, t); int probe = from; for (int i = from; i < mb.v.Count; i++) if (Mathf.Abs(mb.v[i].y - (cy + r)) < 0.02f && Mathf.Abs(mb.v[i].x) > inner + 0.02f) probe = i;
                     if (mb.n[probe].y > 0f) mb.FlipFrom(from, UNDER);
+                    // the slot between the sill and the drum
+                    if (under != null && lod < 2) { float e = z > 0f ? -1f : 1f, zz = z + e * (r - 0.004f), bottom = under(zz) + 0.004f, ox = outer(bottom + 0.05f, zz) - 0.016f; mb.Box(UNDER, new Vector3(sd * (inner + ox) * 0.5f, bottom + 0.008f, zz), new Vector3(ox - inner, 0.006f, 0.052f)); }
                 }
             }
 

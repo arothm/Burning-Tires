@@ -1,0 +1,285 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace BurningTires.EditorTools
+{
+    public static partial class CarGen
+    {
+        // Parts the modelled cars share: separately meshed solids (bumpers, spoilers), lamps, grille
+        // bars, seats, dashboards, mirrors, wheels. A car gives the places and sizes.
+        public abstract partial class Model
+        {
+            // ---------------------------------------------------------------- solids beside the shell
+            readonly List<Func<Vector3, float>> solids = new List<Func<Vector3, float>>();
+            // the body and its bumpers and spoilers as one shape, for measuring
+            protected float Whole(Vector3 p) { float d = F(p); foreach (var f in solids) d = Mathf.Min(d, f(p)); return d; }
+            // a part with a shape of its own; it can be cut like the shell (of: q => q.tag == tag)
+            protected void Solid(Func<Vector3, float> f, Vector3 lo, Vector3 hi, int mat, string tag, float scale = 0.6f, string group = "Body")
+            {
+                f = Sym(f); solids.Add(f); var g = f;
+                Then(() =>
+                {
+                    float c = cell * scale, small = fine * scale, bend = Mathf.Cos((lod == 0 ? 9f : lod == 1 ? 18f : 34f) * Mathf.Deg2Rad); lo.x = -Mathf.Max(Mathf.Abs(lo.x), Mathf.Abs(hi.x)); hi.x = -lo.x;
+                    lo -= Vector3.one * c * 1.7f; hi += Vector3.one * c * 1.7f; lo.x = -(Mathf.Ceil(hi.x / c) + 0.5f) * c; hi.x = -lo.x;
+                    var s = Soup.Mesh(g, lo, hi, c); s.Refine((a, b, na, nb) => { float l = (a - b).magnitude; return l > small * 0.6f && Vector3.Dot(na, nb) < bend; }, 4);
+                    pieces.Add(new Piece { s = s, mat = mat, group = group, tag = tag });
+                });
+            }
+
+            // A bumper or lip: a band swept round the nose or tail and back along the flanks, light on
+            // triangles. f: its field (see Band); mark: a line cut into it later, meshed finer.
+            protected void Swept(Func<Vector3, float> f, bool front, float half, float mid, float tall, float thick, float end, float corner, float round, int mat, string tag, Func<Vector3, float> mark = null, string group = "Body")
+            {
+                f = Sym(f); solids.Add(f); var g = f; if (mark != null) lines.Add(mark);
+                Then(() =>
+                {
+                    float dir = front ? 1f : -1f, r = Mathf.Max(0.004f, round * 0.57f), a = thick / 2f, b = tall / 2f; int per = lod == 0 ? 2 : lod == 1 ? 1 : 0, bends = lod == 0 ? 7 : lod == 1 ? 3 : 2;
+                    // where the outer face lies: straight in from ahead, round the corner, then along the side
+                    var at = new List<Vector3>(); Vector3 March(Vector3 o, Vector3 d) { float t = 0f; for (int i = 0; i < 300 && t < 3f; i++) { float e = g(o + d * t); if (e < 1e-5f) break; t += Mathf.Clamp(e * 0.6f, 1e-5f, 0.05f); } return Field.Snap(g, o + d * t); }
+                    float cr = Mathf.Max(0.03f, corner * 0.6f), xs = half - cr, nose = Mathf.Abs(March(new Vector3(xs, mid, dir * 3f), Vector3.back * dir).z) - cr; int flat = lod == 0 ? 5 : 2;
+                    for (int i = 0; i <= flat; i++) at.Add(March(new Vector3(xs * i / flat, mid, dir * 3f), Vector3.back * dir));
+                    for (int i = 1; i <= bends; i++) { float t = i / (bends + 1f) * Mathf.PI / 2f; var d = new Vector3(Mathf.Sin(t), 0, dir * Mathf.Cos(t)); at.Add(March(new Vector3(xs, mid, dir * nose) + d * 0.6f, -d)); }
+                    float z0 = nose, z1 = end + r; int run = lod == 0 ? 3 : 2; for (int i = 0; i <= run; i++) at.Add(March(new Vector3(1.6f, mid, dir * Lerp(z0, z1, i / (float)run)), Vector3.left));
+                    // directions to the points of a rounded rectangle, seen from the middle of the section
+                    var sec = new List<Vector2>(); for (int q = 0; q < 4; q++) { float sx = q == 0 || q == 3 ? 1f : -1f, sy = q < 2 ? 1f : -1f; for (int i = 0; i <= (lod == 2 ? 0 : per + 1); i++) { float t = (q + (lod == 2 ? 0.5f : i / (per + 1f))) * Mathf.PI / 2f; var v = new Vector2(sx * (a - r) + Mathf.Cos(t) * r, sy * (b - r) + Mathf.Sin(t) * r); sec.Add(v); } if (lod == 0 && q % 2 == 0) sec.Add(new Vector2(0, sy * b)); }
+                    var s = new Soup { field = g }; var ring = new List<int[]>(); int m = sec.Count;
+                    void Row(Vector3 c, Vector3 n, float shrink)
+                    {
+                        var row = new int[m]; for (int k = 0; k < m; k++) { var d = (n * sec[k].x + Vector3.up * sec[k].y).normalized; float lo = 0f, hi = Mathf.Max(a, b) * 1.6f; for (int i = 0; i < 22; i++) { float h = (lo + hi) / 2f; if (g(c + d * h) < 0f) lo = h; else hi = h; } row[k] = s.p.Count; s.p.Add(c + d * lo); s.cut.Add(0); } ring.Add(row);
+                    }
+                    var mids = new List<(Vector3 c, Vector3 n)>(); foreach (var p in at) { var n = Field.Grad(g, p); n.y = 0f; n.Normalize(); mids.Add((p - n * a, n)); }
+                    var last = mids[mids.Count - 1]; for (int i = 1; i <= (lod == 0 ? 3 : 1); i++) { float t = i / (lod == 0 ? 3f : 1f) * 0.94f * Mathf.PI / 2f; mids.Add((last.c + Vector3.back * dir * r * Mathf.Sin(t), last.n)); }
+                    for (int i = mids.Count - 1; i >= 0; i--) { var (c, n) = mids[i]; if (c.x < 1e-4f) continue; Row(new Vector3(-c.x, c.y, c.z), new Vector3(-n.x, 0, n.z), 1f); } foreach (var (c, n) in mids) Row(c, n, 1f);
+                    void T(int x, int y, int z) { if (Vector3.Cross(s.p[y] - s.p[x], s.p[z] - s.p[x]).sqrMagnitude > 1e-16f) s.t.AddRange(new[] { x, y, z }); }
+                    // the left half's sections run the same way round: outward, then up
+                    for (int i = 0; i < ring.Count - 1; i++) for (int k = 0; k < m; k++) { int k1 = (k + 1) % m; T(ring[i][k], ring[i + 1][k], ring[i + 1][k1]); T(ring[i][k], ring[i + 1][k1], ring[i][k1]); }
+                    foreach (int e in new[] { 0, ring.Count - 1 }) { Vector3 c = Vector3.zero; foreach (int i in ring[e]) c += s.p[i]; c /= m; int ci = s.p.Count; s.p.Add(Field.Snap(g, c)); s.cut.Add(0); for (int k = 0; k < m; k++) { int k1 = (k + 1) % m; if (e == 0) T(ci, ring[e][k], ring[e][k1]); else T(ci, ring[e][k1], ring[e][k]); } }
+                    s.Orient(); if (mark != null) s.Refine((u, v, _, _) => { float l = (u - v).magnitude; return l > fine * 0.9f && Mathf.Abs(mark((u + v) * 0.5f)) < l * 0.6f; }, 5);
+                    pieces.Add(new Piece { s = s, mat = mat, group = group, tag = tag });
+                });
+            }
+
+            // ---------------------------------------------------------------- strips and rings
+            protected static List<Vector3> Circle(Vector3 c, float r, Quaternion q, int n = 24) { var l = new List<Vector3>(); for (int i = 0; i <= n; i++) { float a = i / (float)n * Mathf.PI * 2f; l.Add(c + q * new Vector3(Mathf.Cos(a) * r, Mathf.Sin(a) * r, 0)); } return l; }
+            // a level grille bar along a path: rounded front edge, open at the back
+            protected void Slat(string group, int sub, IList<Vector3> path, float h, float d, Vector3 forward)
+            {
+                var mb = In(group); var prof = lod == 0 ? new[] { (-d, 0.5f), (-0.3f * h, 0.5f), (-0.05f * h, 0.28f), (-0.05f * h, -0.28f), (-0.3f * h, -0.5f), (-d, -0.5f) } : new[] { (-d, 0.5f), (0f, 0.4f), (0f, -0.4f), (-d, -0.5f) };
+                var g = new Vector3[path.Count, prof.Length]; var t = new Vector2[path.Count, prof.Length];
+                for (int i = 0; i < path.Count; i++) for (int k = 0; k < prof.Length; k++) { g[i, k] = path[i] + forward * prof[k].Item1 + Vector3.up * (prof[k].Item2 * h); t[i, k] = new Vector2(path[i].x, k * 0.01f); }
+                int from = mb.v.Count; mb.Grid(sub, g, t); if (Vector3.Dot(mb.n[from + prof.Length / 2], forward) < 0f) mb.FlipFrom(from, sub);
+            }
+            // a round shell about the axis q * forward: profile (radius, height along the axis), seen from its front
+            protected void Dish(string group, int sub, Vector3 c, Quaternion q, (float r, float z)[] prof, int seg, Func<Vector3, Vector2> uv = null)
+            {
+                var mb = In(group); var g = new Vector3[prof.Length, seg]; var t = new Vector2[prof.Length, seg];
+                for (int i = 0; i < prof.Length; i++) for (int k = 0; k < seg; k++) { float a = k / (float)seg * Mathf.PI * 2f; var o = new Vector3(Mathf.Cos(a) * prof[i].r, Mathf.Sin(a) * prof[i].r, prof[i].z); g[i, k] = c + q * o; t[i, k] = uv != null ? uv(o) : new Vector2(o.x, o.y); }
+                int from = mb.v.Count; mb.Grid(sub, g, t, true); var f = q * Vector3.forward; float s = 0f; for (int i = from; i < mb.v.Count; i++) s += Vector3.Dot(mb.n[i], f); if (s < 0f) mb.FlipFrom(from, sub);
+                for (int i = from; i < mb.v.Count; i++) if ((mb.v[i] - c - f * Vector3.Dot(mb.v[i] - c, f)).sqrMagnitude < 1e-10f) mb.n[i] = f;
+            }
+
+            // ---------------------------------------------------------------- lamps
+            // a round sealed-beam headlamp: bright ring, bowl, bulb cap, ribbed domed glass. c: middle of the glass's edge
+            protected void RoundLamp(Vector3 c, float r, Quaternion q, float deep = 0.042f, int ring = CHROME)
+            {
+                Vector2 uv(Vector3 o) => new Vector2(0.5f + o.x / r * 0.42f, 0.42f + o.y / r * 0.40f); int seg = lod == 0 ? 36 : lod == 1 ? 16 : 10;
+                if (lod == 2) { Dish("Body", HEAD, c, q, new[] { (r, 0f), (r * 0.6f, r * 0.12f), (0f, r * 0.18f) }, seg, uv); return; }
+                In("Body").Tube(ring, Circle(c, r + 0.003f, q, seg), 0.0052f, lod == 0 ? 8 : 4, 1, CLEAN);
+                Dish("Body", HEAD, c, q, new[] { (r, -0.002f), (r * 0.94f, -deep * 0.35f), (r * 0.8f, -deep * 0.62f), (r * 0.55f, -deep * 0.86f), (r * 0.3f, -deep * 0.97f), (0f, -deep) }, seg, uv);
+                Dish("Body", HEAD, c, q, new[] { (r * 0.20f, -deep * 0.98f), (r * 0.20f, -deep * 0.45f), (r * 0.14f, -deep * 0.3f), (0f, -deep * 0.24f) }, 16, _ => new Vector2(0.5f, 0.95f));
+                Dish("Body", LENS, c, q, new[] { (r, 0f), (r * 0.82f, r * 0.07f), (r * 0.55f, r * 0.135f), (r * 0.28f, r * 0.17f), (0f, r * 0.182f) }, seg, o => new Vector2(o.x, o.y));
+            }
+            // lamps of the eighties: ribbed clear glass, a bright bowl, one bulb; green-grey window glass
+            protected static void EightiesMaterials(Material[] m)
+            {
+                m[GLASS] = Shared("glass80", () => Transparent(GenAssets.Lit("Car_GlassGreenGrey", new Color(0.075f, 0.095f, 0.088f), null, 1f, 0f, 0.95f), 0.42f)); m[PAINT].SetFloat("_DetailNormalMapScale", 0.12f);
+                m[INTERIOR] = Shared("interior80", () => GenAssets.Lit("Car_InteriorCharcoal", new Color(0.19f, 0.19f, 0.2f), TextureGen.Fabric(), 6f, 0f, 0.5f, 0.6f));
+                m[LENS] = Shared("lens80", () => Transparent(GenAssets.Lit("Car_LampLensRibbed", new Color(0.30f, 0.31f, 0.32f), TextureGen.LampRibs(), 9f, 0f, 0.95f, 0.2f), 0.2f));
+                m[HEAD] = Shared("head80", () => Emissive(GenAssets.Lit("Car_LampReflector", new Color(0.88f, 0.89f, 0.9f), TextureGen.LampRibs(), 1f, 0.15f, 0.8f, 0.4f), Color.black, TextureGen.LampGlow(true)));
+                m[TAIL] = Shared("tail80", () => Emissive(GenAssets.Lit("Car_LampTailRibbed", new Color(0.62f, 0.022f, 0.025f), TextureGen.LampRibs(), 9f, 0f, 0.95f, 0.3f), Color.black, TextureGen.LampGlow(false)));
+                m[IND] = Shared("ind80", () => Emissive(GenAssets.Lit("Car_LampAmberRibbed", new Color(0.95f, 0.36f, 0.03f), TextureGen.LampRibs(), 9f, 0f, 0.95f, 0.3f), Color.black, null));
+                m[REV] = Shared("rev80", () => Emissive(GenAssets.Lit("Car_LampClearRibbed", new Color(0.78f, 0.79f, 0.8f), TextureGen.LampRibs(), 9f, 0.25f, 0.95f, 0.3f), Color.black));
+            }
+            protected static Material SilverRim() => Shared("rimsilver", () => GenAssets.Lit("Car_RimSilver", new Color(0.56f, 0.57f, 0.585f), TextureGen.PaintDetail(), 2f, 0.97f, 0.62f, 0.15f));
+
+            // ---------------------------------------------------------------- outside fittings
+            // a flat trim laid on the side of the car, given in the side view
+            protected void SidePatch(MeshBuilder mb, int sub, Outline o, int side, float lift)
+            {
+                var pts = new List<Vector3>(); Vector2 mid = Vector2.zero; foreach (var p in o.Points) mid += p; mid /= o.Points.Count;
+                Vector3 At(Vector2 p) { var h = Hit(new Vector3(side * 1.3f, p.y, p.x), Vector3.left * side); return h + Out(h) * lift; }
+                int c = mb.Add(At(mid), Out(At(mid)), CLEAN), first = mb.v.Count, n = o.Points.Count;
+                foreach (var p in o.Points) { var h = At(p); mb.Add(h, Out(h), CLEAN); }
+                for (int i = 0; i < n; i++) mb.TriN(sub, c, first + i, first + (i + 1) % n);
+                foreach (var p in o.Points) pts.Add(At(p) - Out(At(p)) * 0.004f); pts.Add(pts[0]); mb.Tube(sub, pts, 0.0045f, 6, 1, CLEAN);
+            }
+            // a flat strip on the flanks along points of the side view: stripes and pillars of the farthest model
+            protected void SideStrip(int sub, float wide, params (float z, float y)[] line)
+            {
+                var mb = In("Body"); for (int sd = -1; sd <= 1; sd += 2)
+                {
+                    int first = mb.v.Count, n = line.Length; for (int i = 0; i < n; i++) { var a = line[Mathf.Max(0, i - 1)]; var b = line[Mathf.Min(n - 1, i + 1)]; var o = new Vector2(-(b.y - a.y), b.z - a.z).normalized * wide / 2f; foreach (float s in new[] { -1f, 1f }) { var h = Hit(new Vector3(sd * 1.4f, line[i].y + s * o.y, line[i].z + s * o.x), Vector3.left * sd); mb.Add(h + Out(h) * 0.008f, Vector3.right * sd, CLEAN); } }
+                    for (int i = 0; i < n - 1; i++) mb.QuadN(sub, first + i * 2, first + i * 2 + 1, first + i * 2 + 3, first + i * 2 + 2);
+                }
+            }
+            // door mirror on an arm; at: where the arm meets the door in the side view (z, y); size: width, height, depth
+            protected void DoorMirrors(Vector2 at, Vector3 size, int shell, float arm = 0.035f, float edge = 0.42f, float turn = 7f)
+            {
+                for (int sd = -1; sd <= 1; sd += 2)
+                {
+                    string g = sd < 0 ? "Door_FL" : "Door_FR"; var foot = Hit(new Vector3(sd * 1.3f, at.y, at.x), Vector3.left * sd); var q = Quaternion.Euler(0, sd * -turn, 0);
+                    Pad(g, UNDER, foot + new Vector3(sd * arm * 0.6f, 0.002f, -0.004f), new Vector3(arm * 2.2f + 0.03f, size.y * 0.42f, size.z * 0.8f), 0.5f);
+                    var c = foot + new Vector3(sd * (arm + size.x * 0.5f), size.y * 0.2f, 0.004f); Pad(g, shell, c, size, edge, q, 26, 14);
+                    if (lod == 0) Pad(g, CHROME, c + q * new Vector3(0, 0, -size.z * 0.465f), new Vector3(size.x * 0.86f, size.y * 0.8f, 0.012f), 0.28f, q, 22, 6);
+                }
+            }
+            // an empty badge: a bright frame round a dark field
+            protected void Badge(string group, Vector3 at, Vector3 n, Vector2 size, float edge, Vector3 up, float lift = 0.003f)
+            {
+                if (lod > 0) return; var q = Quaternion.LookRotation(n, up); RoundBox(In(group), CHROME, at + n * lift, new Vector3(size.x, size.y, 0.010f), q, edge, 24, 6); RoundBox(In(group), TRIM, at + n * (lift + 0.0035f), new Vector3(size.x * 0.81f, size.y * 0.78f, 0.006f), q, edge, 24, 6);
+            }
+            protected void RoundBadge(string group, Vector3 at, Vector3 n, float r)
+            {
+                if (lod > 0) return; var q = Quaternion.LookRotation(n, Vector3.up); Dish(group, TRIM, at, q, new[] { (r, 0.002f), (r * 0.6f, 0.004f), (0f, 0.005f) }, 28); In(group).Tube(CHROME, Circle(at + n * 0.002f, r, q, 28), r * 0.085f + 0.0015f, 8, 1, CLEAN);
+            }
+            // tailpipes: a tube open at the back, and the silencer it comes from
+            protected void Tailpipes(float r, Vector3? silencer = null, Vector3? size = null, int sub = CHROME)
+            {
+                var mb = In("Body"); int seg = lod == 0 ? 24 : 8;
+                foreach (var e in Exhausts)
+                {
+                    var a = e + new Vector3(0, 0, 0.2f); mb.Cylinder(sub, a, e, r, r, seg, false, false);
+                    if (lod > 0) { mb.Disc(DARK, e, Vector3.back, r, seg); continue; }
+                    mb.Cylinder(UNDER, a, e, r - 0.003f, r - 0.003f, seg, true, false, true); mb.Disc(sub, e, Vector3.back, r, seg, null, r - 0.003f);
+                }
+                if (lod == 0 && silencer != null) RoundBox(mb, CHROME, silencer.Value, size ?? new Vector3(0.34f, 0.12f, 0.36f), Quaternion.identity, 0.4f, 20, 8);
+            }
+            // the invented number plate, upright or leaning with the panel behind it
+            protected void NumberPlate(float y, float w = 0.31f, float h = 0.105f, float lift = 0.006f, string group = "Body", bool front = false)
+            {
+                var d = front ? Vector3.back : Vector3.forward; float from = front ? 2.9f : -2.9f; Vector3 On(float yy) => Hit(new Vector3(0, yy, from), d); Vector3 lo = On(y - h / 2f), hi = On(y + h / 2f); var n = Vector3.ProjectOnPlane(-d, hi - lo).normalized;
+                Vector3 mid = (lo + hi) * 0.5f, up = (hi - lo).normalized; float s = front ? -1f : 1f; if (lod == 0) RoundBox(In(group), TRIM, mid + n * (lift - 0.004f), new Vector3(w + 0.012f, h + 0.012f, 0.008f), Quaternion.LookRotation(n, up), 0.12f, 20, 6);
+                In(group).Patch(PLATE, (u, v) => mid + n * (lift + 0.0015f) + new Vector3((0.5f - u) * w * s, 0, 0) + up * ((v - 0.5f) * h), 4, 1, n, 0f);
+            }
+            // wipers on the windscreen: blades from (x0, y) to (x1, y), arms from px. `steep`: the screen's slope as (z, y) rise
+            protected void WiperPair(float baseY, float baseZ, params (float x0, float x1, float px)[] w)
+            {
+                if (lod > 1) return; Vector3 On(float x, float y, float lift) { var q = Hit(new Vector3(x, y + 0.45f, baseZ + 0.36f), new Vector3(0, -0.78f, -0.62f).normalized); return q + Out(q) * lift; }
+                float y0 = 0f; { var q = On(0f, baseY, 0f); y0 = baseY - q.y; } // aim so the blade's foot lies at baseY
+                foreach (var (x0, x1, px) in w)
+                {
+                    var blade = new List<Vector3>(); var arm = new List<Vector3>(); for (int i = 0; i <= 10; i++) { float t = i / 10f; blade.Add(On(Lerp(x0, x1, t), baseY + y0 + 0.018f + 0.012f * t, 0.012f)); }
+                    for (int i = 0; i <= 6; i++) { float t = i / 6f; arm.Add(On(Lerp(px, (x0 + x1) / 2f, t), baseY + y0 + Lerp(-0.012f, 0.025f, t), Lerp(0.02f, 0.024f, t))); }
+                    Bead("Body", TRIM, blade, 0.006f, 5); Bead("Body", TRIM, arm, 0.0055f, 5);
+                }
+            }
+
+            // ---------------------------------------------------------------- the cabin
+            // a sports seat; at: on the floor under the front of the cushion; cloth: material of the middle
+            protected static void Bucket(MeshBuilder mb, Vector3 at, int cloth = INTERIOR, float tall = 1f, bool rests = true)
+            {
+                var lean = Quaternion.Euler(-22f, 0, 0); Vector3 hip = at + new Vector3(0, 0.17f, -0.17f);
+                RoundBox(mb, INTERIOR, at + new Vector3(0, 0.045f, 0.10f), new Vector3(0.40f, 0.07f, 0.42f), Quaternion.identity, 0.2f, 14, 6);
+                RoundBox(mb, cloth, at + new Vector3(0, 0.15f, 0.10f), new Vector3(0.34f, 0.14f, 0.50f), Quaternion.Euler(-9f, 0, 0), 0.32f, 22, 10);
+                RoundBox(mb, cloth, hip + lean * new Vector3(0, 0.27f * tall, 0), new Vector3(0.36f, 0.60f * tall, 0.12f), lean, 0.30f, 22, 12);
+                foreach (float s in new[] { -1f, 1f })
+                {
+                    RoundBox(mb, INTERIOR, at + new Vector3(s * 0.205f, 0.175f, 0.10f), new Vector3(0.10f, 0.15f, 0.47f), Quaternion.Euler(-9f, 0, s * -12f), 0.5f, 16, 8);
+                    RoundBox(mb, INTERIOR, hip + lean * new Vector3(s * 0.20f, 0.23f * tall, 0.045f), new Vector3(0.10f, 0.46f * tall, 0.15f), lean * Quaternion.Euler(0, s * -18f, 0), 0.5f, 16, 10);
+                    if (rests) mb.Cylinder(CHROME, hip + lean * new Vector3(s * 0.045f, 0.54f * tall, 0), hip + lean * new Vector3(s * 0.045f, 0.54f * tall + 0.08f, 0), 0.0055f, 0.0055f, 8, false, false);
+                }
+                if (rests) RoundBox(mb, INTERIOR, hip + lean * new Vector3(0, 0.54f * tall + 0.125f, 0.008f), new Vector3(0.25f, 0.15f, 0.085f), lean, 0.42f, 20, 10);
+            }
+            protected static void Dial(MeshBuilder mb, Vector3 c, float r, Quaternion q)
+            {
+                mb.Tube(CHROME, Circle(c, r, q), 0.0018f, 5, 1);
+                for (int i = 0; i < 9; i++) { float an = Mathf.Deg2Rad * (-120f + i * 30f); var dv = new Vector3(Mathf.Sin(an), Mathf.Cos(an), 0); mb.Cylinder(PLATE, c + q * (dv * r * 0.78f) - Vector3.forward * 0.001f, c + q * (dv * r * 0.92f) - Vector3.forward * 0.001f, 0.0011f, 0.0011f, 4, false, false, false, new Vector2(0.5f, 0.12f)); }
+                mb.Cylinder(IND, c - Vector3.forward * 0.003f, c + q * new Vector3(-r * 0.62f, -r * 0.42f, -0.003f), 0.0014f, 0.0008f, 4);
+            }
+            // steering wheel with its column and stalks; spokes: angles in degrees
+            protected static void SteeringWheel(MeshBuilder mb, Vector3 c, float r, float tilt, float[] spokes, Vector3 pad, float rim = 0.0135f, int spokeSub = INTERIOR)
+            {
+                var q = Quaternion.Euler(-tilt, 0, 0); mb.Tube(INTERIOR, Circle(c, r, q), rim, 10, 1); RoundBox(mb, INTERIOR, c + q * new Vector3(0, -0.012f, 0.022f), pad, q, 0.45f, 20, 8);
+                foreach (float a in spokes) RoundBox(mb, spokeSub, c + q * (Quaternion.Euler(0, 0, a) * new Vector3(r * 0.63f, 0, 0.012f)), new Vector3(r * 0.77f, 0.034f, 0.016f), q * Quaternion.Euler(0, 0, a), 0.4f, 14, 6);
+                mb.Cylinder(INTERIOR, c + q * new Vector3(0, 0, 0.03f), c + q * new Vector3(0, 0, 0.27f), 0.04f, 0.05f, 16);
+                foreach (float s in new[] { -1f, 1f }) mb.Cylinder(TRIM, c + q * new Vector3(s * 0.04f, 0.01f, 0.075f), c + q * new Vector3(s * 0.155f, 0.03f, 0.06f), 0.0055f, 0.0075f, 8, false, true);
+            }
+
+            // Measures of a cabin; the defaults suit a small upright hatchback.
+            protected sealed class CabinPlan
+            {
+                public float floor = 0.24f, seatX = 0.35f, seatY = 0.08f, seatZ = -0.05f, half = 0.735f; // half: middle of the door cards
+                public float dashTop = 0.90f, dashFront = 0.44f, dashBack = 0.74f, bulkhead = 0.80f, scuttle;      // dashFront: the side towards the seats
+                public float sill = 0.92f, doorFront = 0.72f, doorBack = -0.50f, roof = 1.30f, headerZ = 0.18f, tall = 1f;
+                public int drive = -1, cloth = INTERIOR, knob = TRIM, spokeSub = INTERIOR; public float knobR = 0.024f, wheelR = 0.185f; public float[] spokes = { 8f, 172f, 270f }; public int dials = 3;
+                public bool bench = true, benchCloth = true, stack = true; public float benchZ = -0.86f, benchY = 0.22f, shelfY = 0.90f, shelfBack = -1.50f, archZ = -1.2f, benchHalf = 0.60f;
+            }
+            protected void StandardCabin(CabinPlan c)
+            {
+                var mb = In("Body"); int had = Total; var I = Quaternion.identity; float mid = (c.dashFront + c.dashBack) * 0.5f, deep = c.dashBack - c.dashFront, wide = c.half * 2f - 0.06f, dx = c.drive * c.seatX;
+                mb.Box(INTERIOR, new Vector3(0, (c.floor + c.dashTop) * 0.5f, c.bulkhead), new Vector3(wide, c.dashTop - c.floor, 0.02f), 1f); mb.Box(INTERIOR, new Vector3(0, c.floor - 0.02f, (c.bulkhead + c.shelfBack) * 0.5f), new Vector3(wide, 0.04f, c.bulkhead - c.shelfBack), 1f);
+                for (int sd = -1; sd <= 1; sd += 2)
+                {
+                    RoundBox(mb, INTERIOR, new Vector3(sd * (c.half - 0.05f), c.floor - 0.01f, 0.1f), new Vector3(0.12f, 0.10f, 1.3f), I, 0.3f, 14, 8);
+                    mb.Box(INTERIOR, new Vector3(sd * (c.half - 0.015f), (c.floor + c.dashTop) * 0.5f, c.bulkhead - 0.05f), new Vector3(0.03f, c.dashTop - c.floor, 0.12f), 1f);
+                    // the door's inside: card, top roll, armrest, pull, window winder
+                    var d = In(sd < 0 ? "Door_FL" : "Door_FR"); float dm = (c.doorFront + c.doorBack) * 0.5f, dl = c.doorFront - c.doorBack - 0.04f, low = c.floor + 0.02f;
+                    RoundBox(d, INTERIOR, new Vector3(sd * c.half, (low + c.sill) * 0.5f, dm), new Vector3(0.05f, c.sill - low - 0.02f, dl), I, 0.12f, 22, 10); RoundBox(d, INTERIOR, new Vector3(sd * (c.half - 0.014f), c.sill - 0.012f, dm), new Vector3(0.07f, 0.028f, dl - 0.06f), I, 0.3f, 16, 6);
+                    RoundBox(d, INTERIOR, new Vector3(sd * (c.half - 0.045f), c.floor + 0.38f, dm - 0.12f), new Vector3(0.08f, 0.06f, 0.46f), I, 0.4f, 16, 8); RoundBox(d, TRIM, new Vector3(sd * (c.half - 0.03f), c.sill - 0.11f, dm + 0.24f), new Vector3(0.018f, 0.035f, 0.10f), I, 0.4f, 12, 6);
+                    d.Cylinder(TRIM, new Vector3(sd * (c.half - 0.02f), c.floor + 0.44f, dm + 0.26f), new Vector3(sd * (c.half - 0.05f), c.floor + 0.44f, dm + 0.26f), 0.012f, 0.012f, 10, false, true); d.Cylinder(TRIM, new Vector3(sd * (c.half - 0.045f), c.floor + 0.44f, dm + 0.26f), new Vector3(sd * (c.half - 0.05f), c.floor + 0.40f, dm + 0.16f), 0.007f, 0.007f, 8, false, true);
+                    Bucket(mb, new Vector3(sd * c.seatX, c.floor + c.seatY, c.seatZ), c.cloth, c.tall);
+                }
+                if (c.bench) Bench(mb, c);
+                // dashboard: a flat top with a rolled edge, a lower shelf, the centre stack
+                RoundBox(mb, INTERIOR, new Vector3(0, c.dashTop - 0.045f, mid), new Vector3(wide, 0.09f, deep), I, 0.22f, 30, 10); RoundBox(mb, INTERIOR, new Vector3(0, c.dashTop - 0.145f, mid + 0.025f), new Vector3(wide - 0.02f, 0.17f, deep - 0.05f), I, 0.2f, 26, 8); RoundBox(mb, INTERIOR, new Vector3(-dx, c.dashTop - 0.27f, mid + 0.02f), new Vector3(0.56f, 0.10f, deep - 0.05f), I, 0.25f, 22, 8);
+                foreach (float x in new[] { -c.half + 0.13f, c.half - 0.13f }) { RoundBox(mb, TRIM, new Vector3(x, c.dashTop - 0.105f, c.dashFront + 0.008f), new Vector3(0.115f, 0.062f, 0.03f), I, 0.2f, 16, 6); for (int i = 0; i < 4; i++) RoundBox(mb, DARK, new Vector3(x, c.dashTop - 0.123f + i * 0.012f, c.dashFront - 0.007f), new Vector3(0.095f, 0.004f, 0.012f), I, 0.4f, 8, 4); }
+                if (c.stack)
+                {
+                    RoundBox(mb, INTERIOR, new Vector3(0, (c.floor + c.dashTop - 0.1f) * 0.5f, c.dashFront + 0.10f), new Vector3(0.25f, c.dashTop - 0.1f - c.floor, 0.24f), Quaternion.Euler(-8f, 0, 0), 0.16f, 22, 10); var fq = Quaternion.Euler(-8f, 0, 0);
+                    for (int i = 0; i < 4; i++) { float y = c.dashTop - 0.13f - i * 0.062f; RoundBox(mb, i == 0 ? DARK : TRIM, new Vector3(0, y, c.dashFront - 0.022f - i * 0.0085f + 0.012f), new Vector3(0.20f, 0.05f, 0.016f), fq, 0.2f, 18, 6); if (i > 1) foreach (float x in new[] { -0.06f, 0f, 0.06f }) mb.Cylinder(INTERIOR, new Vector3(x, y, c.dashFront - i * 0.0085f - 0.01f), new Vector3(x, y, c.dashFront - i * 0.0085f - 0.034f), 0.013f, 0.011f, 12, false, true); }
+                }
+                if (c.scuttle > c.dashTop) { RoundBox(mb, INTERIOR, new Vector3(0, (c.dashTop + c.scuttle) * 0.5f - 0.03f, c.bulkhead - 0.055f), new Vector3(wide - 0.04f, c.scuttle - c.dashTop + 0.06f, 0.11f), I, 0.2f, 26, 8); mb.Box(INTERIOR, new Vector3(0, c.scuttle - 0.05f, c.bulkhead - 0.012f), new Vector3(wide, 0.12f, 0.01f), 1f); }
+                RoundBox(mb, INTERIOR, new Vector3(0, c.floor + 0.08f, c.dashFront - 0.44f), new Vector3(0.20f, 0.19f, 0.92f), I, 0.25f, 18, 8);
+                // instruments
+                var tq = Quaternion.Euler(-14f, 0, 0); RoundBox(mb, INTERIOR, new Vector3(dx, c.dashTop + 0.022f, mid - deep * 0.18f), new Vector3(0.40f, 0.05f, deep * 0.62f), I, 0.35f, 24, 8); RoundBox(mb, TRIM, new Vector3(dx, c.dashTop - 0.045f, c.dashFront + 0.006f), new Vector3(0.36f, 0.105f, 0.03f), tq, 0.25f, 22, 8);
+                foreach (var (x, r) in c.dials == 2 ? new[] { (-0.075f, 0.046f), (0.075f, 0.046f) } : new[] { (-0.115f, 0.040f), (0f, 0.044f), (0.115f, 0.036f) }) Dial(mb, new Vector3(dx + x, c.dashTop - 0.045f, c.dashFront - 0.012f), r, tq);
+                SteeringWheel(mb, new Vector3(dx, c.dashTop - 0.085f, c.dashFront - 0.165f), c.wheelR, 27f, c.spokes, new Vector3(0.15f, 0.10f, 0.045f), 0.0135f, c.spokeSub);
+                // gear lever, handbrake, pedals, mirror, visors
+                float gz = c.dashFront - 0.24f, gy = c.floor + 0.17f; mb.Cylinder(INTERIOR, new Vector3(0, gy, gz), new Vector3(0, gy + 0.08f, gz - 0.01f), 0.052f, 0.018f, 16); mb.Cylinder(CHROME, new Vector3(0, gy + 0.07f, gz - 0.01f), new Vector3(0, gy + 0.20f, gz - 0.025f), 0.006f, 0.006f, 8);
+                RoundBox(mb, c.knob, new Vector3(0, gy + 0.215f, gz - 0.027f), new Vector3(c.knobR * 2f, c.knobR * 2f, c.knobR * 2f), I, 1f, 16, 10, c.knob == PLATE ? new Vector2(0.5f, 0.12f) : (Vector2?)null);
+                RoundBox(mb, INTERIOR, new Vector3(0.03f, gy + 0.05f, gz - 0.30f), new Vector3(0.032f, 0.036f, 0.26f), Quaternion.Euler(-16f, 0, 0), 0.4f, 12, 6); for (int i = 0; i < 3; i++) RoundBox(mb, TRIM, new Vector3(dx + (i - 1) * 0.085f, c.floor + 0.11f, c.bulkhead - 0.12f), new Vector3(0.05f, 0.065f, 0.012f), Quaternion.Euler(25f, 0, 0), 0.3f, 10, 6);
+                RoundBox(mb, TRIM, new Vector3(0, c.roof - 0.065f, c.headerZ + 0.02f), new Vector3(0.215f, 0.058f, 0.028f), Quaternion.Euler(6f, 0, 0), 0.4f, 18, 8); foreach (int sd in new[] { -1, 1 }) RoundBox(mb, INTERIOR, new Vector3(sd * 0.30f, c.roof - 0.012f, c.headerZ - 0.05f), new Vector3(0.36f, 0.016f, 0.13f), Quaternion.Euler(10f, 0, 0), 0.3f, 16, 6);
+                Count("(cabin)", Total - had);
+            }
+            // rear bench, wheel boxes and the shelf over the luggage
+            void Bench(MeshBuilder mb, CabinPlan c)
+            {
+                var I = Quaternion.identity; int cl = c.benchCloth ? c.cloth : INTERIOR; float w = c.benchHalf * 2f; var lean = Quaternion.Euler(-20f, 0, 0);
+                RoundBox(mb, INTERIOR, new Vector3(0, c.floor + c.benchY * 0.45f, c.benchZ), new Vector3(w, c.benchY, 0.46f), I, 0.15f, 24, 8); RoundBox(mb, cl, new Vector3(0, c.floor + c.benchY + 0.05f, c.benchZ), new Vector3(w, 0.16f, 0.50f), Quaternion.Euler(-7f, 0, 0), 0.22f, 28, 10);
+                float h = c.shelfY - (c.floor + c.benchY) - 0.02f; RoundBox(mb, cl, new Vector3(0, c.floor + c.benchY + 0.06f + h * 0.5f, c.benchZ - 0.30f), new Vector3(w, h, 0.14f), lean, 0.2f, 28, 10);
+                mb.Box(INTERIOR, new Vector3(0, c.shelfY, (c.benchZ - 0.42f + c.shelfBack) * 0.5f), new Vector3(c.half * 2f - 0.10f, 0.02f, Mathf.Abs(c.benchZ - 0.42f - c.shelfBack)), 1f);
+                for (int sd = -1; sd <= 1; sd += 2) { mb.Box(INTERIOR, new Vector3(sd * (c.half - 0.02f), (c.floor + c.sill) * 0.5f, (c.doorBack + c.shelfBack) * 0.5f - 0.02f), new Vector3(0.03f, c.sill - c.floor, c.doorBack - c.shelfBack - 0.02f), 1f); RoundBox(mb, INTERIOR, new Vector3(sd * (c.half - 0.07f), c.floor + 0.24f, c.archZ), new Vector3(0.15f, 0.46f, 0.70f), I, 0.4f, 18, 8); }
+            }
+
+            // ---------------------------------------------------------------- wheels
+            // A plain, mostly closed face with a ring of small openings near the rim. slot: one opening, radius outward
+            // on x; face: height of the face at a radius, from half the tyre's width and the face's outer radius.
+            protected Mesh SlottedWheel(int lod, bool front, Outline slot, int slots, Func<float, float, float, float> face, float discR, float capR, float capH, int capSub = RIM)
+            {
+                float tw = front ? B.tireWidthF : B.tireWidthR, R = B.wheelRadius, Rr = R * B.rimRatio, w = tw / 2f; var mb = new MeshBuilder(WHEEL_SUBS);
+                WheelBase(mb, R, Rr, tw, lod, discR);
+                float r1 = Rr - 0.006f, T = Mathf.PI * 2f / slots;
+                var s = Face((r, a) => face(r, w, r1), 0.012f, r1, lod == 0 ? 24 : lod == 1 ? 9 : 4, lod == 0 ? 112 : lod == 1 ? 44 : 16);
+                // fold a point into the first sector: radius outward, y along the turn
+                float Cut(Vector3 p) { float r = Mathf.Sqrt(p.y * p.y + p.z * p.z), a = Mathf.Atan2(p.z, p.y); a = Mathf.Repeat(a + T / 2f, T) - T / 2f; return slot.D(r * Mathf.Cos(a), r * Mathf.Sin(a)); }
+                if (lod == 0) s.Refine((a, b, _, _) => (a - b).magnitude > 0.006f && Mathf.Abs(Cut((a + b) * 0.5f)) < (a - b).magnitude * 0.7f, 2);
+                if (lod < 2) s = s.Part(Cut, 0f, false, 0); s.Thin(lod == 0 ? 0.0004f : 0.0015f, lod == 0 ? 15f : 26f, 0.05f, 0, lod == 0 ? 0.0002f : 0.001f); s.Emit(mb, RIM, (p, n) => new Vector2(p.y * 2f, p.z * 2f), lod == 0 ? 0.024f : 0.01f, 0.0022f, lod == 0 ? 1 : 0);
+                int seg = lod == 0 ? 40 : 14; float hx = face(0f, w, r1);
+                mb.Dome(capSub, new Vector3(hx - 0.001f, 0, 0), Quaternion.Euler(0, 90, 0), new Vector3(capR, capR, capH), seg, lod == 0 ? 8 : 3);
+                if (lod == 0) { var l = new List<Vector3>(); for (int k = 0; k <= 40; k++) { float a = k / 40f * Mathf.PI * 2f; l.Add(new Vector3(hx + 0.0004f, Mathf.Cos(a) * (capR + 0.0025f), Mathf.Sin(a) * (capR + 0.0025f))); } mb.Tube(WDARK, l, 0.0016f, 5, 1); }
+                return mb.Tidy().ToMesh($"wheel_{spec.id}_{(front ? "F" : "R")}_{lod}");
+            }
+        }
+    }
+}

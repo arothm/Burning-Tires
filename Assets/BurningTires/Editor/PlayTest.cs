@@ -53,6 +53,8 @@ namespace BurningTires.EditorTools
             if (Time.realtimeSinceStartup - began > 420f) { Debug.LogError("[BurningTires] play test timed out at game time " + Time.timeSinceLevelLoad); Leave(1); return; }
             if (next >= shots.Count) { Debug.Log($"[BurningTires] play test done: {frames} frames, game time {Time.timeSinceLevelLoad:F0} s"); Leave(0); return; }
             if (Time.timeSinceLevelLoad < shots[next].t) return;
+            // "end": once the race is over (or is past the time given)
+            if (shots[next].view == "end") { var race = Game.GameManager.Instance.race; if (race == null || race.state < Game.RaceSession.State.Finished) return; Debug.Log($"[BurningTires] race over: {race.state}, place {race.PlayerPosition} of {race.racers.Count}, {Time.timeSinceLevelLoad:F0} s, health {(Game.GameManager.Instance.player.Damage ? Game.GameManager.Instance.player.Damage.Health : 1f):F2}"); shots[next] = (0f, "game"); }
             // a view of the world itself: go there and wait until its tiles have loaded
             if (shots[next].view.StartsWith("w")) { if (!Visit(shots[next].view)) return; }
             if (shots[next].view.StartsWith("k") && !KeyArt.Stage(int.Parse(shots[next].view.Substring(1)))) return;
