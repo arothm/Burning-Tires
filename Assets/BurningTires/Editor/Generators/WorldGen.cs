@@ -59,7 +59,7 @@ namespace BurningTires.EditorTools
                 barrier = GenAssets.Lit("Barrier", Color.white, TextureGen.Barrier(), 1f, 0f, 1f, 1f),
                 steel = GenAssets.Lit("BridgeSteel", Color.white, TextureGen.Steel(), 1f, 0.3f, 1f, 1f),
                 darkSteel = GenAssets.Lit("DarkSteel", new Color(0.2f, 0.21f, 0.22f), metal, 1f, 1f, 0.55f, 0.5f),
-                water = GenAssets.Lit("River", new Color(0.05f, 0.09f, 0.1f), TextureGen.Ripples(), 1f, 0f, 0.95f, 0.6f),
+                water = GenAssets.Water("River", false),
                 riverbed = GenAssets.Lit("Riverbed", new Color(0.12f, 0.11f, 0.09f), null, 1f, 0f, 0.1f),
                 lampMetal = GenAssets.Lit("LampMetal", new Color(0.12f, 0.13f, 0.14f), metal, 1f, 1f, 0.6f, 0.4f),
                 lampGlow = GenAssets.Lit("LampGlow", new Color(0.95f, 0.93f, 0.85f), null, 1f, 0f, 0.9f, 1f, new Color(0.2f, 0.18f, 0.14f)),
@@ -72,7 +72,7 @@ namespace BurningTires.EditorTools
                 dirt = GenAssets.Ground("DirtRoad", Color.white, TextureGen.DirtRoad(), 1f, 0.7f, 0f, 0.6f, 1f),
                 gravel = GenAssets.Ground("Shoulder", new Color(0.62f, 0.58f, 0.5f), TextureGen.DirtRoad(), 1f, 0.7f, 0f, 0.6f, 0.7f),
                 runway = GenAssets.Ground("RunwayConcrete", new Color(0.62f, 0.62f, 0.6f), TextureGen.Concrete(), 1f, 0.9f),
-                sea = GenAssets.Lit("Sea", new Color(0.03f, 0.1f, 0.13f), TextureGen.Ripples(), 1f, 0f, 0.95f, 1f),
+                sea = GenAssets.Water("Sea", true),
                 amber = GenAssets.Lit("City_Amber", new Color(0.8f, 0.4f, 0.05f), null, 1f, 0f, 0.8f, 1f, new Color(4f, 1.7f, 0.15f)),
             };
             m.city = BuildingGen.MakeMaterials(m.roof);
@@ -125,7 +125,7 @@ namespace BurningTires.EditorTools
             {
                 var d = (q[Mathf.Min(q.Length - 1, i + 1)] - q[Mathf.Max(0, i - 1)]).normalized; if (i > 0) run += (q[i] - q[i - 1]).magnitude; float w = P.RiverHalf(i / (q.Length - 1f)) + 3f, fall = 0f; foreach (float s in new[] { -1f, 1f }) { var p = q[i] + new Vector2(d.y, -d.x) * s * w; mb.Add(new Vector3(p.x, CityLayout.WaterY + fall, p.y), Vector3.up, new Vector2(run, s * w) / 12f); } if (i > 0) mb.QuadN(0, f + i * 2 - 2, f + i * 2, f + i * 2 + 1, f + i * 2 - 1);
             }
-            var river = Static(root, "River", GenAssets.SaveMesh(mb.ToMesh("River"), "World_River"), new[] { m.water }, false, false); river.AddComponent<WaterFlow>();
+            Static(root, "River", GenAssets.SaveMesh(mb.ToMesh("River"), "World_River"), new[] { m.water }, false, false);
             var sea = new MeshBuilder(1); const float step = 200f; for (float x = -6000f; x < 6000f; x += step) for (float z = -6000f; z < 0f; z += step) { bool wet = false; for (int a = 0; a <= 2 && !wet; a++) for (int b = 0; b <= 2; b++) if (P.Shore(x + a * step / 2, z + b * step / 2) < 60f) { wet = true; break; } if (!wet) continue; int k = sea.v.Count; foreach (var (a, b) in new[] { (0, 0), (0, 1), (1, 1), (1, 0) }) { var p = new Vector3(x + a * step, CityLayout.WaterY - 0.02f, z + b * step); sea.Add(p, Vector3.up, new Vector2(p.x, p.z) / 16f); } sea.QuadN(0, k, k + 1, k + 2, k + 3); }
             Static(root, "Sea", GenAssets.SaveMesh(sea.ToMesh("Sea"), "World_Sea"), new[] { m.sea }, false, false);
             var lake = new MeshBuilder(1); lake.Disc(0, W.lake, Vector3.up, W.lakeR * 1.35f, 48); for (int i = 0; i < lake.v.Count; i++) lake.uv[i] = new Vector2(lake.v[i].x, lake.v[i].z) / 14f; Static(root, "Lake", GenAssets.SaveMesh(lake.ToMesh("Lake"), "World_Lake"), new[] { m.sea }, false, false);

@@ -384,9 +384,17 @@ namespace BurningTires.UI
         // ------------------------------------------------------------ city map
         public void OpenMap() => Show(() =>
         {
-            Screen("City map", gm.race != null ? gm.race.ev.name : "Drag to move, " + (touch ? "pinch to zoom" : "scroll to zoom"), false, 620f, true);
+            Screen("City map", gm.race != null ? gm.race.ev.name : (touch ? "Tap a place for directions, pinch to zoom" : "Click a place for directions, scroll to zoom"), false, 620f, true);
             var body = scroll.parent.parent;
-            var map = new MapView(gm.hud.minimap, gm);
+            var map = new MapView(gm.hud, gm);
+            // choosing a place sets it as the destination; choosing it again clears it
+            Action refresh = null;
+            void Go(CityLayout.Location to)
+            {
+                if (gm.race != null || !gm.player) { map.Focus(to); return; }
+                var pt = gm.player.transform; if (gm.gps.Target == to) { gm.gps.Clear(); map.Unfocus(); } else { gm.gps.Set(to, pt.position, pt.forward); map.Fit(gm.gps); }
+                refresh?.Invoke();
+            }
             map.AddToClassList("map-view");
             body.Add(map);
             var p = gm.player ? gm.player.transform.position : Vector3.zero;
@@ -400,16 +408,18 @@ namespace BurningTires.UI
                     var lo = loc;
                     string sub = lo.type == "event" ? $"Tier {lo.ev.tier}  ·  {lo.ev.Difficulty.label}  ·  {Career.Fmt(lo.ev.reward)}" : lo.type == "dealer" ? "Tier " + string.Join(" and ", lo.dealer.tiers) + " cars" : null;
                     float d = Dist(lo, p);
-                    var r = Row(lo.name, null, d < 950f ? $"{Mathf.RoundToInt(d / 10f) * 10} m" : $"{d / 1000f:F1} km", Hud.IconFor(lo), sub, true, () => map.Focus(lo));
-                    r.icon.Color = lo.color;
-                    map.Picked += x => { if (x == lo) nav.SelectElement(r.el); };
+                    var r = Row(lo.name, () => Go(lo), d < 950f ? $"{Mathf.RoundToInt(d / 10f) * 10} m" : $"{d / 1000f:F1} km", Hud.IconFor(lo), sub, true, () => map.Focus(lo));
+                    r.icon.Color = lo.color; string far = r.value.text;
+                    map.Picked += x => { if (x == lo) { nav.SelectElement(r.el); Go(lo); } };
+                    void Mark() { bool on = gm.race == null && gm.gps.Target == lo; r.value.text = on ? Hud.Metres(gm.gps.Left).ToLowerInvariant().Replace("km", "km") : far; r.value.style.color = on ? new StyleColor(MapStyle.Dark.route) : new StyleColor(StyleKeyword.Null); r.detail.text = on ? "Destination  \u00b7  choose again to clear" : sub ?? ""; GameUI.Show(r.detail, r.detail.text != ""); }
+                    refresh += Mark; Mark();
                 }
             }
             Group("Garages", "garage");
             Group("Dealers", "dealer");
             Group("Tuning shops", "tuning");
-            Group("Races", "event"); if (gm.player) map.Look(gm.player.transform.position);
-            Hints(("↑ ↓", "Select"), ("SCROLL", "Zoom"), ("M  ESC", "Close"));
+            Group("Races", "event"); if (gm.player) map.Look(gm.player.transform.position); if (gm.race == null && gm.gps.Target != null) map.schedule.Execute(() => map.Fit(gm.gps)).StartingIn(30);
+            Hints(("↑ ↓", "Select"), ("ENTER", "Set destination"), ("SCROLL", "Zoom"), ("M  ESC", "Close"));
         }, current != null);
 
         static float Dist(CityLayout.Location l, Vector3 p) => Vector2.Distance(new Vector2(l.x, l.z), new Vector2(p.x, p.z));

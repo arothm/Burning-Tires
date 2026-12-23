@@ -19,6 +19,8 @@ namespace BurningTires.UI
         public string carName = "";
         [Tooltip("Baked by the scene builder; built at start when missing.")]
         public Texture2D minimap;
+        [Tooltip("The same map in its dark colours.")]
+        public Texture2D minimapNight;
         public PanelSettings panelSettings;
         public StyleSheet styleSheet;
 
@@ -48,7 +50,62 @@ namespace BurningTires.UI
         void Start()
         {
             W = CityLayout.Get();
-            if (mapImage != null) mapImage.style.backgroundImage = minimap ? minimap : Minimap.Build(W);
+            StyleMap();
+        }
+
+        public Texture2D MapPicture(bool night) => night ? minimapNight ? minimapNight : minimapNight = Minimap.Build(W ?? CityLayout.Get(), MapStyle.Dark) : minimap ? minimap : minimap = Minimap.Build(W ?? CityLayout.Get(), MapStyle.Day);
+
+        // the map turns dark at dusk and light at dawn
+        bool styled, styledNight;
+        void StyleMap()
+        {
+            bool n = MapStyle.Night; if (mapImage == null || styled && n == styledNight) return;
+            styled = true; styledNight = n; mapImage.style.backgroundImage = MapPicture(n); mapRoot.style.backgroundColor = (n ? MapStyle.Dark : MapStyle.Day).water; mapRoads.MarkDirtyRepaint();
+        }
+
+        // ------------------------------------------------------------ directions
+        VisualElement navPanel; TurnArrow navArrow; Label navText, navDistance, navLeft;
+        void BuildNav(float mapSize)
+        {
+            navPanel = GameUI.El(safeRoot, "bt-panel"); navPanel.pickingMode = PickingMode.Ignore;
+            navPanel.style.position = Position.Absolute; navPanel.style.left = touchMode ? 40 : 48; navPanel.style.width = mapSize; if (touchMode) navPanel.style.top = 36 + mapSize + 12; else navPanel.style.bottom = 44 + mapSize + 14;
+            navPanel.style.flexDirection = FlexDirection.Row; navPanel.style.alignItems = Align.Center; navPanel.style.paddingLeft = navPanel.style.paddingRight = 12; navPanel.style.paddingTop = navPanel.style.paddingBottom = 8;
+            navArrow = new TurnArrow(56f); navPanel.Add(navArrow); var c = GameUI.El(navPanel); c.style.flexGrow = 1; c.style.flexShrink = 1; c.style.marginLeft = 10; c.pickingMode = PickingMode.Ignore;
+            Label L(float size, Color col) { var l = GameUI.Lbl(c, "", "hud-label"); l.style.fontSize = size; l.style.letterSpacing = 1; l.style.color = col; l.style.marginTop = l.style.marginBottom = 0; l.style.whiteSpace = WhiteSpace.Normal; return l; }
+            navDistance = L(26f, Color.white); navText = L(15f, Color.white); navLeft = L(14f, new Color(0.62f, 0.78f, 1f)); GameUI.Show(navPanel, false);
+        }
+
+        public static string Metres(float m) => m >= 950f ? $"{m / 1000f:F1} KM" : m >= 100f ? $"{Mathf.RoundToInt(m / 50f) * 50} M" : $"{Mathf.Max(10, Mathf.RoundToInt(m / 10f) * 10)} M";
+
+        void UpdateNav(GameManager gm)
+        {
+            var g = gm ? gm.gps : null; bool on = g != null && g.Target != null && race == null && g.line.Count > 1; GameUI.Show(navPanel, on); if (!on || Time.frameCount % 4 != 0) return;
+            var t = g.Next(out float d); navArrow.Set(t.step, t.angle);
+            navDistance.text = t.step == Gps.Step.UTurn && d < 1f ? "NOW" : Metres(d);
+            navText.text = t.step switch { Gps.Step.Left => "TURN LEFT", Gps.Step.Right => "TURN RIGHT", Gps.Step.SlightLeft => "KEEP LEFT", Gps.Step.SlightRight => "KEEP RIGHT", Gps.Step.UTurn => "TURN AROUND", Gps.Step.Roundabout => "ROUNDABOUT", _ => "DESTINATION" };
+            navLeft.text = $"{g.Target.name.ToUpperInvariant()} \u00b7 {Metres(g.Left).Replace(' ', '\u00a0')}";
+        }
+
+        // the next turn as an arrow
+        class TurnArrow : VisualElement
+        {
+            readonly float s; Gps.Step step; float angle;
+            public TurnArrow(float size) { s = size; style.width = s; style.height = s; style.flexShrink = 0; pickingMode = PickingMode.Ignore; generateVisualContent += Draw; }
+            public void Set(Gps.Step k, float a) { if (k == step && Mathf.Abs(a - angle) < 1f) return; step = k; angle = a; MarkDirtyRepaint(); }
+            void Draw(MeshGenerationContext ctx)
+            {
+                var p = ctx.painter2D; var c = new Vector2(s * 0.5f, s * 0.5f); p.fillColor = MapStyle.Day.route; p.BeginPath(); p.Arc(c, s * 0.5f, Angle.Degrees(0), Angle.Degrees(360)); p.Fill();
+                p.strokeColor = p.fillColor = Color.white; p.lineWidth = s * 0.1f; p.lineCap = LineCap.Round; p.lineJoin = LineJoin.Round;
+                void Head(Vector2 at, Vector2 d) { var n = new Vector2(-d.y, d.x); p.BeginPath(); p.MoveTo(at + d * s * 0.17f); p.LineTo(at + n * s * 0.14f - d * s * 0.03f); p.LineTo(at - n * s * 0.14f - d * s * 0.03f); p.ClosePath(); p.Fill(); }
+                if (step == Gps.Step.Arrive) { VectorIcons.Draw(p, Icon.Flag, c, s * 0.56f, Color.white, 2.6f); return; }
+                if (step == Gps.Step.UTurn)
+                {
+                    p.BeginPath(); p.MoveTo(c + new Vector2(s * 0.15f, s * 0.26f)); p.LineTo(c + new Vector2(s * 0.15f, -s * 0.05f)); for (int i = 1; i <= 10; i++) { float a = i * 18f * Mathf.Deg2Rad; p.LineTo(c + new Vector2(Mathf.Cos(a) * s * 0.15f, -s * 0.05f - Mathf.Sin(a) * s * 0.15f)); } p.LineTo(c + new Vector2(-s * 0.15f, s * 0.08f)); p.Stroke(); Head(c + new Vector2(-s * 0.15f, s * 0.1f), Vector2.up); return;
+                }
+                float r = Mathf.Clamp(angle, -115f, 115f) * Mathf.Deg2Rad; var dir = new Vector2(Mathf.Sin(r), -Mathf.Cos(r)); var mid = c + new Vector2(-dir.x * s * 0.13f, s * (0.03f - 0.17f * Mathf.Max(0f, dir.y))); if (step == Gps.Step.Roundabout) mid = c;
+                p.BeginPath(); p.MoveTo(new Vector2(mid.x, c.y + s * 0.3f)); p.LineTo(mid); p.LineTo(mid + dir * s * 0.17f); p.Stroke(); Head(mid + dir * s * 0.18f, dir);
+                if (step == Gps.Step.Roundabout) { p.fillColor = MapStyle.Day.route; p.lineWidth = s * 0.07f; p.BeginPath(); p.Arc(mid, s * 0.1f, Angle.Degrees(0), Angle.Degrees(360)); p.Fill(); p.BeginPath(); p.Arc(mid, s * 0.1f, Angle.Degrees(0), Angle.Degrees(360)); p.Stroke(); }
+            }
         }
 
         // ------------------------------------------------------------ layout
@@ -88,6 +145,7 @@ namespace BurningTires.UI
             mapRoads = new RoadLayer(); mapImage.Add(mapRoads);
             overlay = new MapOverlay(this, mapSize);
             mapRoot.Add(overlay);
+            BuildNav(mapSize);
             if (touchMode)
             {
                 // a tap on the minimap opens the city map
@@ -242,7 +300,7 @@ namespace BurningTires.UI
                 healthFill.style.width = new Length(health * 100f, LengthUnit.Percent);
                 healthFill.style.backgroundColor = Color.Lerp(GameUI.Bad, GameUI.Good, health);
             }
-            UpdateMap();
+            StyleMap(); UpdateMap(); UpdateNav(gm);
             UpdateRace();
         }
 
@@ -328,7 +386,7 @@ namespace BurningTires.UI
         class RoadLayer : VisualElement
         {
             CityLayout W; Vector3 at = Vector3.one * 1e9f;
-            public RoadLayer() { style.position = Position.Absolute; style.left = 0; style.top = 0; style.width = Minimap.Extent * 2f * MapScale; style.height = Minimap.Extent * 2f * MapScale; pickingMode = PickingMode.Ignore; generateVisualContent += c => { if (W != null) Minimap.Roads(c.painter2D, W, (x, z) => new Vector2((x + Minimap.Extent) * MapScale, (Minimap.Extent - z) * MapScale), MapScale, at, 640f); }; }
+            public RoadLayer() { style.position = Position.Absolute; style.left = 0; style.top = 0; style.width = Minimap.Extent * 2f * MapScale; style.height = Minimap.Extent * 2f * MapScale; pickingMode = PickingMode.Ignore; generateVisualContent += c => { if (W != null) Minimap.Roads(c.painter2D, W, (x, z) => new Vector2((x + Minimap.Extent) * MapScale, (Minimap.Extent - z) * MapScale), MapScale, at, 640f, MapStyle.Now); }; }
             public void Show(CityLayout w, Vector3 p) { if (w == W && (p - at).sqrMagnitude < 200f * 200f) return; W = w; at = p; MarkDirtyRepaint(); }
         }
 
@@ -378,10 +436,18 @@ namespace BurningTires.UI
                     }
                     p.Stroke();
                 }
+                // the way to the destination
+                var style = MapStyle.Now; var gps = GameManager.Instance ? GameManager.Instance.gps : null;
+                if (race == null && gps != null && gps.Target != null) for (int pass = 0; pass < 2; pass++)
+                {
+                    p.strokeColor = pass == 0 ? style.routeCasing : style.route; p.lineWidth = pass == 0 ? 11f : 7.5f; p.lineCap = LineCap.Round; p.lineJoin = LineJoin.Round; p.BeginPath(); bool first = true; var last = Vector2.zero;
+                    foreach (var q in gps.Ahead(pos, 900f)) { var m = ToMap(q.x, q.z); if (first) p.MoveTo(m); else if ((m - last).sqrMagnitude < 9f) continue; else p.LineTo(m); last = m; first = false; }
+                    if (!first) p.Stroke();
+                }
                 // traffic
                 if (race == null && Traffic.Instance)
                 {
-                    p.fillColor = new Color(1, 1, 1, 0.45f);
+                    p.fillColor = style.dot;
                     foreach (var d in Traffic.Instance.Dots())
                     {
                         var m = ToMap(d.x, d.y);
@@ -411,19 +477,19 @@ namespace BurningTires.UI
                 if (race == null)
                     foreach (var l in W.locations)
                     {
-                        if (Mathf.Abs(l.x - pos.x) > 900 || Mathf.Abs(l.z - pos.z) > 900) continue;
+                        bool goal = gps != null && gps.Target == l; if (!goal && (Mathf.Abs(l.x - pos.x) > 900 || Mathf.Abs(l.z - pos.z) > 900)) continue;
                         var m = ToMap(l.x, l.z);
                         var c = new Vector2(R, R);
                         bool edge = !Inside(m, 18);
-                        if (edge) { if ((m - c).magnitude > R * 2.4f) continue; m = c + (m - c).normalized * (R - 18); }
-                        p.fillColor = new Color(0.05f, 0.06f, 0.08f, 0.9f);
-                        p.BeginPath(); p.Arc(m, edge ? 12f : 15f, Angle.Degrees(0), Angle.Degrees(360)); p.Fill();
+                        if (edge) { if (!goal && (m - c).magnitude > R * 2.4f) continue; m = c + (m - c).normalized * (R - 18); }
+                        p.fillColor = goal ? style.route : style.pinEdge;
+                        p.BeginPath(); p.Arc(m, (edge ? 12f : 15f) + (goal ? 3f : 0f), Angle.Degrees(0), Angle.Degrees(360)); p.Fill();
                         p.fillColor = l.color;
                         p.BeginPath(); p.Arc(m, edge ? 10f : 13f, Angle.Degrees(0), Angle.Degrees(360)); p.Fill();
                         VectorIcons.Draw(p, IconFor(l), m, edge ? 13f : 17f, Color.white, 2.6f);
                     }
                 // the ring and north marker
-                p.strokeColor = new Color(1, 1, 1, 0.16f); p.lineWidth = 3f;
+                p.strokeColor = style.rim; p.lineWidth = 4f;
                 p.BeginPath(); p.Arc(new Vector2(R, R), R - 1.5f, Angle.Degrees(0), Angle.Degrees(360)); p.Stroke();
                 var north = new Vector2(R, R) + (Vector2)(Quaternion.Euler(0, 0, yaw) * new Vector2(0, -(R - 16)));
                 p.fillColor = new Color(0.05f, 0.06f, 0.08f, 0.9f);
@@ -564,33 +630,40 @@ namespace BurningTires.UI
     {
         public const float Extent = 5400f; // metres from the centre to the edge
         public const int Size = 2048;
-        public static Texture2D Build(CityLayout W) { var t = new Texture2D(Size, Size, TextureFormat.RGBA32, true) { wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear, anisoLevel = 2 }; t.SetPixels32(Pixels(W)); t.Apply(true, true); return t; }
+        public static Texture2D Build(CityLayout W, MapStyle style) { var t = new Texture2D(Size, Size, TextureFormat.RGBA32, true) { wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear, anisoLevel = 2 }; t.SetPixels32(Pixels(W, style)); t.Apply(true, true); return t; }
 
-        static Color Land(World.Region r) => r switch { World.Region.Sea => new Color32(24, 60, 98, 255), World.Region.Downtown => new Color32(38, 41, 49, 255), World.Region.OldTown => new Color32(50, 43, 40, 255), World.Region.Beachfront => new Color32(86, 78, 58, 255), World.Region.Harbour => new Color32(40, 46, 55, 255), World.Region.Industrial => new Color32(46, 45, 50, 255), World.Region.Suburbs => new Color32(40, 56, 42, 255), World.Region.Uptown => new Color32(48, 58, 48, 255), World.Region.Canyon => new Color32(76, 57, 42, 255), World.Region.Highlands => new Color32(27, 48, 36, 255), World.Region.Farmland => new Color32(64, 66, 40, 255), _ => new Color32(56, 58, 50, 255) };
-
-        public static Color32[] Pixels(CityLayout W)
+        public static Color32[] Pixels(CityLayout W, MapStyle style)
         {
-            const int S = Size; float mpp = Extent * 2f / S; var px = new Color32[S * S]; Color block = new Color32(24, 27, 34, 255), park = new Color32(44, 88, 56, 255), yard = new Color32(33, 36, 42, 255), water = new Color32(28, 70, 114, 255); var riv = W.river; var near = new float[S * S]; for (int i = 0; i < near.Length; i++) near[i] = 1e9f;
+            const int S = Size; float mpp = Extent * 2f / S; var px = new Color32[S * S]; Color block = style.block, park = style.park, yard = style.yard, water = style.water; var riv = W.river; var near = new float[S * S]; for (int i = 0; i < near.Length; i++) near[i] = 1e9f;
             for (int k = 0; k < riv.Length - 1; k++) { var m = (riv[k] + riv[k + 1]) * 0.5f; int cx = (int)((m.x + Extent) / mpp), cy = (int)((m.y + Extent) / mpp), r = (int)(48f / mpp) + 2; for (int y = cy - r; y <= cy + r; y++) for (int x = cx - r; x <= cx + r; x++) if (x >= 0 && y >= 0 && x < S && y < S) { var p = new Vector2(-Extent + (x + 0.5f) * mpp, -Extent + (y + 0.5f) * mpp); var d = riv[k + 1] - riv[k]; float t = Mathf.Clamp01(Vector2.Dot(p - riv[k], d) / d.sqrMagnitude); near[y * S + x] = Mathf.Min(near[y * S + x], (riv[k] + d * t - p).magnitude); } }
             Color Sample(float x, float z)
             {
                 if (Mathf.Abs(x) > CityLayout.HalfX || Mathf.Abs(z) > CityLayout.HalfZ) return new Color(0, 0, 0, 0);
                 var b = W.BlockAt(x, z); if (b != null) return b.use == BlockUse.Water ? water : b.use == BlockUse.Park ? park : b.use == BlockUse.Yard ? yard : block; if ((new Vector2(x - W.lake.x, z - W.lake.z)).magnitude < W.lakeR) return water;
-                // the regions' borders, softened over the raster
-                Color c = Color.black; for (int i = 0; i < 4; i++) c += Land(W.RegionAt(x + ((i & 1) - 0.5f) * 30f, z + ((i >> 1) - 0.5f) * 30f)); c /= 4f; c.a = 1f; return c;
+                // the regions are kept on a 40 m raster: spread each cell smoothly, and the strongest region
+                // wins, so coasts and borders are curves and not steps
+                float gx = (x + CityLayout.HalfX) / CityLayout.Raster - 0.5f, gz = (z + CityLayout.HalfZ) / CityLayout.Raster - 0.5f; int ix = Mathf.FloorToInt(gx), iz = Mathf.FloorToInt(gz); float fx = gx - ix, fz = gz - iz; World.Region Cell(int i, int j) => (World.Region)W.raster[Mathf.Clamp(iz + j, 0, W.rh - 1) * W.rw + Mathf.Clamp(ix + i, 0, W.rw - 1)];
+                var one = Cell(0, 0); bool mixed = false; for (int j = -2; j <= 3 && !mixed; j++) for (int i = -2; i <= 3; i++) if (Cell(i, j) != one) { mixed = true; break; } if (!mixed) return style.land[(int)one];
+                System.Span<float> sum = stackalloc float[12]; sum.Clear(); for (int j = -2; j <= 3; j++) for (int i = -2; i <= 3; i++) { float d2 = (i - fx) * (i - fx) + (j - fz) * (j - fz); sum[(int)Cell(i, j)] += Mathf.Exp(-d2 * 0.55f); }
+                int r0 = 0, r1 = -1; for (int k = 1; k < 12; k++) if (sum[k] > sum[r0]) r0 = k; for (int k = 0; k < 12; k++) if (k != r0 && (r1 < 0 || sum[k] > sum[r1])) r1 = k;
+                return Color.Lerp(style.land[r0], style.land[r1], 0.5f * Mathf.Clamp01(1f - (sum[r0] - sum[r1]) / (0.06f * (sum[r0] + sum[r1]))));
             }
-            for (int y = 0; y < S; y++) for (int x = 0; x < S; x++) { float wx = -Extent + x * mpp, wz = -Extent + y * mpp, q = mpp * 0.25f; var c = (Sample(wx + q, wz + q) + Sample(wx + 3 * q, wz + q) + Sample(wx + q, wz + 3 * q) + Sample(wx + 3 * q, wz + 3 * q)) * 0.25f; if (near[y * S + x] < 29f && c.a > 0.5f) c = water; px[y * S + x] = c; }
+            System.Threading.Tasks.Parallel.For(0, S, y => { for (int x = 0; x < S; x++) { float wx = -Extent + x * mpp, wz = -Extent + y * mpp, q = mpp * 0.25f; var c = (Sample(wx + q, wz + q) + Sample(wx + 3 * q, wz + q) + Sample(wx + q, wz + 3 * q) + Sample(wx + 3 * q, wz + 3 * q)) * 0.25f; if (near[y * S + x] < 29f && c.a > 0.5f) c = water; px[y * S + x] = c; } });
             return px;
         }
 
-        static Color Paint(RoadKind k) => k switch { RoadKind.Motorway => new Color32(214, 172, 84, 255), RoadKind.Boulevard => new Color32(196, 198, 206, 255), RoadKind.Avenue => new Color32(180, 183, 192, 255), RoadKind.Viaduct => new Color32(150, 160, 214, 255), RoadKind.Dirt => new Color32(140, 116, 84, 255), RoadKind.Track => new Color32(206, 92, 78, 255), RoadKind.Runway => new Color32(96, 99, 106, 255), _ => new Color32(146, 150, 160, 255) };
         // draws the roads within reach of a point; scale: panel units per metre
-        public static void Roads(Painter2D p, CityLayout W, System.Func<float, float, Vector2> to, float scale, Vector3 at, float reach)
+        public static void Roads(Painter2D p, CityLayout W, System.Func<float, float, Vector2> to, float scale, Vector3 at, float reach, MapStyle style)
         {
             p.lineCap = LineCap.Round; p.lineJoin = LineJoin.Round;
-            for (int pass = 0; pass < 3; pass++) foreach (var e in W.edges)
+            // streets, then main roads, then what runs overhead; in each, first the outlines and then the
+            // surfaces, so the streets run into each other
+            for (int pass = 0; pass < 6; pass++) foreach (var e in W.edges)
             {
-                int layer = e.Sky ? 2 : e.kind == RoadKind.Motorway || e.kind == RoadKind.Boulevard || e.kind == RoadKind.Avenue ? 1 : 0; if (layer != pass) continue; var m = e.pts[e.pts.Length / 2]; if (new Vector2(m.x - at.x, m.z - at.z).magnitude - e.len * 0.5f > reach) continue; float w = Mathf.Max(e.w * scale, layer == 1 ? 2.2f : 1.3f); if (e.Sky) w *= 0.8f; p.strokeColor = Paint(e.kind); p.lineWidth = w; p.BeginPath(); int step = scale > 0.25f ? 2 : 4; int n = e.pts.Length; p.MoveTo(to(e.pts[0].x, e.pts[0].z)); for (int i = step; i < n - 1; i += step) p.LineTo(to(e.pts[i].x, e.pts[i].z)); p.LineTo(to(e.pts[n - 1].x, e.pts[n - 1].z)); p.Stroke();
+                int layer = e.Sky ? 2 : e.kind == RoadKind.Motorway || e.kind == RoadKind.Boulevard || e.kind == RoadKind.Avenue ? 1 : 0; if (layer != pass >> 1) continue; var m = e.pts[e.pts.Length / 2]; if (new Vector2(m.x - at.x, m.z - at.z).magnitude - e.len * 0.5f > reach) continue;
+                float w = Mathf.Max(e.w * scale, layer == 1 ? 2.6f : 1.3f); if (e.Sky) w *= 0.8f; bool wide = w >= 2.5f, outline = (pass & 1) == 0; if (outline && !wide) continue;
+                p.strokeColor = outline ? e.kind == RoadKind.Motorway ? style.motorwayCasing : style.casing : wide || layer > 0 || e.kind == RoadKind.Dirt || e.kind == RoadKind.Track ? style.Road(e.kind) : style.thin; p.lineWidth = outline ? w + Mathf.Clamp(w * 0.28f, 1.2f, 3f) : w;
+                p.BeginPath(); int step = scale > 0.25f ? 2 : 4; int n = e.pts.Length; p.MoveTo(to(e.pts[0].x, e.pts[0].z)); for (int i = step; i < n - 1; i += step) p.LineTo(to(e.pts[i].x, e.pts[i].z)); p.LineTo(to(e.pts[n - 1].x, e.pts[n - 1].z)); p.Stroke();
             }
         }
     }

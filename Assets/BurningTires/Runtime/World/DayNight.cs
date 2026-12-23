@@ -227,6 +227,8 @@ namespace BurningTires.World
                 sky.SetVector("_Zenith", T.zenith); sky.SetVector("_Horizon", T.horizon); sky.SetVector("_Ground", Color.Lerp(T.horizon, T.hemiGround.linear * 0.8f, 0.5f) * 0.8f); sky.SetVector("_SunColor", sc);
                 float a = T.azimuth * Mathf.Deg2Rad, e = Mathf.Max(T.elevation, T.night ? 4.5f : -4f) * Mathf.Deg2Rad; sky.SetVector("_SunDir", new Vector4(Mathf.Sin(a) * Mathf.Cos(e), Mathf.Sin(e), Mathf.Cos(a) * Mathf.Cos(e), 0));
                 sky.SetVector("_Disc", T.night ? new Vector4(0.016f, 0.55f, 0.1f * (1f - hid), 1) : new Vector4(0.0135f, 22f * dusk, dusk * (1f - hid), 0)); sky.SetVector("_CloudLit", Color.Lerp(amb0, sc, 0.55f) * (T.night ? 0.06f : 1f) * sunUp * (T.night ? 1f : 1f) + amb0 * 0.55f); sky.SetVector("_CloudShade", amb0 * (T.night ? 1.3f : 0.72f));
+                // for water on settings without reflections: it works the sky's out by itself
+                Shader.SetGlobalVector("_BTSkyLow", T.horizon); Shader.SetGlobalVector("_BTSkyHigh", Color.Lerp(T.zenith, sky.GetVector("_CloudLit"), we ? we.Cloud * 0.55f : 0.2f));
                 if (we) { sky.SetVector("_Cover", new Vector4(we.Cloud, we.now.y, we.flash, we.now.w)); sky.SetVector("_Wind", we.Wind); }
             }
             var indoor = Showroom.Active;

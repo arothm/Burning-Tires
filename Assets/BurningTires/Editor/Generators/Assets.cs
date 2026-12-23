@@ -108,6 +108,14 @@ namespace BurningTires.EditorTools
             m.SetTextureScale("_BaseMap", Vector2.one * tiling); m.SetTexture("_Noise", TextureGen.WearNoise().albedo); m.SetColor("_BaseColor", color); m.SetFloat("_BumpScale", bump); m.SetFloat("_GlossMapScale", 1f); m.SetFloat("_Wear", wear); m.SetFloat("_Paint", paint); m.SetFloat("_Porous", porous); m.SetFloat("_Puddles", puddles); m.enableInstancing = true; EditorUtility.SetDirty(m); return m;
         }
 
+        // the river and the sea: colours of their own, so they never turn black without reflections
+        public static Material Water(string name, bool sea)
+        {
+            var m = Get(name, "BurningTires/Water"); foreach (var k in m.shaderKeywords) m.DisableKeyword(k); m.SetTexture("_BumpMap", TextureGen.Ripples().normal); m.SetTextureScale("_BumpMap", Vector2.one);
+            m.SetColor("_BaseColor", sea ? new Color(0.09f, 0.27f, 0.31f) : new Color(0.17f, 0.25f, 0.23f)); m.SetColor("_Far", sea ? new Color(0.07f, 0.19f, 0.25f) : new Color(0.12f, 0.18f, 0.19f));
+            m.SetFloat("_BumpScale", sea ? 0.8f : 0.6f); m.SetFloat("_Smoothness", 0.93f); m.SetVector("_Flow", sea ? new Vector4(0.006f, 0.011f, -0.009f, 0.007f) : new Vector4(0.03f, 0.003f, 0.012f, -0.008f)); m.enableInstancing = true; EditorUtility.SetDirty(m); return m;
+        }
+
         public static Material Custom(string name, string shader, Texture tex)
         {
             var m = Get(name, shader);

@@ -81,8 +81,25 @@ namespace BurningTires.CameraRig
             return x * 90f;
         }
 
+        // never under the road or the land, and nothing of the ground between the camera and the car: the
+        // spring runs behind at speed, so this looks at where the camera really is
+        float lift, lean;
+        void StayAbove(Vector3 pivot, float dt, bool cut)
+        {
+            var W = World.CityLayout.Get(); var p = transform.position; p.y += cut ? 0f : lift; float need = float.MinValue, floor = 0f;
+            for (int k = 1; k <= 4; k++)
+            {
+                float f = k * 0.25f; var m = Vector3.Lerp(pivot, transform.position, f); float g = W.GroundAt(m.x, m.z, Mathf.Max(m.y, pivot.y)); if (k == 4) floor = g + 0.45f;
+                need = Mathf.Max(need, pivot.y + (g + (k == 4 ? 0.75f : 0.3f) - pivot.y) / f);
+            }
+            float want = Mathf.Clamp(need - transform.position.y, 0f, 12f); lift = cut ? want : Mathf.Lerp(lift, want, 1f - Mathf.Exp(-(want > lift ? 18f : 4f) * dt));
+            p = transform.position; p.y = Mathf.Max(p.y + lift, floor); lastLift = p.y - transform.position.y; transform.position = p;
+        }
+        float lastLift;
+
         void LateUpdate()
         {
+            if (lastLift != 0f) { var q = transform.position; q.y -= lastLift; transform.position = q; lastLift = 0f; } // the spring works without the lift
             if (!target || Time.timeScale == 0f) return;
             var kb = Keyboard.current; var pad = Gamepad.current;
             if (!CarInput.Locked && ((kb != null && kb.cKey.wasPressedThisFrame) || (pad != null && pad.rightStickButton.wasPressedThisFrame))) NextMode();
@@ -137,7 +154,10 @@ namespace BurningTires.CameraRig
             float dist = (mode == 1 ? distance * 1.45f : distance) + speed01 * 0.8f;
             float h = mode == 1 ? height * 1.35f : height;
             float view = yaw + look + TestYaw;
-            Vector3 desired = t.position - Quaternion.Euler(0, view, 0) * Vector3.forward * dist + Vector3.up * h;
+            // on a slope the camera leans with the road: behind a car going downhill the road is higher
+            var flatBack = Quaternion.Euler(0, view, 0) * Vector3.back; float slope = Vector3.Dot(t.forward, flatBack) * t.forward.y / Mathf.Max(0.2f, 1f - t.forward.y * t.forward.y); if (target.GroundedWheels == 0) slope = 0f;
+            lean = Mathf.Lerp(lean, Mathf.Clamp(slope, -0.35f, 0.45f), 1f - Mathf.Exp(-6f * dt));
+            Vector3 desired = t.position + flatBack * dist + Vector3.up * (h + dist * (lean > 0f ? lean : lean * 0.5f));
             // keep out of walls
             Vector3 pivot = t.position + Vector3.up * lookHeight;
             Vector3 dir = desired - pivot;
@@ -150,10 +170,15 @@ namespace BurningTires.CameraRig
                 if (hits[i].rigidbody || !(hc.GetComponent<Renderer>() || hc.name.StartsWith("BuildingSolid")) || hits[i].distance <= 0f) continue;
                 best = Mathf.Min(best, hits[i].distance);
             }
-            if (best < float.MaxValue) desired = pivot + dir.normalized * Mathf.Max(0.8f, best - 0.1f);
+            if (best < float.MaxValue)
+            {
+                // a wall right behind the car: look over the roof, not from inside the body
+                float room = Mathf.Max(0.8f, best - 0.1f), clear = body.length * 0.5f + 0.7f; desired = pivot + dir.normalized * room + Vector3.up * (Mathf.Clamp01((clear - room) / clear) * 1.9f);
+            }
             bool looking = Mathf.Abs(Mathf.DeltaAngle(0f, look)) > 1f;
             if (cut || looking) { transform.position = desired; vel = rb.linearVelocity; }
             else transform.position = Vector3.SmoothDamp(transform.position, desired, ref vel, 1f / followRate);
+            StayAbove(pivot, dt, cut);
             transform.rotation = Quaternion.LookRotation(pivot + (TestYaw != 0f ? Vector3.zero : Quaternion.Euler(0, yaw + look, 0) * Vector3.forward * 2f) - transform.position, Vector3.up);
         }
     }
