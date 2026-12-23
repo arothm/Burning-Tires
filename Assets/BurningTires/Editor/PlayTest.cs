@@ -58,6 +58,7 @@ namespace BurningTires.EditorTools
             // the map and the pause menu stop the game's clock
             if ((Time.timeScale == 0f ? Time.realtimeSinceStartup - began : Time.timeSinceLevelLoad) < shots[next].t) return;
             if (shots[next].view.StartsWith("tap:")) { Tap(shots[next].view.Substring(4)); next++; return; }
+            if (shots[next].view == "wall") { Wall(); next++; return; }
             if (shots[next].view.StartsWith("dive:")) { if (Dive(shots[next].view.Substring(5))) next++; return; }
             if (shots[next].view.StartsWith("live")) { if (Live($"{Arg("-btPlayOut")}_{next}.png")) next++; return; }
             // "end": once the race is over (or is past the time given)
@@ -77,6 +78,23 @@ namespace BurningTires.EditorTools
             var ch = cam.GetComponent<CameraRig.ChaseCamera>(); if (!ch || !ch.enabled || World.Showroom.Active || !World.WorldStream.Instance || World.WorldStream.Instance.Ready(gm.player.transform.position, 60f) < 1f) return;
             var p = cam.transform.position; float up = p.y - World.CityLayout.Get().GroundAt(p.x, p.z, gm.player.transform.position.y); watched++;
             if (up < 0.1f) low++; if (up < lowest) { lowest = up; lowAt = $"at {p:F0}, {gm.player.SpeedMs * 3.6f:F0} km/h, t {Time.timeSinceLevelLoad:F1}"; }
+        }
+
+        // "wall": the car with its back half a metre from the nearest wall, where the camera has no room behind it
+        static void Wall()
+        {
+            var v = Game.GameManager.Instance.player; var rb = v.GetComponent<Rigidbody>(); var c = v.transform.position; RaycastHit best = default; float near = 90f;
+            for (int k = 0; k < 72; k++)
+            {
+                var d = Quaternion.Euler(0f, k * 5f, 0f) * Vector3.forward;
+                if (!Physics.Raycast(c + Vector3.up * 1.5f, d, out var h, near, ~0, QueryTriggerInteraction.Ignore) || h.rigidbody || Mathf.Abs(h.normal.y) > 0.1f) continue;
+                if (!Physics.Raycast(c + Vector3.up * 4f, d, out var up, h.distance + 0.5f, ~0, QueryTriggerInteraction.Ignore) || up.collider != h.collider) continue; // tall ones only
+                best = h; near = h.distance;
+            }
+            if (!best.collider) { Debug.Log("[BurningTires] wall: none within 90 m"); return; }
+            var n = new Vector3(best.normal.x, 0f, best.normal.z).normalized; var to = best.point + n * (v.spec.body.length * 0.5f + 0.5f); to.y = World.CityLayout.Get().GroundAt(to.x, to.z, c.y + 1f) + 0.5f;
+            v.ResetTo(to, Quaternion.LookRotation(n).eulerAngles.y); rb.linearVelocity = Vector3.zero; Camera.main.GetComponent<CameraRig.ChaseCamera>().Snap();
+            Debug.Log($"[BurningTires] wall: {best.collider.name}, car at {to:F1}");
         }
 
         // "dive:<x,z>": the car at speed down the steepest hillside around a place
