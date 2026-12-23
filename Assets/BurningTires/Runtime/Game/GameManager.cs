@@ -408,7 +408,7 @@ namespace BurningTires.Game
             if (v != view) { view = v; idleTurn = 0f; if (v == DisplayView.Wheel) displayYaw = 284f; else displayYaw = 212f; }
             if (display && displaySpec == spec && displayOwned == look && look == null)
             {
-                CarAppearance.Apply(display, paint, roster.rimColors[0], new Color(0.82f, 0.09f, 0.09f), null);
+                CarAppearance.Apply(display, paint, CarAppearance.RimOf(roster, spec.rim), new Color(0.82f, 0.09f, 0.09f), null);
                 return;
             }
             if (!(display && displaySpec == spec && displayOwned == look))
@@ -458,7 +458,7 @@ namespace BurningTires.Game
                 var d = go.GetComponent<CarDamage>();
                 if (d && look.dents != null && look.dents.Length > 0) d.Restore(look.dents, look.health);
             }
-            else CarAppearance.Apply(go, paint, roster.rimColors[0], new Color(0.82f, 0.09f, 0.09f), null);
+            else CarAppearance.Apply(go, paint, CarAppearance.RimOf(roster, spec.rim), new Color(0.82f, 0.09f, 0.09f), null);
             var contact = go.transform.Find("Contact");
             if (contact) contact.gameObject.SetActive(true); // the soft shadow under a parked car
             go.transform.SetParent(at, true);

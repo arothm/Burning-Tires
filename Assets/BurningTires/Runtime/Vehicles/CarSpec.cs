@@ -89,6 +89,8 @@ namespace BurningTires.Vehicles
         public string model = "";
         [Tooltip("Factory paints, offered first at the dealer.")]
         public Color[] paints = new Color[0];
+        [Tooltip("Rim colour from the factory, a name from the roster.")]
+        public string rim = "Silver";
         public Color defaultColor = new Color(0.91f, 0.91f, 0.92f);
         public CarBody body = new CarBody();
         public CarPhysics physics = new CarPhysics();

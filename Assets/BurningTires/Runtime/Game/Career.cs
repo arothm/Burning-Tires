@@ -98,7 +98,7 @@ namespace BurningTires.Game
         OwnedCar NewCar(string id, Color? color)
         {
             var spec = roster.Get(id);
-            var c = new OwnedCar { uid = "c" + data.uidCounter++, id = id, color = color ?? spec.defaultColor };
+            var c = new OwnedCar { uid = "c" + data.uidCounter++, id = id, color = color ?? spec.defaultColor, rim = spec.rim };
             data.cars.Add(c);
             return c;
         }

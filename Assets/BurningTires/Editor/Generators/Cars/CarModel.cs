@@ -29,13 +29,19 @@ namespace BurningTires.EditorTools
 
             protected Model(CarSpec s) { spec = s; B = s.body; }
 
-            public static Model For(CarSpec s) => s.model switch { "E01" => new CarE01(s), "E02" => new CarE02(s), "E03" => new CarE03(s), "E04" => new CarE04(s), _ => null };
+            public static Model For(CarSpec s) => s.model switch { "E01" => new CarE01(s), "E02" => new CarE02(s), "E03" => new CarE03(s), "E04" => new CarE04(s), "E05" => new CarE05(s), _ => null };
 
             // ---------------------------------------------------------------- what a car provides
             protected abstract float Shape(Vector3 p);              // p.x >= 0: both sides are alike
             protected abstract void Cuts();                          // the cut lines, in order
             protected abstract void Fittings();                      // lamps' insides, mirrors, cabin, plates ...
             public abstract Mesh Wheel(int lod, bool front);
+            public virtual string SecondWheels => null; public virtual Color SecondWheelsColour => new Color(0.05f, 0.05f, 0.055f); public virtual Mesh SecondWheel(int lod, bool front) => null; // a second set for the tuning shop, by name
+            protected virtual float InnerDeep => 0.018f; // how far the dark skin of the farthest model lies under the panels
+            protected virtual float FarCell => 0.1f; // mesh size of the farthest model
+            protected virtual (int near, int mid, int far) Crisp => default; // triangles of the body at each level, for bodies with crisp folds; 0: the soft way
+            protected virtual float NearThin => 1f; // how much coarser the paint of the nearest model is (bodies with many small folds)
+            protected virtual float FarTrim => 1f; // how much coarser the black parts of the farthest model are
             public abstract Dictionary<string, Vector3> Hinges { get; }
             public abstract Vector3 HeadLamp { get; }                // right-hand side
             public abstract Vector3 TailLamp { get; }
@@ -50,6 +56,8 @@ namespace BurningTires.EditorTools
             protected static Func<Vector3, float> Sym(Func<Vector3, float> f) => p => f(Abs(p));
             protected Func<Vector3, float> Inset(float d) { var f = F; return p => f(p) + d; } // d > 0: into the car
             protected Func<Vector3, float> Raised(Func<Vector3, float> line, float h, float round) { var f = F; return p => f(p) - h * Mathf.Sin(Mathf.PI / 2f * Mathf.Clamp01(-line(p) / round)); }
+            // a plate of its own on the skin, with a crisp edge folded down to it (rounded into the skin on the farthest model, which has no edges)
+            protected Func<Vector3, float> Plate(Func<Vector3, float> line, float h) => lod == 2 ? Raised(line, h, 0.02f) : Inset(-h);
             protected bool Fine => lod == 0;
 
             void Each(Func<Vector3, float> line, Func<Piece, bool> of, Action<Piece, List<Piece>> split) { if (line != null) lines.Add(line); steps.Add(() => { var o = new List<Piece>(); foreach (var q in pieces) if (of == null || of(q)) split(q, o); else o.Add(q); pieces.Clear(); foreach (var q in o) if (q.s.t.Count > 0) pieces.Add(q); }); }
@@ -85,6 +93,7 @@ namespace BurningTires.EditorTools
             // a shut line: both sides stay, `group` names the part inside it
             protected void Shut(Func<Vector3, float> f, string group, Func<Piece, bool> of = null, float gap = 0.004f, float edge = 0.016f, bool seal = true)
             {
+                if (lod == 2 && group != "Pop") return; // too thin to see there
                 int bit = bits++; dark |= 1UL << bit; var raw = f; var on = F;
                 // the distance along the surface, so the gap has the same width where the line is seen at a slant
                 f = p =>
@@ -120,11 +129,12 @@ namespace BurningTires.EditorTools
             {
                 float ax = Mathf.Abs(p.x), half = B.length / 2f, k = Field.Step(half * 0.5f, half * 0.92f, Mathf.Abs(p.z));
                 float u = p.z + Mathf.Sign(p.z) * k * (B.width / 2f - ax);
-                return new Vector2(u / (B.length + B.width) + 0.5f, Mathf.Atan2(p.y - B.roofHeight * 0.45f, ax + 0.02f) / Mathf.PI + 0.5f);
+                return new Vector2(u / (B.length + B.width) + 0.5f, Mathf.Atan2(p.y - B.roofHeight * 0.45f, ax + 0.02f + k * 0.5f) / Mathf.PI + 0.5f);
             }
             protected virtual Vector2 UV(Piece q, Vector3 p, Vector3 n)
             {
                 if (q.mat == PAINT) return PaintUV(p);
+                if (q.mat == HEAD) return new Vector2(0.5f + (Mathf.Abs(p.x) - HeadLamp.x) * 2.4f, 0.42f + (p.y - HeadLamp.y) * 2.4f); // the glow is strongest in the middle of the lamp
                 // laid on from the side the surface faces, in metres
                 float ax = Mathf.Abs(n.x), ay = Mathf.Abs(n.y), az = Mathf.Abs(n.z);
                 return ay > ax && ay > az ? new Vector2(p.x, p.z) : ax > az ? new Vector2(p.z, p.y) : new Vector2(p.x, p.y);
@@ -133,7 +143,7 @@ namespace BurningTires.EditorTools
             // ---------------------------------------------------------------- building
             public List<Part> Build(int level)
             {
-                lod = level; cell = lod == 0 ? 0.034f : lod == 1 ? 0.056f : 0.1f; fine = lod == 0 ? 0.0135f : lod == 1 ? 0.034f : 0.075f;
+                lod = level; int left = lod == 0 ? Crisp.near : lod == 1 ? Crisp.mid : Crisp.far; bool crisp = lod == 2 && left > 0; cell = lod == 0 ? 0.034f : lod == 1 || crisp ? 0.056f : FarCell; fine = lod == 0 ? 0.0135f : lod == 1 || crisp ? 0.034f : FarCell * 0.75f;
                 pieces.Clear(); steps.Clear(); lines.Clear(); marks.Clear(); open.Clear(); builders.Clear(); bits = 0; Array.Clear(sinks, 0, 64); dark = 0; made.Clear(); solids.Clear();
                 var sw = System.Diagnostics.Stopwatch.StartNew(); var took = new System.Text.StringBuilder(); void Lap(string w) { took.Append($" {w} {sw.Elapsed.TotalSeconds:0.0}"); sw.Restart(); }
                 F = Sym(Shape); Cuts();
@@ -152,15 +162,17 @@ namespace BurningTires.EditorTools
                 }, 6);
                 pieces.Add(new Piece { s = shell, mat = PAINT });
                 Lap("refine"); foreach (var s in steps) s(); Lap($"cut {shell.Triangles}");
-                System.Threading.Tasks.Parallel.ForEach(pieces, q => { bool seal = q.tag == "seal", floor = q.tag == "floor", black = !seal && q.mat == UNDER; q.s.Thin((lod == 0 ? black ? 0.0005f : 0.0003f : lod == 1 ? 0.0014f : 0.009f) * (seal ? 5f : floor ? 2f : 1f), lod == 0 ? seal ? 35f : floor ? 24f : black ? 18f : 11f : lod == 1 ? seal ? 45f : 24f : 55f, lod == 0 ? 0.2f : lod == 1 ? 0.35f : 0.7f, q.tag == "seal" ? 0 : q.noFold, lod == 0 ? seal ? 0.0018f : 0.00025f : lod == 1 ? seal ? 0.004f : 0.0012f : 0.005f); }); Lap("thin");
+                if (!crisp) System.Threading.Tasks.Parallel.ForEach(pieces, q => { bool seal = q.tag == "seal", floor = q.tag == "floor", black = !seal && (q.mat == UNDER || q.mat == ACCENT); q.s.Thin((lod == 0 ? black ? 0.0005f : 0.0003f * NearThin : lod == 1 ? 0.0014f * NearThin : 0.011f) * (seal ? 5f : floor ? lod == 2 ? 3f * FarTrim : lod == 1 ? 2f : 2f * NearThin : lod > 0 && q.mat != PAINT ? FarTrim : 1f), lod == 0 ? seal ? 35f : floor ? 24f * Mathf.Sqrt(NearThin) : black ? 18f : 11f * Mathf.Sqrt(NearThin) : lod == 1 ? seal ? 45f : 24f * Mathf.Sqrt(NearThin) : 55f, lod == 0 ? 0.2f : lod == 1 ? 0.35f : 0.7f, q.tag == "seal" ? 0 : q.noFold, lod == 0 ? seal ? 0.0018f : 0.00025f : lod == 1 ? seal ? 0.004f : 0.0012f : 0.005f); });
+                if (left > 0) Soup.Reduce(pieces.ConvertAll(q => q.s), pieces.ConvertAll(q => q.tag == "floor" ? 0.05f : q.tag == "seal" ? 0.3f : 1f), left, lod == 0 ? 0.002f : lod == 1 ? 0.006f : 0.03f, lod == 0 ? 0.001f : lod == 1 ? 0.003f : 0.02f); Lap("thin");
                 if (lod == 2)
                 {
                     // a dark skin under the panels, open at the windows and wheels: nothing shows through where the coarse edges do not meet
                     var inner = shell; foreach (var f in open) inner = inner.Part(f, -0.006f, false, bits < 63 ? bits++ : 63);
-                    inner = inner.Part(p => p.y - 0.24f, 0f, false, 63).On(p => F(p) + 0.018f); inner.Thin(0.02f, 65f, 0.9f, 0, 0.012f); var ib = In("Body"); int was = ib.Triangles;
+                    inner = inner.Part(p => p.y - 0.24f, 0f, false, 63).On(p => F(p) + InnerDeep); if (crisp) Soup.Reduce(new[] { inner }, new[] { 1f }, 400, 0.04f, 0.03f); else inner.Thin(0.02f * Mathf.Min(FarTrim, 1.5f), 65f, 0.9f, 0, 0.012f); var ib = In("Body"); int was = ib.Triangles;
                     inner.Emit(ib, UNDER, (p, n) => new Vector2(p.z, p.y), 0f, 0.0014f, 0, 0, null, -1, Wall, _ => -1); Count("inner", ib.Triangles - was);
                 }
                 foreach (var q in pieces) { var piece = q; var mb = In(q.group); int had = mb.Triangles; bool seal = q.tag == "seal";
+                    if (crisp) { q.s.EmitCrisp(mb, q.mat, (p, n) => UV(piece, p, n), 24f); Count(q.tag == "" ? "paint " + q.group : q.tag, mb.Triangles - had); continue; }
                     q.s.Emit(mb, q.mat, (p, n) => UV(piece, p, n), lod == 2 ? 0f : q.edge, 0.0014f, lod == 0 ? 1 : 0, q.noFold, null, q.edgeSub, Wall, c => (c & dark) != 0 ? UNDER : -1); Count(seal ? "seal" : q.tag == "" ? "paint " + q.group : q.tag, mb.Triangles - had); }
                 Lap("emit"); int before = Total; boxDetail = lod == 0 ? 0.66f : 1f; Fittings(); boxDetail = 1f; Count("fittings", Total - before);
                 Lap("fittings"); Debug.Log($"[BurningTires] car time {spec.id} LOD{lod}:{took}; {Made}"); var parts = new List<Part>();
@@ -229,7 +241,8 @@ namespace BurningTires.EditorTools
             protected void Pad(string group, int sub, Vector3 c, Vector3 size, float edge = 0.35f, Quaternion? q = null, int seg = 18, int rings = 8) { if (lod == 0) RoundBox(In(group), sub, c, size, q ?? Quaternion.identity, edge, seg, rings); else RoundBox(In(group), sub, c, size, q ?? Quaternion.identity, edge, lod == 1 ? 8 : 6, 4); }
 
             // a point of the surface: straight in from outside along `dir`
-            public Vector3 Hit(Vector3 from, Vector3 dir)
+            public Vector3 Hit(Vector3 from, Vector3 dir) => Hit(F, from, dir);
+            protected static Vector3 Hit(Func<Vector3, float> F, Vector3 from, Vector3 dir)
             {
                 float t = 0f; for (int i = 0; i < 200 && t < 4f; i++) { float d = F(from + dir * t); if (d < 1e-5f) break; t += Mathf.Clamp(d * 0.6f, 1e-5f, 0.05f); }
                 return Field.Snap(F, from + dir * t);

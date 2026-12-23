@@ -51,10 +51,16 @@ namespace BurningTires.Game
             else if (glow) Object.Destroy(glow.gameObject);
         }
 
+        public static Color RimOf(CarRoster roster, string name)
+        {
+            int i = System.Array.IndexOf(roster.rimNames, name);
+            return i >= 0 ? roster.rimColors[i] : new Color(0.79f, 0.8f, 0.82f);
+        }
+
         public static void Apply(GameObject car, OwnedCar c, CarRoster roster)
         {
-            int ri = System.Array.IndexOf(roster.rimNames, c.rim);
-            Color rim = ri >= 0 ? roster.rimColors[ri] : new Color(0.79f, 0.8f, 0.82f);
+            Color rim = RimOf(roster, c.rim);
+            var set = car.GetComponent<CarWheelSet>(); if (set) { bool on = c.rim == set.label; set.Show(on); if (on) rim = set.color; }
             Apply(car, c.color, rim, c.caliper, c.underglow ? c.underglowColor : (Color?)null);
         }
     }

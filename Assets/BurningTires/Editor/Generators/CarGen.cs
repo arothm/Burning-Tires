@@ -828,7 +828,7 @@ namespace BurningTires.EditorTools
             string[] names = { "FL", "FR", "RL", "RR" };
             var lod0 = new List<Renderer> { bodyRenderers[0] }; var lod1 = new List<Renderer> { bodyRenderers[traffic ? 0 : 1] }; var lod2 = new List<Renderer> { bodyRenderers[traffic ? 1 : 2] };
             lod0.AddRange(near); if (!traffic) { lod0.AddRange(moving[0]); lod1.AddRange(moving[1]); lod2.AddRange(moving[2]); }
-            var spins = new List<Transform>(); var pivots = new List<Transform>();
+            var spins = new List<Transform>(); var pivots = new List<Transform>(); var filters = new List<MeshFilter>(); var second = new List<Mesh>(); bool sets = !traffic && M != null && M.SecondWheels != null; // the second wheel set
             for (int i = 0; i < 4; i++)
             {
                 bool front = i < 2, leftSide = i % 2 == 0;
@@ -868,9 +868,11 @@ namespace BurningTires.EditorTools
                 var r1 = MakeR("Wheel LOD1", spin, w1, wheelMats);
                 var rc = MakeR("Corner", pivot, corner, cornerMats);
                 lod0.Add(r0); lod0.Add(rc); lod1.Add(r1);
-                lod2.Add(M != null ? MakeR("Wheel LOD2", spin, GenAssets.SaveMeshShared(M.Wheel(2, front)), wheelMats) : r1);
+                var r2 = M != null ? MakeR("Wheel LOD2", spin, GenAssets.SaveMeshShared(M.Wheel(2, front)), wheelMats) : r1; lod2.Add(r2);
+                if (sets) { var rs = new[] { r0, r1, r2 }; for (int l = 0; l < 3; l++) { filters.Add(rs[l].GetComponent<MeshFilter>()); second.Add(GenAssets.SaveMeshShared(M.SecondWheel(l, front))); } }
                 vc.wheels[i] = new VehicleController.Wheel { mount = mount, steerPivot = pivot, spin = spin, front = front };
             }
+            if (sets) { var ws = root.AddComponent<CarWheelSet>(); ws.label = M.SecondWheels; ws.color = M.SecondWheelsColour; ws.filters = filters.ToArray(); ws.stock = filters.ConvertAll(f => f.sharedMesh).ToArray(); ws.second = second.ToArray(); }
             var group = root.AddComponent<LODGroup>();
             if (traffic)
             {

@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -117,6 +118,7 @@ namespace BurningTires.EditorTools
         public Func<Vector3, float> field;
 
         public int Triangles => t.Count / 3;
+        public float Area() { float a = 0f; for (int i = 0; i < t.Count; i += 3) a += Vector3.Cross(p[t[i + 1]] - p[t[i]], p[t[i + 2]] - p[t[i]]).magnitude * 0.5f; return a; }
         public Vector3 Normal(int i) => Field.Grad(field, p[i]).normalized;
         // an edge as a dictionary key; (a << 32 | b) would hash to a ^ b, nearly the same for all neighbours
         static long Key(int a, int b) => a * 16777259L + b;
@@ -390,6 +392,75 @@ namespace BurningTires.EditorTools
             // only what is still used
             var map = new int[N]; for (int i = 0; i < N; i++) map[i] = -1; var cc = cut.ToArray(); p.Clear(); cut.Clear(); t = new List<int>();
             for (int k = 0; k < dead.Length; k++) if (!dead[k]) for (int c = 0; c < 3; c++) { int a = tri[k * 3 + c]; if (map[a] < 0) map[a] = Add(pp[a], cc[a]); t.Add(map[a]); }
+        }
+
+        // All pieces of a body down to a number of triangles together, for bodies with crisp folds:
+        // edges go in the order in which they matter least, measured by the planes that met there
+        // (quadric error), so flat panels empty first and folds keep their line. Pieces that touch
+        // are one mesh here, so the lines between them move for both sides and nothing opens.
+        // `weight`: how much a piece matters; `most`: how far a face may move; `off`: how far a line may.
+        public static void Reduce(IReadOnlyList<Soup> pieces, IReadOnlyList<float> weight, int target, float most, float off)
+        {
+            var pp = new List<Vector3>(); var tl = new List<int>(); var of = new List<int>(); var weld = new Dictionary<(int, int, int), int>(); var own = new Dictionary<(int, int), ulong>(); const float grid = 20000f;
+            for (int s = 0; s < pieces.Count; s++)
+            {
+                var q = pieces[s]; var ix = new int[q.p.Count];
+                for (int i = 0; i < ix.Length; i++) { var v = q.p[i]; var key = (Mathf.RoundToInt(v.x * grid), Mathf.RoundToInt(v.y * grid), Mathf.RoundToInt(v.z * grid)); if (!weld.TryGetValue(key, out ix[i])) { weld[key] = ix[i] = pp.Count; pp.Add(v); } own.TryGetValue((s, ix[i]), out var had); own[(s, ix[i])] = had | q.cut[i]; }
+                for (int i = 0; i < q.t.Count; i += 3) { int a = ix[q.t[i]], b = ix[q.t[i + 1]], c = ix[q.t[i + 2]]; if (a == b || b == c || c == a) continue; tl.Add(a); tl.Add(b); tl.Add(c); of.Add(s); }
+            }
+            int N = pp.Count, T = of.Count, alive = T; var tri = tl.ToArray(); var dead = new bool[T]; var left = new int[pieces.Count]; var at = new List<int>[N]; for (int i = 0; i < N; i++) at[i] = new List<int>(8); for (int k = 0; k < T; k++) { left[of[k]]++; for (int c = 0; c < 3; c++) at[tri[k * 3 + c]].Add(k); }
+            var Q = new double[N][]; for (int i = 0; i < N; i++) Q[i] = new double[10];
+            void Plane(int i, Vector3 n, float d, double w) { var q = Q[i]; double a = n.x, b = n.y, c = n.z, e = d; q[0] += w * a * a; q[1] += w * a * b; q[2] += w * a * c; q[3] += w * a * e; q[4] += w * b * b; q[5] += w * b * c; q[6] += w * b * e; q[7] += w * c * c; q[8] += w * c * e; q[9] += w * e * e; }
+            Vector3 Face(int k) => Vector3.Cross(pp[tri[k * 3 + 1]] - pp[tri[k * 3]], pp[tri[k * 3 + 2]] - pp[tri[k * 3]]);
+            // an edge is a line where the mesh ends or another piece begins
+            bool Line(int i, int j) { int n = 0, a = -1, b = -1; foreach (int k in at[i]) { int o = k * 3; if (tri[o] != j && tri[o + 1] != j && tri[o + 2] != j) continue; n++; if (a < 0) a = of[k]; else b = of[k]; } return n != 2 || a != b; }
+            var ends = new List<int>(); void Ends(int i, HashSet<int> r) { ends.Clear(); foreach (int q in r) if (Line(i, q)) ends.Add(q); }
+            for (int k = 0; k < T; k++)
+            {
+                var n = Face(k); float a = n.magnitude; if (a < 1e-12f) continue; n /= a; float w = weight[of[k]], d = -Vector3.Dot(n, pp[tri[k * 3]]); for (int c = 0; c < 3; c++) Plane(tri[k * 3 + c], n, d, a * w);
+                for (int c = 0; c < 3; c++) { int i = tri[k * 3 + c], j = tri[k * 3 + (c + 1) % 3]; if (!Line(i, j)) continue; var e = pp[j] - pp[i]; var m = Vector3.Cross(n, e).normalized; float g = -Vector3.Dot(m, pp[i]); double u = e.sqrMagnitude * 2.0 * w; Plane(i, m, g, u); Plane(j, m, g, u); }
+            }
+            double Err(double[] q, double[] r, Vector3 v) { double x = v.x, y = v.y, z = v.z, e = 0; for (int s = 0; s < 2; s++) { var h = s == 0 ? q : r; e += h[0] * x * x + 2 * h[1] * x * y + 2 * h[2] * x * z + 2 * h[3] * x + h[4] * y * y + 2 * h[5] * y * z + 2 * h[6] * y + h[7] * z * z + 2 * h[8] * z + h[9]; } return e; }
+            var stamp = new int[N]; var heap = new SortedSet<(double e, int i, int j, int si, int sj)>(); var ring = new HashSet<int>(); var other = new HashSet<int>(); var third = new HashSet<int>();
+            void Ring(int i, HashSet<int> r) { r.Clear(); foreach (int k in at[i]) for (int c = 0; c < 3; c++) if (tri[k * 3 + c] != i) r.Add(tri[k * 3 + c]); }
+            void Offer(int i, int j) => heap.Add((Err(Q[i], Q[j], pp[j]) + 1e-7 * (pp[i] - pp[j]).sqrMagnitude, i, j, stamp[i], stamp[j]));
+            for (int i = 0; i < N; i++) { Ring(i, ring); foreach (int j in ring) Offer(i, j); }
+            while (alive > target && heap.Count > 0)
+            {
+                var h = heap.Min; heap.Remove(h); int i = h.i, j = h.j; if (stamp[i] != h.si || stamp[j] != h.sj || at[i].Count == 0) continue;
+                Ring(i, ring); if (!ring.Contains(j)) continue; Ends(i, ring); int on = 0; foreach (int k in at[i]) { int o = k * 3; if (tri[o] == j || tri[o + 1] == j || tri[o + 2] == j) on++; }
+                if (ends.Count > 0) { if (ends.Count != 2 || (ends[0] != j && ends[1] != j)) continue; Vector3 a = pp[ends[0]], e = pp[ends[1]] - a; float l = e.magnitude; if (l < 1e-7f || Vector3.Cross(e, pp[i] - a).magnitude > off * l) continue; }
+                Ring(j, other); int shared = 0; foreach (int q in ring) if (other.Contains(q)) shared++; if (shared != on || on > 2) continue; bool ok = true;
+                foreach (int k in at[i])
+                {
+                    int a = tri[k * 3], b = tri[k * 3 + 1], c = tri[k * 3 + 2]; if (!own.ContainsKey((of[k], j))) { ok = false; break; } if (a == j || b == j || c == j) { if (left[of[k]] <= 2) { ok = false; break; } continue; } var was = Face(k); if (a == i) a = j; else if (b == i) b = j; else c = j;
+                    var now = Vector3.Cross(pp[b] - pp[a], pp[c] - pp[a]); float m = now.magnitude, l = Mathf.Max((pp[b] - pp[a]).sqrMagnitude, Mathf.Max((pp[c] - pp[b]).sqrMagnitude, (pp[a] - pp[c]).sqrMagnitude));
+                    if (m < l * 0.02f || Vector3.Dot(now, was) < 0.35f * m * was.magnitude || Mathf.Abs(Vector3.Dot(pp[i] - pp[a], now)) > most * m) { ok = false; break; }
+                }
+                if (!ok) continue;
+                foreach (int k in at[i])
+                {
+                    int o = k * 3; if (tri[o] == j || tri[o + 1] == j || tri[o + 2] == j) { dead[k] = true; alive--; left[of[k]]--; for (int c = 0; c < 3; c++) if (tri[o + c] != i) at[tri[o + c]].Remove(k); continue; }
+                    for (int c = 0; c < 3; c++) if (tri[o + c] == i) tri[o + c] = j; at[j].Add(k);
+                }
+                at[i].Clear(); for (int c = 0; c < 10; c++) Q[j][c] += Q[i][c]; stamp[i]++; stamp[j]++; Ring(j, ring); foreach (int q in ring) { Offer(j, q); Offer(q, j); if (Line(j, q)) { Ring(q, third); foreach (int r in third) if (r != j) Offer(q, r); } }
+            }
+            for (int s = 0; s < pieces.Count; s++) { var q = pieces[s]; q.p.Clear(); q.cut.Clear(); q.t = new List<int>(); }
+            var maps = new Dictionary<(int, int), int>(); for (int k = 0; k < T; k++) if (!dead[k]) for (int c = 0; c < 3; c++) { int a = tri[k * 3 + c], s = of[k]; if (!maps.TryGetValue((s, a), out int v)) maps[(s, a)] = v = pieces[s].Add(pp[a], own[(s, a)]); pieces[s].t.Add(v); }
+        }
+        // Writes a coarse piece with crisp folds: a corner takes the normal of the surface where that
+        // suits its face, and the mean of the faces that lie the same way where it does not.
+        public void EmitCrisp(MeshBuilder mb, int sub, Func<Vector3, Vector3, Vector2> uv, float angle)
+        {
+            if (t.Count == 0) return; var f = field; var pp = p.ToArray(); var nn = new Vector3[pp.Length]; System.Threading.Tasks.Parallel.For(0, pp.Length, i => nn[i] = Field.Grad(f, pp[i]).normalized);
+            var face = new Vector3[t.Count / 3]; var at = new List<int>[pp.Length]; for (int i = 0; i < pp.Length; i++) at[i] = new List<int>(6); for (int k = 0; k < face.Length; k++) { face[k] = Vector3.Cross(pp[t[k * 3 + 1]] - pp[t[k * 3]], pp[t[k * 3 + 2]] - pp[t[k * 3]]); for (int c = 0; c < 3; c++) at[t[k * 3 + c]].Add(k); }
+            float cos = Mathf.Cos(angle * Mathf.Deg2Rad), join = Mathf.Cos(angle * 1.5f * Mathf.Deg2Rad); var made = new Dictionary<(int, int, int, int), int>();
+            int Corner(int i, int k)
+            {
+                var n = face[k].normalized; if (Vector3.Dot(n, nn[i]) >= cos) n = nn[i]; else { var s = Vector3.zero; foreach (int q in at[i]) if (Vector3.Dot(face[q].normalized, n) > join) s += face[q]; n = s.normalized; }
+                var key = (i, Mathf.RoundToInt(n.x * 40f), Mathf.RoundToInt(n.y * 40f), Mathf.RoundToInt(n.z * 40f)); if (!made.TryGetValue(key, out int v)) made[key] = v = mb.Add(pp[i], n, uv(pp[i], nn[i])); return v;
+            }
+            for (int k = 0; k < face.Length; k++) mb.Tri(sub, Corner(t[k * 3], k), Corner(t[k * 3 + 1], k), Corner(t[k * 3 + 2], k));
         }
 
         // ---------------------------------------------------------------- into a mesh

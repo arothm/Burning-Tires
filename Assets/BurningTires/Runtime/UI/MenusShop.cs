@@ -325,7 +325,10 @@ namespace BurningTires.UI
             if (kind == "paint")
                 foreach (var pc in PaintsFor(spec)) { var col = pc; Option(ColourName(col), col, Same(col, car.color), o => o.color = col); }
             else if (kind == "rim")
+            {
                 for (int i = 0; i < gm.roster.rimNames.Length; i++) { string nm = gm.roster.rimNames[i]; Option(nm, gm.roster.rimColors[i], nm == car.rim, o => o.rim = nm); }
+                var set = spec.prefab ? spec.prefab.GetComponent<CarWheelSet>() : null; if (set) Option(set.label, set.color, car.rim == set.label, o => o.rim = set.label);
+            }
             else if (kind == "caliper")
                 foreach (var cc in gm.roster.calipers) { var col = cc; Option(ColourName(col), col, Same(col, car.caliper), o => o.caliper = col); }
             else

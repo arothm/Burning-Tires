@@ -83,6 +83,8 @@ namespace BurningTires.EditorTools
 
             // ---------------------------------------------------------------- lines drawn in a view, kept off the surfaces that face away from it
             protected static Func<Vector3, float> FrontLine(Outline o, float behind = 0f) => Sym(p => Mathf.Max(o.D(p.x, p.y), behind - p.z));
+            // dark openings in the rear bumper for pipes of radius r, so that no paint shows inside them
+            protected void PipeHoles(float r) { var es = Exhausts; Area(p => { float d = 9f; foreach (var e in es) d = Mathf.Min(d, Mathf.Sqrt((p.x - e.x) * (p.x - e.x) + (p.y - e.y) * (p.y - e.y)) - r - 0.009f); return Mathf.Max(d, p.z + 1.5f); }, DARK, 0.002f, null, Paint, "outlet", 0.008f, UNDER, new Vector3(0, 0, 0.070f)); }
             protected static Func<Vector3, float> RearLine(Outline o, float ahead = 0f) => Sym(p => Mathf.Max(o.D(p.x, p.y), p.z - ahead));
             // a lamp round a corner: its outline from ahead (behind) and from the side, together
             protected static Func<Vector3, float> CornerLine(Outline end, Outline side) => Sym(p => Mathf.Max(end.D(p.x, p.y), side.D(p.z, p.y)));
@@ -98,7 +100,7 @@ namespace BurningTires.EditorTools
             protected float ArchD(Vector3 p, float za) { float dy = Mathf.Max(0f, p.y - B.wheelRadius), dz = p.z - za; return Mathf.Max(Mathf.Sqrt(dz * dz + dy * dy) - ArchR, 0.45f - p.x); }
             protected void Arches(float lip = 0.02f) { foreach (float za in new[] { ZF, ZR }) { float z0 = za; Hole(Sym(p => ArchD(p, z0)), lip); } Area(Sym(p => p.y - Under[p.z] - 0.012f), UNDER, tag: "floor"); }
             // black plastic round the wheel arches
-            protected void ArchTrims(float wide, float lift, int mat = UNDER) { foreach (float za in new[] { ZF, ZR }) { float z0 = za; Func<Vector3, float> ring = Sym(p => ArchD(p, z0) - wide); Area(ring, mat, 0.001f, Raised(ring, lift, 0.012f), Paint, "archtrim", 0.012f); } }
+            protected void ArchTrims(float wide, float lift, int mat = UNDER, bool crisp = false) { foreach (float za in new[] { ZF, ZR }) { float z0 = za; Func<Vector3, float> ring = Sym(p => ArchD(p, z0) - wide); Area(ring, mat, 0.001f, crisp ? Plate(ring, lift) : Raised(ring, lift, 0.012f), Paint, "archtrim", crisp ? lift + 0.006f : 0.012f); } }
             // a pane in a black frame
             protected void Pane(Func<Vector3, float> line, float border, string tag, int frame = TRIM, float inset = 0.003f, int glass = GLASS, string on = null) { Area(line, frame, 0.004f, Inset(inset), on == null ? Paint : Tag(on), tag, seal: true); Area(In(line, border), glass, 0f, null, Tag(tag), "glass"); }
             protected void SidePanes(Outline[] panes, float border, params Outline[] pillars)
