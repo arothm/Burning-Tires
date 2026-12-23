@@ -794,7 +794,8 @@ namespace BurningTires.EditorTools
                 if (moving[0].Count > 0)
                 {
                     var mv = root.AddComponent<CarMovables>(); mv.popAngle = M.PopUp; var pops = new List<Transform>(); foreach (string n in new[] { "Pop_L", "Pop_R" }) if (root.transform.Find(n)) pops.Add(root.transform.Find(n)); mv.pops = pops.ToArray();
-                    Renderer[] Of(string n) { var t = root.transform.Find(n); return t ? t.GetComponentsInChildren<Renderer>(true) : new Renderer[0]; } mv.topUp = Of("TopUp"); mv.topDown = Of("TopDown"); var up = new List<Transform>(); foreach (Transform t in root.transform) if (t.name.StartsWith("Rise")) up.Add(t); mv.Spoiler(up.ToArray(), M.Rise.by, M.Rise.turn); mv.Pose(0f, false);
+                    Renderer[] Of(string n) { var t = root.transform.Find(n); return t ? t.GetComponentsInChildren<Renderer>(true) : new Renderer[0]; } mv.topUp = Of("TopUp"); mv.topDown = Of("TopDown"); var up = new List<Transform>(); foreach (Transform t in root.transform) if (t.name.StartsWith("Rise")) up.Add(t); mv.Spoiler(up.ToArray(), M.Rise.by, M.Rise.turn, M.RiseHalf, M.AirBrake);
+                    var flaps = new List<Transform>(); foreach (Transform t in root.transform) if (t.name.StartsWith("Flap")) flaps.Add(t); mv.flaps = flaps.ToArray(); mv.flapTurn = M.FlapTurn; mv.flapAt = flaps.ConvertAll(t => new Vector2(Mathf.Sign(t.localPosition.x), t.localPosition.z > 0f ? 1f : -1f)).ToArray(); mv.Pose(0f, false);
                 }
                 lights.bodies = painted.ToArray();
                 var damage = root.AddComponent<CarDamage>();
@@ -804,7 +805,7 @@ namespace BurningTires.EditorTools
                 lights.headL = Anchor("Head L", body0.lamps.headL); lights.headR = Anchor("Head R", body0.lamps.headR);
                 lights.tailL = Anchor("Tail L", body0.lamps.tailL); lights.tailR = Anchor("Tail R", body0.lamps.tailR);
                 var ex = new List<Transform>();
-                for (int i = 0; i < body0.exhausts.Count; i++) ex.Add(Anchor("Exhaust " + i, body0.exhausts[i]));
+                for (int i = 0; i < body0.exhausts.Count; i++) { var x = Anchor("Exhaust " + i, body0.exhausts[i]); if (M != null) x.localRotation = Quaternion.LookRotation(-M.ExhaustWay); ex.Add(x); } // flames leave along -forward
                 lights.exhausts = ex.ToArray();
             }
 

@@ -182,7 +182,7 @@ namespace BurningTires.Vehicles
                             for (int e = 0; e < 2; e++)
                                 flames.Emit(new ParticleSystem.EmitParams
                                 {
-                                    position = ex.position, velocity = vel - v.transform.forward * Random.Range(3f, 6f) + Random.insideUnitSphere * 0.4f,
+                                    position = ex.position, velocity = vel - ex.forward * Random.Range(3f, 6f) + Random.insideUnitSphere * 0.4f,
                                     startSize = Random.Range(0.25f, 0.45f), startLifetime = Random.Range(0.08f, 0.16f), startColor = Color.white,
                                 }, 1);
                         }
@@ -238,7 +238,7 @@ namespace BurningTires.Vehicles
                 for (int e = 0; e < 6; e++)
                     flames.Emit(new ParticleSystem.EmitParams
                     {
-                        position = ex.position, velocity = vel - v.transform.forward * Random.Range(1f, 4f) + Random.insideUnitSphere,
+                        position = ex.position, velocity = vel - ex.forward * Random.Range(1f, 4f) + Random.insideUnitSphere,
                         startSize = Random.Range(0.3f, 0.55f), startLifetime = Random.Range(0.06f, 0.12f), startColor = new Color(1f, 0.7f, 0.4f),
                     }, 1);
             }

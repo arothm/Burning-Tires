@@ -41,6 +41,8 @@ namespace BurningTires.Vehicles
         public float[] gears = { 3.6f, 2.1f, 1.45f, 1.1f, 0.89f, 0.76f };
         public float final = 4.06f, shiftTime = 0.17f;
         public float grip = 1f, downforce = 0.3f, drag = 0.38f, roll = 35f, brake = 10500f, steerMax = 0.62f;
+        [Tooltip("Degrees the rear wheels turn at most: against the front ones at low speed, with them at high speed.")]
+        public float rearSteer;
         public float nitroForce = 2800f, nitroTime = 3.6f;
         public int cylinders = 4;
         public float soundCharacter = 1f;

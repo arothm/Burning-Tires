@@ -29,7 +29,7 @@ namespace BurningTires.EditorTools
 
             protected Model(CarSpec s) { spec = s; B = s.body; }
 
-            public static Model For(CarSpec s) => s.model switch { "E01" => new CarE01(s), "E02" => new CarE02(s), "E03" => new CarE03(s), "E04" => new CarE04(s), "E05" => new CarE05(s), "E06" => new CarE06(s), "E07" => new CarE07(s), "D01" => new CarD01(s), "D02" => new CarD02(s), "D03" => new CarD03(s), "D04" => new CarD04(s), "D05" => new CarD05(s), "D06" => new CarD06(s), "D07" => new CarD07(s), "C01" => new CarC01(s), "C02" => new CarC02(s), "C03" => new CarC03(s), "C04" => new CarC04(s), "C05" => new CarC05(s), "C06" => new CarC06(s), "C07" => new CarC07(s), "B01" => new CarB01(s), "B02" => new CarB02(s), "B03" => new CarB03(s), "B04" => new CarB04(s), "B05" => new CarB05(s), _ => null };
+            public static Model For(CarSpec s) => s.model switch { "E01" => new CarE01(s), "E02" => new CarE02(s), "E03" => new CarE03(s), "E04" => new CarE04(s), "E05" => new CarE05(s), "E06" => new CarE06(s), "E07" => new CarE07(s), "D01" => new CarD01(s), "D02" => new CarD02(s), "D03" => new CarD03(s), "D04" => new CarD04(s), "D05" => new CarD05(s), "D06" => new CarD06(s), "D07" => new CarD07(s), "C01" => new CarC01(s), "C02" => new CarC02(s), "C03" => new CarC03(s), "C04" => new CarC04(s), "C05" => new CarC05(s), "C06" => new CarC06(s), "C07" => new CarC07(s), "B01" => new CarB01(s), "B02" => new CarB02(s), "B03" => new CarB03(s), "B04" => new CarB04(s), "B05" => new CarB05(s), "B06" => new CarB06(s), _ => null };
 
             // ---------------------------------------------------------------- what a car provides
             protected abstract float Shape(Vector3 p);              // p.x >= 0: both sides are alike
@@ -39,6 +39,7 @@ namespace BurningTires.EditorTools
             public virtual string SecondWheels => null; public virtual Color SecondWheelsColour => new Color(0.05f, 0.05f, 0.055f); public virtual Mesh SecondWheel(int lod, bool front) => null; // a second set for the tuning shop, by name
             protected virtual float InnerDeep => 0.018f; // how far the dark skin of the farthest model lies under the panels
             protected virtual float FarCell => 0.1f; // mesh size of the farthest model
+            protected virtual bool HardFolds => false; ulong folds; // flat panels that meet in hard folds along the lines given by Crease
             protected virtual (int near, int mid, int far) Crisp => default; // triangles of the body at each level, for bodies with crisp folds; 0: the soft way
             protected virtual float NearThin => 1f; // how much coarser the paint of the nearest model is (bodies with many small folds)
             protected virtual float FarTrim => 1f; // how much coarser the black parts of the farthest model are
@@ -47,6 +48,11 @@ namespace BurningTires.EditorTools
             public abstract Vector3 TailLamp { get; }
             public abstract Vector3[] Exhausts { get; }
             public virtual float PopUp => 0f;                        // degrees the pop-up lamps (parts "Pop_L", "Pop_R") turn to open
+            public virtual Vector3 DoorTurn => new Vector3(0f, 62f, 0f); // how the left front door opens, in degrees about its hinge; the right one mirrors it
+            public virtual Vector3 ExhaustWay => Vector3.back; // where the pipes blow
+            public virtual float AirBrake => 0f; // degrees a raised spoiler tips up under hard braking
+            public virtual float FlapTurn => 28f; // degrees a flap opens; positive lifts its rear edge
+            public virtual float RiseHalf => 0f; // where a spoiler with three heights stops first, 0 to 1
             public virtual (Vector3 by, float turn) Rise => default; // how a spoiler (parts "Rise...") moves at speed
             protected abstract (Vector3 lo, Vector3 hi) Box { get; }
             public virtual void Materials(Material[] m) { }
@@ -116,13 +122,13 @@ namespace BurningTires.EditorTools
             // a crease or bead of the shape itself: fine mesh along it, no cut
             protected void Mark(Func<Vector3, float> f) => marks.Add(f);
             // the edge of a crease: vertices exactly along it, nothing to see but a clean reflection
-            protected void Crease(Func<Vector3, float> f, int upTo = 0) { if (lod > upTo) return; int bit = bits++; Each(null, q => q.mat == PAINT, (q, o) => { var a = q.s.Part(f, 0f, false, bit, true); var b = q.s.Part(f, 0f, true, bit, true); var r = Like(q, a.t.Count == 0 ? b : b.t.Count == 0 ? a : Soup.Join(a, b)); r.noFold |= 1UL << bit; o.Add(r); }); }
+            protected void Crease(Func<Vector3, float> f, int upTo = 0) { if (lod > upTo) return; int bit = bits++; if (HardFolds) folds |= 1UL << bit; Each(null, q => q.mat == PAINT, (q, o) => { var a = q.s.Part(f, 0f, false, bit, true); var b = q.s.Part(f, 0f, true, bit, true); var r = Like(q, a.t.Count == 0 ? b : b.t.Count == 0 ? a : Soup.Join(a, b)); r.noFold |= 1UL << bit; o.Add(r); }); }
             protected void Then(Action a) => steps.Add(a);
             // no dark skin under this part of the farthest model
             protected void Leave(Func<Vector3, float> f) => open.Add(f);
 
             // parts that move or change in the game: objects of their own at every distance
-            public static bool Moves(string group) => group.StartsWith("Pop") || group.StartsWith("Top") || group.StartsWith("Rise");
+            public static bool Moves(string group) => group.StartsWith("Pop") || group.StartsWith("Top") || group.StartsWith("Rise") || group.StartsWith("Flap");
             protected MeshBuilder In(string group) { if (lod > 0 && !Moves(group)) group = "Body"; if (!builders.TryGetValue(group, out var mb)) builders[group] = mb = new MeshBuilder(BODY_SUBS); return mb; }
 
             // ---------------------------------------------------------------- paint coordinates
@@ -147,7 +153,7 @@ namespace BurningTires.EditorTools
             public List<Part> Build(int level)
             {
                 lod = level; int left = lod == 0 ? Crisp.near : lod == 1 ? Crisp.mid : Crisp.far; bool crisp = lod == 2 && left > 0; cell = lod == 0 ? 0.034f : lod == 1 || crisp ? 0.056f : FarCell; fine = lod == 0 ? 0.0135f : lod == 1 || crisp ? 0.034f : FarCell * 0.75f;
-                pieces.Clear(); steps.Clear(); lines.Clear(); marks.Clear(); open.Clear(); builders.Clear(); bits = 0; Array.Clear(sinks, 0, 64); dark = 0; made.Clear(); solids.Clear();
+                pieces.Clear(); steps.Clear(); lines.Clear(); marks.Clear(); open.Clear(); builders.Clear(); bits = 0; Array.Clear(sinks, 0, 64); dark = 0; folds = 0; made.Clear(); solids.Clear();
                 var sw = System.Diagnostics.Stopwatch.StartNew(); var took = new System.Text.StringBuilder(); void Lap(string w) { took.Append($" {w} {sw.Elapsed.TotalSeconds:0.0}"); sw.Restart(); }
                 F = Sym(Shape); Cuts();
                 var (lo, hi) = Box; float pad = cell * 1.7f; lo -= Vector3.one * pad; hi += Vector3.one * pad;
@@ -166,7 +172,7 @@ namespace BurningTires.EditorTools
                 pieces.Add(new Piece { s = shell, mat = PAINT });
                 Lap("refine"); foreach (var s in steps) s(); Lap($"cut {shell.Triangles}");
                 if (!crisp) System.Threading.Tasks.Parallel.ForEach(pieces, q => { bool seal = q.tag == "seal", floor = q.tag == "floor", black = !seal && (q.mat == UNDER || q.mat == ACCENT); q.s.Thin((lod == 0 ? black ? 0.0005f : 0.0003f * NearThin : lod == 1 ? 0.0014f * NearThin : 0.011f) * (seal ? 5f : floor ? lod == 2 ? 3f * FarTrim : lod == 1 ? 2f : 2f * NearThin : lod > 0 && q.mat != PAINT ? FarTrim : 1f), lod == 0 ? seal ? 35f : floor ? 24f * Mathf.Sqrt(NearThin) : black ? 18f : 11f * Mathf.Sqrt(NearThin) : lod == 1 ? seal ? 45f : 24f * Mathf.Sqrt(NearThin) : 55f, lod == 0 ? 0.2f : lod == 1 ? 0.35f : 0.7f, q.tag == "seal" ? 0 : q.noFold, lod == 0 ? seal ? 0.0018f : 0.00025f : lod == 1 ? seal ? 0.004f : 0.0012f : 0.005f); });
-                if (left > 0) Soup.Reduce(pieces.ConvertAll(q => q.s), pieces.ConvertAll(q => q.tag == "floor" ? 0.05f : q.tag == "seal" ? 0.3f : 1f), left, lod == 0 ? 0.002f : lod == 1 ? 0.006f : 0.03f, lod == 0 ? 0.001f : lod == 1 ? 0.003f : 0.02f); Lap("thin");
+                if (left > 0) Soup.Reduce(pieces.ConvertAll(q => q.s), pieces.ConvertAll(q => q.tag == "floor" ? 0.05f : q.tag == "seal" ? 0.3f : 1f), left, lod == 0 ? 0.002f : lod == 1 ? 0.006f : 0.03f, lod == 0 ? 0.001f : lod == 1 ? 0.003f : 0.02f, folds); Lap("thin");
                 if (lod == 2)
                 {
                     // a dark skin under the panels, open at the windows and wheels: nothing shows through where the coarse edges do not meet
@@ -175,8 +181,8 @@ namespace BurningTires.EditorTools
                     inner.Emit(ib, UNDER, (p, n) => new Vector2(p.z, p.y), 0f, 0.0014f, 0, 0, null, -1, Wall, _ => -1); Count("inner", ib.Triangles - was);
                 }
                 foreach (var q in pieces) { var piece = q; var mb = In(q.group); int had = mb.Triangles; bool seal = q.tag == "seal";
-                    if (crisp) { q.s.EmitCrisp(mb, q.mat, (p, n) => UV(piece, p, n), 24f); Count(q.tag == "" ? "paint " + q.group : q.tag, mb.Triangles - had); continue; }
-                    q.s.Emit(mb, q.mat, (p, n) => UV(piece, p, n), lod == 2 ? 0f : q.edge, 0.0014f, lod == 0 ? 1 : 0, q.noFold, null, q.edgeSub, Wall, c => (c & dark) != 0 ? UNDER : -1); Count(seal ? "seal" : q.tag == "" ? "paint " + q.group : q.tag, mb.Triangles - had); }
+                    if (crisp && !HardFolds) { q.s.EmitCrisp(mb, q.mat, (p, n) => UV(piece, p, n), 24f); Count(q.tag == "" ? "paint " + q.group : q.tag, mb.Triangles - had); continue; }
+                    q.s.Emit(mb, q.mat, (p, n) => UV(piece, p, n), lod == 2 ? 0f : q.edge, 0.0014f, lod == 0 ? 1 : 0, q.noFold, null, q.edgeSub, Wall, c => (c & dark) != 0 ? UNDER : -1, HardFolds ? lod == 0 ? 0.012f : lod == 1 ? 0.020f : 0.035f : 0f); Count(seal ? "seal" : q.tag == "" ? "paint " + q.group : q.tag, mb.Triangles - had); }
                 Lap("emit"); int before = Total; boxDetail = lod == 0 ? 0.66f : 1f; Fittings(); boxDetail = 1f; Count("fittings", Total - before);
                 Lap("fittings"); Debug.Log($"[BurningTires] car time {spec.id} LOD{lod}:{took}; {Made}"); var parts = new List<Part>();
                 foreach (var kv in builders) if (kv.Value.v.Count > 0) { Hinges.TryGetValue(kv.Key, out var pivot); parts.Add(new Part { name = kv.Key, mesh = Moved(kv.Value, pivot).Tidy().ToMesh($"{spec.id}_{kv.Key}{lod}"), pivot = pivot }); }

@@ -99,7 +99,7 @@ namespace BurningTires.EditorTools
             protected static bool Skin(Piece q) => q.group == "Body" && q.tag != "seal" && q.tag != "floor" && q.tag != "bumper";
 
             protected float ArchAt(float za) => ArchR + WheelR(za) - B.wheelRadius; // ArchR is the front one
-            protected float ArchD(Vector3 p, float za) { float dy = Mathf.Max(0f, p.y - WheelR(za)), dz = p.z - za; return Mathf.Max(Mathf.Sqrt(dz * dz + dy * dy) - ArchAt(za), 0.45f - p.x); }
+            protected virtual float ArchD(Vector3 p, float za) { float dy = Mathf.Max(0f, p.y - WheelR(za)), dz = p.z - za; return Mathf.Max(Mathf.Sqrt(dz * dz + dy * dy) - ArchAt(za), 0.45f - p.x); }
             protected void Arches(float lip = 0.02f) { foreach (float za in new[] { ZF, ZR }) { float z0 = za; Hole(Sym(p => ArchD(p, z0)), lip); } Area(Sym(p => p.y - Under[p.z] - 0.012f), UNDER, tag: "floor"); }
             // black plastic round the wheel arches
             protected void ArchTrims(float wide, float lift, int mat = UNDER, bool crisp = false) { foreach (float za in new[] { ZF, ZR }) { float z0 = za; Func<Vector3, float> ring = Sym(p => ArchD(p, z0) - wide); Area(ring, mat, 0.001f, crisp ? Plate(ring, lift) : Raised(ring, lift, 0.012f), Paint, "archtrim", crisp ? lift + 0.006f : 0.012f); } }
@@ -111,9 +111,12 @@ namespace BurningTires.EditorTools
                 Area(Sym(p => All(p, border)), TRIM, 0f, null, Paint, "frame"); Area(Sym(p => All(p, 0f)), GLASS, 0.002f, Inset(0.004f), Tag("frame"), "glass", 0.008f, TRIM, default, new Vector3(-0.024f, 0, 0));
             }
             // doors on both sides; name: F or R
-            protected void DoorPair(Outline o, string name = "F", float gap = 0.0042f, Func<Piece, bool> of = null)
+            // one group on both sides of the car becomes a left and a right one, "X" to "XL" and "XR"
+            protected void Pair(string group) => Then(() => { foreach (var q in pieces.ToArray()) if (q.group == group) { pieces.Remove(q); foreach (int sd in new[] { -1, 1 }) { int side = sd; pieces.Add(new Piece { s = q.s.Where(c => c.x * side > 0f), mat = q.mat, group = group + (side < 0 ? "L" : "R"), noFold = q.noFold, edge = q.edge, edgeSub = q.edgeSub, tag = q.tag }); } } });
+            // `inner`: how far from the middle of the car they begin (gullwings take part of the roof)
+            protected void DoorPair(Outline o, string name = "F", float gap = 0.0042f, Func<Piece, bool> of = null, float inner = 0.36f)
             {
-                Shut(SideLine(o, 0.36f), "Door", q => Skin(q) && (of == null || of(q)), gap, 0.018f);
+                Shut(SideLine(o, inner), "Door", q => Skin(q) && (of == null || of(q)), gap, 0.018f);
                 Then(() => { foreach (var q in pieces.ToArray()) if (q.group == "Door") { pieces.Remove(q); foreach (int sd in new[] { -1, 1 }) { int side = sd; pieces.Add(new Piece { s = q.s.Where(c => c.x * side > 0f), mat = q.mat, group = $"Door_{name}{(side < 0 ? "L" : "R")}", noFold = q.noFold, edge = q.edge, edgeSub = q.edgeSub, tag = q.tag }); } } });
             }
             protected void FuelFlap(Outline o, int side) => Shut(p => p.x * side > 0f ? Mathf.Max(o.D(p.z, p.y), 0.5f - Mathf.Abs(p.x)) : 0.5f, null, q => Skin(q) && q.mat == PAINT, 0.003f);

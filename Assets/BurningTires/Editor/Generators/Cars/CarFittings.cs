@@ -142,7 +142,7 @@ namespace BurningTires.EditorTools
             // A lip along the foot of a bumper: it stands `reach` ahead of the skin at height y, `tall` high, and runs out to nothing at x = half
             protected void Lip(float y, float half, bool front, float reach, float tall, int mat, string group = "Body")
             {
-                var mb = In(group); var f = front ? Vector3.forward : Vector3.back; int n = lod == 0 ? 36 : lod == 1 ? 14 : 6; var prof = lod == 2 ? new[] { (-0.012f, 0.5f), (1f, -0.2f), (-0.012f, -0.5f) } : new[] { (-0.012f, 0.5f), (0.45f, 0.30f), (0.93f, 0.02f), (1f, -0.12f), (0.93f, -0.26f), (0.3f, -0.5f), (-0.012f, -0.5f) };
+                var mb = In(group); var f = front ? Vector3.forward : Vector3.back; int n = lod == 0 ? 36 : lod == 1 ? 14 : reach > 0.08f ? 12 : 6; var prof = lod == 2 ? reach > 0.08f ? new[] { (-0.012f, 0.5f), (0.96f, 0.1f), (1f, -0.5f) } : new[] { (-0.012f, 0.5f), (1f, -0.2f), (-0.012f, -0.5f) } : new[] { (-0.012f, 0.5f), (0.45f, 0.30f), (0.93f, 0.02f), (1f, -0.12f), (0.93f, -0.26f), (0.3f, -0.5f), (-0.012f, -0.5f) };
                 var g = new Vector3[n + 1, prof.Length]; var t = new Vector2[n + 1, prof.Length];
                 for (int i = 0; i <= n; i++)
                 {
@@ -242,7 +242,7 @@ namespace BurningTires.EditorTools
             // a wing's blade across the car: middle at (y, z), nose first; pitch: degrees the tail end stands up; sweep, droop: how far the ends lie back and down (per x squared); tip: the ends' chord against the middle's
             protected void Blade(string group, int sub, float half, float y, float z, float chord, float thick, float pitch, float sweep = 0f, float droop = 0f, float tip = 1f)
             {
-                var mb = In(group); int n = lod == 0 ? 30 : lod == 1 ? 12 : 6; var sec = lod == 2 ? new[] { (0f, 0f), (0.35f, 1f), (1f, 0.05f), (0.45f, -0.7f) } : new[] { (0f, 0f), (0.03f, 0.45f), (0.16f, 0.90f), (0.38f, 1f), (0.70f, 0.66f), (1f, 0.14f), (1f, -0.10f), (0.65f, -0.45f), (0.25f, -0.66f), (0.04f, -0.42f) };
+                var mb = In(group); int n = lod == 0 ? 30 : lod == 1 ? 12 : droop > 0.08f ? 14 : 6; var sec = lod == 2 ? new[] { (0f, 0f), (0.35f, 1f), (1f, 0.05f), (0.45f, -0.7f) } : new[] { (0f, 0f), (0.03f, 0.45f), (0.16f, 0.90f), (0.38f, 1f), (0.70f, 0.66f), (1f, 0.14f), (1f, -0.10f), (0.65f, -0.45f), (0.25f, -0.66f), (0.04f, -0.42f) };
                 var g = new Vector3[n + 3, sec.Length]; var t = new Vector2[n + 3, sec.Length]; float sn = Mathf.Sin(pitch * Mathf.Deg2Rad), cs = Mathf.Cos(pitch * Mathf.Deg2Rad);
                 for (int i = 0; i < n + 3; i++)
                 {
@@ -386,7 +386,7 @@ namespace BurningTires.EditorTools
                     var arc = new List<Vector3>(); for (int k = 0; k <= 20; k++) { float a = Mathf.Lerp(205f, 10f, k / 20f) * Mathf.Deg2Rad; arc.Add(On(Mathf.Cos(a) * 0.060f, -0.012f + Mathf.Sin(a) * 0.046f)); } mb.Tube(REV, arc, 0.0016f, 4, 1); mb.Tube(TAIL, arc.GetRange(17, 4), 0.0024f, 4, 1);
                     foreach (float x in new[] { -0.100f, 0.100f }) for (int k = 0; k < 4; k++) RoundBox(mb, REV, On(x, -0.026f + k * 0.016f), new Vector3(k == 0 ? 0.040f : 0.026f, 0.0035f, 0.002f), tq, 0.2f, 8, 4); foreach (float x in new[] { -0.012f, 0.012f }) RoundBox(mb, REV, On(x, -0.010f), new Vector3(0.014f, 0.024f, 0.002f), tq, 0.2f, 8, 4);
                 }
-                else foreach (var (x, r) in c.dials == 1 ? new[] { (0f, 0.062f) } : c.dials == 2 ? new[] { (-0.075f, 0.046f), (0.075f, 0.046f) } : c.dials == 5 ? new[] { (-0.148f, 0.021f), (-0.085f, 0.033f), (0f, 0.046f), (0.085f, 0.033f), (0.148f, 0.021f) } : new[] { (-0.115f, 0.040f), (0f, 0.044f), (0.115f, 0.036f) }) Dial(mb, new Vector3(dx + x, c.dashTop - 0.045f, c.dashFront - 0.012f), r, tq);
+                else foreach (var (x, r) in c.dials == 0 ? new (float, float)[0] : c.dials == 1 ? new[] { (0f, 0.062f) } : c.dials == 2 ? new[] { (-0.075f, 0.046f), (0.075f, 0.046f) } : c.dials == 5 ? new[] { (-0.148f, 0.021f), (-0.085f, 0.033f), (0f, 0.046f), (0.085f, 0.033f), (0.148f, 0.021f) } : new[] { (-0.115f, 0.040f), (0f, 0.044f), (0.115f, 0.036f) }) Dial(mb, new Vector3(dx + x, c.dashTop - 0.045f, c.dashFront - 0.012f), r, tq);
                 SteeringWheel(mb, new Vector3(dx, c.dashTop - 0.085f, c.dashFront - 0.165f), c.wheelR, 27f, c.spokes, new Vector3(0.15f, 0.10f, 0.045f), 0.0135f, c.spokeSub, c.wheelShape); if (c.stitch >= 0) { var wq = Quaternion.Euler(27f, 0, 0); mb.Tube(c.stitch, Circle(new Vector3(dx, c.dashTop - 0.085f, c.dashFront - 0.165f) + wq * Vector3.back * 0.0115f, c.wheelR - 0.0085f, wq, 28), 0.0022f, 4, 1); }
                 if (c.panel) RoundBox(mb, c.panelSub, new Vector3(0, c.dashTop - 0.135f, c.dashFront - 0.004f), new Vector3(wide - 0.03f, 0.120f, 0.034f), I, 0.25f, 30, 8, CLEAN); // a painted dash panel
                 if (c.screen > 0f) { var at = new Vector3(0, c.dashTop + 0.045f, c.dashFront + 0.075f); var sq = Quaternion.Euler(8f, 0, 0); RoundBox(mb, TRIM, at, new Vector3(c.screen, c.screen * 0.56f, 0.018f), sq, 0.12f, 20, 6); RoundBox(mb, DARK, at + Vector3.back * 0.006f, new Vector3(c.screen - 0.016f, c.screen * 0.56f - 0.016f, 0.010f), sq, 0.08f, 20, 6); }

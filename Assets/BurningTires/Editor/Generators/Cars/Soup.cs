@@ -399,7 +399,8 @@ namespace BurningTires.EditorTools
         // (quadric error), so flat panels empty first and folds keep their line. Pieces that touch
         // are one mesh here, so the lines between them move for both sides and nothing opens.
         // `weight`: how much a piece matters; `most`: how far a face may move; `off`: how far a line may.
-        public static void Reduce(IReadOnlyList<Soup> pieces, IReadOnlyList<float> weight, int target, float most, float off)
+        // `folds`: cuts whose lines hold like borders do, so that the bevel of a hard fold stays.
+        public static void Reduce(IReadOnlyList<Soup> pieces, IReadOnlyList<float> weight, int target, float most, float off, ulong folds = 0)
         {
             var pp = new List<Vector3>(); var tl = new List<int>(); var of = new List<int>(); var weld = new Dictionary<(int, int, int), int>(); var own = new Dictionary<(int, int), ulong>(); const float grid = 20000f;
             for (int s = 0; s < pieces.Count; s++)
@@ -418,7 +419,7 @@ namespace BurningTires.EditorTools
             for (int k = 0; k < T; k++)
             {
                 var n = Face(k); float a = n.magnitude; if (a < 1e-12f) continue; n /= a; float w = weight[of[k]], d = -Vector3.Dot(n, pp[tri[k * 3]]); for (int c = 0; c < 3; c++) Plane(tri[k * 3 + c], n, d, a * w);
-                for (int c = 0; c < 3; c++) { int i = tri[k * 3 + c], j = tri[k * 3 + (c + 1) % 3]; if (!Line(i, j)) continue; var e = pp[j] - pp[i]; var m = Vector3.Cross(n, e).normalized; float g = -Vector3.Dot(m, pp[i]); double u = e.sqrMagnitude * 2.0 * w; Plane(i, m, g, u); Plane(j, m, g, u); }
+                for (int c = 0; c < 3; c++) { int i = tri[k * 3 + c], j = tri[k * 3 + (c + 1) % 3]; bool line = Line(i, j), fold = !line && folds != 0 && (own[(of[k], i)] & own[(of[k], j)] & folds) != 0; if (!line && !fold) continue; var e = pp[j] - pp[i]; var m = Vector3.Cross(n, e).normalized; float g = -Vector3.Dot(m, pp[i]); double u = e.sqrMagnitude * (fold ? 0.6 : 2.0) * w; Plane(i, m, g, u); Plane(j, m, g, u); }
             }
             double Err(double[] q, double[] r, Vector3 v) { double x = v.x, y = v.y, z = v.z, e = 0; for (int s = 0; s < 2; s++) { var h = s == 0 ? q : r; e += h[0] * x * x + 2 * h[1] * x * y + 2 * h[2] * x * z + 2 * h[3] * x + h[4] * y * y + 2 * h[5] * y * z + 2 * h[6] * y + h[7] * z * z + 2 * h[8] * z + h[9]; } return e; }
             var stamp = new int[N]; var heap = new SortedSet<(double e, int i, int j, int si, int sj)>(); var ring = new HashSet<int>(); var other = new HashSet<int>(); var third = new HashSet<int>();
@@ -465,14 +466,21 @@ namespace BurningTires.EditorTools
 
         // ---------------------------------------------------------------- into a mesh
         // Writes the piece. edge > 0 folds its cut edges inward by that depth over a small rounding.
-        public void Emit(MeshBuilder mb, int sub, Func<Vector3, Vector3, Vector2> uv, float edge = 0f, float round = 0.0014f, int steps = 2, ulong noFold = 0, Matrix4x4? at = null, int edgeSub = -1, Func<ulong, Vector3> sink = null, Func<ulong, int> wallSub = null)
+        public void Emit(MeshBuilder mb, int sub, Func<Vector3, Vector3, Vector2> uv, float edge = 0f, float round = 0.0014f, int steps = 2, ulong noFold = 0, Matrix4x4? at = null, int edgeSub = -1, Func<ulong, Vector3> sink = null, Func<ulong, int> wallSub = null, float inside = 0f)
         {
             if (t.Count == 0) return;
             var m = at ?? Matrix4x4.identity; var nn = new Vector3[p.Count]; var f = field; var pp = p.ToArray();
             System.Threading.Tasks.Parallel.For(0, pp.Length, i => nn[i] = Field.Grad(f, pp[i]).normalized);
             int A(Vector3 q, Vector3 n, Vector2 u) => mb.Add(m.MultiplyPoint3x4(q), n, u);
             var ix = new int[pp.Length]; for (int i = 0; i < pp.Length; i++) ix[i] = A(pp[i], nn[i], uv(pp[i], nn[i]));
-            for (int i = 0; i < t.Count; i += 3) mb.Tri(sub, ix[t[i]], ix[t[i + 1]], ix[t[i + 2]]);
+            if (inside <= 0f) for (int i = 0; i < t.Count; i += 3) mb.Tri(sub, ix[t[i]], ix[t[i + 1]], ix[t[i + 2]]);
+            else
+            {
+                // hard folds: each corner of a face takes the normal a little way inside that face, unless the surface is smooth there
+                var made = new Dictionary<(int, int, int, int), int>(); var cn = new Vector3[t.Count]; System.Threading.Tasks.Parallel.For(0, t.Count, c => { int k = c / 3 * 3; var q = pp[t[c]]; var d = (pp[t[k]] + pp[t[k + 1]] + pp[t[k + 2]]) / 3f - q; float l = d.magnitude; cn[c] = l < 1e-6f ? nn[t[c]] : Field.Grad(f, q + d * (Mathf.Min(inside, l * 0.6f) / l)).normalized; });
+                int At(int c) { int i = t[c]; if (Vector3.Dot(cn[c], nn[i]) > 0.9962f) return ix[i]; var key = (i, Mathf.RoundToInt(cn[c].x * 50f), Mathf.RoundToInt(cn[c].y * 50f), Mathf.RoundToInt(cn[c].z * 50f)); if (!made.TryGetValue(key, out int v)) made[key] = v = A(pp[i], cn[c], uv(pp[i], cn[c])); return v; }
+                for (int i = 0; i < t.Count; i += 3) mb.Tri(sub, At(i), At(i + 1), At(i + 2));
+            }
             if (edge <= 0f) return;
             var side = new Dictionary<int, Vector3>(); var list = new List<(int a, int b)>();
             foreach (var (a, b) in Border())

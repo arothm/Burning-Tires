@@ -63,6 +63,7 @@ namespace BurningTires.Vehicles
         public float SpeedMs { get; private set; }
         public float ForwardSpeed { get; private set; }
         public float Steer { get; private set; }
+        float rearSteer;
         public float Nitro { get; private set; } = 1f;
         public bool NitroActive { get; private set; }
         public bool Limiter { get; private set; }
@@ -309,7 +310,9 @@ namespace BurningTires.Vehicles
             float vFabs = Mathf.Max(Mathf.Abs(vF), 3f);
             float dirS = vF >= 0f ? 1f : -1f;
             float alphaF = Mathf.Atan2(vL + yawRate * a, vFabs) - d * dirS;
-            float alphaR = Mathf.Atan2(vL - yawRate * b, vFabs);
+            // steered rear wheels: against the front ones below 60 km/h, with them (less) above 100
+            rearSteer = P.rearSteer * Mathf.Deg2Rad * Mathf.Clamp(d / 0.35f, -1f, 1f) * Mathf.Lerp(-1f, 0.6f, Mathf.InverseLerp(16.7f, 27.8f, speed));
+            float alphaR = Mathf.Atan2(vL - yawRate * b, vFabs) - rearSteer * dirS;
             float mu = P.grip * surfaceGrip * WetGrip * H.grip;
             float lsF = Mathf.Max(wF, 1f) / sF, lsR = Mathf.Max(wR, 1f) / sR;
             float muF = mu * (1f - 0.08f * (lsF - 1f)), muR = mu * (1f - 0.08f * (lsR - 1f));
@@ -424,7 +427,7 @@ namespace BurningTires.Vehicles
                 if (w.steerPivot)
                 {
                     w.steerPivot.localPosition = w.mount.localPosition + Vector3.up * (w.compression - travel);
-                    w.steerPivot.localRotation = Quaternion.Euler(0f, w.front ? Steer * Mathf.Rad2Deg : 0f, 0f);
+                    w.steerPivot.localRotation = Quaternion.Euler(0f, (w.front ? Steer : rearSteer) * Mathf.Rad2Deg, 0f);
                 }
                 if (w.spin) w.spin.localRotation = Quaternion.Euler(w.rot % 360f, 0f, 0f);
             }
@@ -438,7 +441,7 @@ namespace BurningTires.Vehicles
             rb.position = pos + Vector3.up * 0.4f;
             rb.rotation = Quaternion.Euler(0f, yawDeg, 0f);
             transform.SetPositionAndRotation(rb.position, rb.rotation);
-            Gear = 1; Rpm = P.idle; Steer = 0f; shiftTimer = 0f;
+            Gear = 1; Rpm = P.idle; Steer = 0f; rearSteer = 0f; shiftTimer = 0f;
             foreach (var w in wheels) { w.compression = travel; w.springForce = 0f; }
         }
 
