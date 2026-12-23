@@ -91,7 +91,7 @@ namespace BurningTires.EditorTools
                 Shut(Sym(p => Mathf.Max(p.x - Mathf.Lerp(0.620f, 0.420f, (p.z - 1.10f) / 0.85f), Mathf.Max(1.140f - p.z - 0.22f * p.x * p.x, Mathf.Max(p.z + 0.28f * p.x * p.x - 1.960f, 0.42f - p.y)))), "Bonnet", q => Skin(q) && (q.mat == PAINT || q.tag == "vent"), 0.004f, 0.02f);
             }
 
-            public override void Materials(Material[] m) { ModernMaterials(m); m[ACCENT] = Shared("glossblack", () => GenAssets.Lit("Car_GlossBlack", new Color(0.022f, 0.022f, 0.024f), TextureGen.PaintDetail(), 2f, 0f, 0.90f, 0.10f)); }
+            public override void Materials(Material[] m) { ModernMaterials(m); m[ACCENT] = Shared("glossdeep", () => GenAssets.Lit("Car_GlossDeep", new Color(0.022f, 0.022f, 0.024f), TextureGen.PaintDetail(), 2f, 0f, 0.90f, 0.10f)); }
 
             // a slim shell mirror on a long thin arm that grows out of the wing's top
             void ArmMirror(int sd)

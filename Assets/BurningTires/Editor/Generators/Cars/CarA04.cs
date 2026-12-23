@@ -86,7 +86,7 @@ namespace BurningTires.EditorTools
                 Shut(Sym(p => Mathf.Max(p.x - Mathf.Lerp(0.610f, 0.400f, (p.z - 1.10f) / 0.85f), Mathf.Max(1.200f - p.z - 0.24f * p.x * p.x, Mathf.Max(p.z + 0.30f * p.x * p.x - 1.980f, 0.45f - p.y)))), "Bonnet", q => Skin(q) && (q.mat == PAINT || q.tag == "vent"), 0.004f, 0.02f);
             }
 
-            public override void Materials(Material[] m) { ModernMaterials(m); m[ACCENT] = Shared("glossblack", () => GenAssets.Lit("Car_GlossBlack", new Color(0.022f, 0.022f, 0.024f), TextureGen.PaintDetail(), 2f, 0f, 0.90f, 0.10f)); }
+            public override void Materials(Material[] m) { ModernMaterials(m); m[ACCENT] = Shared("glossdeep", () => GenAssets.Lit("Car_GlossDeep", new Color(0.022f, 0.022f, 0.024f), TextureGen.PaintDetail(), 2f, 0f, 0.90f, 0.10f)); }
             public override void WheelMaterials(Material[] m) => m[RIM] = Shared("rimdark", () => GenAssets.Lit("Car_RimDark", new Color(0.115f, 0.118f, 0.125f), TextureGen.PaintDetail(), 2f, 0.85f, 0.66f, 0.12f));
 
             // a ribbon of light on the nose or tail along points (x, y), rounded, just off the skin

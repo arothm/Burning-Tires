@@ -89,7 +89,7 @@ namespace BurningTires.EditorTools
             }
 
             public override void Materials(Material[] m) => ModernMaterials(m);
-            public override void WheelMaterials(Material[] m) => m[RIM] = Shared("rimmattblack", () => GenAssets.Lit("Car_RimMattBlack", new Color(0.055f, 0.055f, 0.06f), TextureGen.PaintDetail(), 2f, 0.35f, 0.42f, 0.12f));
+            public override void WheelMaterials(Material[] m) => m[RIM] = Shared("rimmattblack", () => GenAssets.Lit("Car_RimMattBlack", new Color(0.045f, 0.045f, 0.047f), TextureGen.PaintDetail(), 2f, 0.4f, 0.42f, 0.15f));
 
             protected override void Fittings()
             {

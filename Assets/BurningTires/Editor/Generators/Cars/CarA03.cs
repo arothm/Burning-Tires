@@ -92,7 +92,7 @@ namespace BurningTires.EditorTools
 
             public override void Materials(Material[] m)
             {
-                ModernMaterials(m); m[ACCENT] = Shared("glossblack", () => GenAssets.Lit("Car_GlossBlack", new Color(0.022f, 0.022f, 0.024f), TextureGen.PaintDetail(), 2f, 0f, 0.90f, 0.10f)); m[CLOTH] = Shared("stitchgreen", () => GenAssets.Lit("Car_StitchGreen", new Color(0.45f, 0.72f, 0.07f), TextureGen.Fabric(), 9f, 0f, 0.35f, 0.3f));
+                ModernMaterials(m); m[ACCENT] = Shared("glossdeep", () => GenAssets.Lit("Car_GlossDeep", new Color(0.022f, 0.022f, 0.024f), TextureGen.PaintDetail(), 2f, 0f, 0.90f, 0.10f)); m[CLOTH] = Shared("stitchgreen", () => GenAssets.Lit("Car_StitchGreen", new Color(0.45f, 0.72f, 0.07f), TextureGen.Fabric(), 9f, 0f, 0.35f, 0.3f));
             }
             public override void WheelMaterials(Material[] m) => m[RIM] = Shared("rimgrey", () => GenAssets.Lit("Car_RimGrey", new Color(0.27f, 0.275f, 0.285f), TextureGen.PaintDetail(), 2f, 0.92f, 0.62f, 0.14f));
             public override bool CentreNut => true;
