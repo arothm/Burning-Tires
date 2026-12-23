@@ -25,7 +25,7 @@ namespace BurningTires.EditorTools
                 KTop = 0.060f; KNose = 0.070f; KCorner = 0.18f; KTail = 0.045f; KTailCorner = 0.14f; KRoof = 0.070f; KPillar = 0.060f; KScreen = 0.05f; KWaist = 0.040f; KUnder = 0.045f;
                 ScreenLow = new Vector2(0.95f, 1.027f); ScreenHigh = new Vector2(0.255f, 1.423f); ScreenBow = 0.17f; ScreenBulge = 0.010f;
             }
-            protected override (int near, int mid, int far) Crisp => (57000, 20500, 3900);
+            protected override (int near, int mid, int far) Crisp => (56200, 20500, 3900);
 
             // the shoulder crease, straight from the front wing to the tail lamp
             static readonly Cv Line = new Cv(1.8f, 0.838f, 1.2f, 0.862f, 0f, 0.888f, -1.2f, 0.908f, -2.0f, 0.918f);
@@ -133,7 +133,7 @@ namespace BurningTires.EditorTools
                 if (lod == 0)
                 {
                     StandardCabin(new CabinPlan { stitch = CLOTH, pedal = CHROME, floor = 0.255f, seatX = 0.370f, seatY = 0.115f, seatZ = -0.02f, half = 0.795f, tall = 1.08f, dashTop = 0.960f, dashFront = 0.42f, dashBack = 0.78f, bulkhead = 0.89f, scuttle = 1.018f, sill = 0.970f, doorFront = 0.77f, doorBack = -0.33f, roof = 1.400f, headerZ = 0.13f, benchZ = -0.82f, benchY = 0.27f, shelfY = 0.955f, shelfBack = -1.78f, archZ = -1.36f, benchHalf = 0.63f, rearBack = -0.93f, rearSill = 0.955f, spokes = new[] { 0f, 180f, 270f }, winder = false, screen = 0.225f });
-                    foreach (float x in new[] { -0.058f, 0.058f }) RoundBox(In("Body"), CLOTH, new Vector3(-0.370f, 0.875f, 0.255f) + Quaternion.Euler(-27f, 0, 0) * new Vector3(x, -0.052f, -0.010f), new Vector3(0.034f, 0.024f, 0.016f), Quaternion.Euler(-27f, 0, 0), 0.4f, 12, 6); // the two mode buttons
+                    foreach (float x in new[] { -0.058f, 0.058f }) RoundBox(In("Body"), CLOTH, new Vector3(-0.370f, 0.875f, 0.255f) + Quaternion.Euler(27f, 0, 0) * new Vector3(x, -0.052f, -0.010f), new Vector3(0.034f, 0.024f, 0.016f), Quaternion.Euler(27f, 0, 0), 0.4f, 12, 6); // the two mode buttons
                 }
                 else CabinFar(0.93f, 0.370f, 1.03f, -0.35f, 0.78f, -1.75f);
                 Tuck(cabin, lod == 2 ? 0.045f : 0.016f);

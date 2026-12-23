@@ -85,6 +85,7 @@ namespace BurningTires.EditorTools
             protected static Func<Vector3, float> FrontLine(Outline o, float behind = 0f) => Sym(p => Mathf.Max(o.D(p.x, p.y), behind - p.z));
             // dark openings in the rear bumper for pipes of radius r, so that no paint shows inside them
             protected void PipeHoles(float r) { var es = Exhausts; Area(p => { float d = 9f; foreach (var e in es) d = Mathf.Min(d, Mathf.Sqrt((p.x - e.x) * (p.x - e.x) + (p.y - e.y) * (p.y - e.y)) - r - 0.009f); return Mathf.Max(d, p.z + 1.5f); }, DARK, 0.002f, null, Paint, "outlet", 0.008f, UNDER, new Vector3(0, 0, 0.070f)); }
+            protected void SquareHoles(float hx, float hy) { var es = Exhausts; Area(p => { float d = 9f; foreach (var e in es) d = Mathf.Min(d, Mathf.Max(Mathf.Abs(p.x - e.x) - hx, Mathf.Abs(p.y - e.y) - hy) - 0.008f); return Mathf.Max(d, p.z + 1.5f); }, DARK, 0.002f, null, Paint, "outlet", 0.008f, UNDER, new Vector3(0, 0, 0.070f)); }
             protected static Func<Vector3, float> RearLine(Outline o, float ahead = 0f) => Sym(p => Mathf.Max(o.D(p.x, p.y), p.z - ahead));
             // a lamp round a corner: its outline from ahead (behind) and from the side, together
             protected static Func<Vector3, float> CornerLine(Outline end, Outline side) => Sym(p => Mathf.Max(end.D(p.x, p.y), side.D(p.z, p.y)));

@@ -299,22 +299,22 @@ namespace BurningTires.EditorTools
                 RoundBox(mb, INTERIOR, new Vector3(0, 0.79f, 0.71f), new Vector3(1.12f, 0.07f, 0.22f), I, 0.35f, 26, 8);
                 RoundBox(mb, INTERIOR, new Vector3(0.20f, 0.665f, 0.52f), new Vector3(0.98f, 0.17f, 0.26f), I, 0.25f, 26, 8);
                 RoundBox(mb, INTERIOR, new Vector3(-dx, 0.63f, 0.56f), new Vector3(0.62f, 0.14f, 0.26f), I, 0.25f, 22, 8);
-                RoundBox(mb, INTERIOR, new Vector3(0, 0.50f, 0.46f), new Vector3(0.27f, 0.52f, 0.30f), Quaternion.Euler(-14f, 0, 0), 0.16f, 22, 10);
+                RoundBox(mb, INTERIOR, new Vector3(0, 0.50f, 0.46f), new Vector3(0.27f, 0.52f, 0.30f), Quaternion.Euler(14f, 0, 0), 0.16f, 22, 10);
                 RoundBox(mb, INTERIOR, new Vector3(0, 0.36f, 0.02f), new Vector3(0.21f, 0.20f, 0.90f), I, 0.25f, 18, 8);
-                Quaternion face = Quaternion.Euler(-14f, 0, 0);
+                Quaternion face = Quaternion.Euler(14f, 0, 0);
                 foreach (float y in new[] { 0.70f, 0.635f, 0.57f, 0.505f }) RoundBox(mb, y > 0.69f ? DARK : TRIM, new Vector3(0, y, 0.315f + (y - 0.5f) * 0.25f), new Vector3(0.21f, 0.05f, 0.016f), face, 0.2f, 18, 6);
                 foreach (float x in new[] { -0.60f, 0.62f }) RoundBox(mb, DARK, new Vector3(x, 0.71f, 0.415f), new Vector3(0.10f, 0.055f, 0.03f), I, 0.2f, 14, 6);
                 // instrument binnacle: hood, dark glass, three dials
                 RoundBox(mb, INTERIOR, new Vector3(-dx, 0.845f, 0.50f), new Vector3(0.40f, 0.05f, 0.22f), I, 0.4f, 24, 8);
-                RoundBox(mb, TRIM, new Vector3(-dx, 0.775f, 0.465f), new Vector3(0.36f, 0.115f, 0.03f), Quaternion.Euler(-18f, 0, 0), 0.25f, 22, 8);
+                RoundBox(mb, TRIM, new Vector3(-dx, 0.775f, 0.465f), new Vector3(0.36f, 0.115f, 0.03f), Quaternion.Euler(18f, 0, 0), 0.25f, 22, 8);
                 foreach (var (x, r) in new[] { (-0.115f, 0.042f), (0f, 0.047f), (0.115f, 0.038f) })
                 {
-                    var c = new Vector3(-dx + x, 0.777f, 0.4465f); var fq = Quaternion.Euler(-18f, 0, 0); mb.Tube(CHROME, Circle(c, r, fq), 0.0018f, 5, 1);
+                    var c = new Vector3(-dx + x, 0.777f, 0.4465f); var fq = Quaternion.Euler(18f, 0, 0); mb.Tube(CHROME, Circle(c, r, fq), 0.0018f, 5, 1);
                     for (int i = 0; i < 9; i++) { float an = Mathf.Deg2Rad * (-120f + i * 30f); var dv = new Vector3(Mathf.Sin(an), Mathf.Cos(an), 0); mb.Cylinder(PLATE, c + fq * (dv * r * 0.78f) - Vector3.forward * 0.001f, c + fq * (dv * r * 0.92f) - Vector3.forward * 0.001f, 0.0011f, 0.0011f, 4, false, false, false, new Vector2(0.5f, 0.12f)); }
                     mb.Cylinder(IND, c - Vector3.forward * 0.003f, c + fq * new Vector3(-r * 0.62f, -r * 0.42f, -0.003f), 0.0014f, 0.0008f, 4);
                 }
                 // steering wheel: thin rim, three spokes, padded middle; column and stalks
-                var wc = new Vector3(-dx, 0.735f, 0.265f); var wr = Quaternion.Euler(-27f, 0, 0); mb.Tube(INTERIOR, Circle(wc, 0.183f, wr), 0.0135f, 10, 1);
+                var wc = new Vector3(-dx, 0.735f, 0.265f); var wr = Quaternion.Euler(27f, 0, 0); mb.Tube(INTERIOR, Circle(wc, 0.183f, wr), 0.0135f, 10, 1);
                 RoundBox(mb, INTERIOR, wc + wr * new Vector3(0, -0.012f, 0.022f), new Vector3(0.16f, 0.105f, 0.045f), wr, 0.45f, 20, 8);
                 foreach (float a in new[] { 8f, 172f, 270f }) RoundBox(mb, INTERIOR, wc + wr * (Quaternion.Euler(0, 0, a) * new Vector3(0.115f, 0, 0.012f)), new Vector3(0.14f, 0.034f, 0.016f), wr * Quaternion.Euler(0, 0, a), 0.4f, 14, 6);
                 mb.Cylinder(INTERIOR, wc + wr * new Vector3(0, 0, 0.03f), wc + wr * new Vector3(0, 0, 0.27f), 0.04f, 0.05f, 16);

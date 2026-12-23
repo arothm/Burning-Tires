@@ -111,7 +111,7 @@ namespace BurningTires.EditorTools
                 {
                     StandardCabin(new CabinPlan { floor = 0.220f, seatX = 0.358f, seatY = 0.062f, seatZ = -0.08f, half = 0.765f, dashTop = 0.895f, dashFront = 0.34f, dashBack = 0.64f, bulkhead = 0.73f, scuttle = 0.935f, sill = 0.930f, doorFront = 0.72f, doorBack = -0.615f, roof = 1.318f, headerZ = 0.02f, benchZ = -0.94f, benchY = 0.20f, shelfY = 0.955f, shelfBack = -1.52f, archZ = -1.365f, benchHalf = 0.58f, rearSill = 0.90f, wheelR = 0.184f, spokes = new[] { 0f, 180f, 270f }, winder = false, dials = 2 });
                     // warm-up lights: a row of small lamps round the rev counter
-                    var tq = Quaternion.Euler(-14f, 0, 0); var c = new Vector3(-0.358f + 0.075f, 0.850f, 0.326f); for (int k = 0; k < 7; k++) { float a = Mathf.Lerp(70f, -40f, k / 6f) * Mathf.Deg2Rad; Pad("Body", k < 5 ? IND : TAIL, c + tq * new Vector3(Mathf.Cos(a) * 0.050f, Mathf.Sin(a) * 0.050f, -0.004f), new Vector3(0.0045f, 0.0045f, 0.003f), 0.5f, tq, 8, 4); }
+                    var tq = Quaternion.Euler(14f, 0, 0); var c = new Vector3(-0.358f + 0.075f, 0.850f, 0.326f); for (int k = 0; k < 7; k++) { float a = Mathf.Lerp(70f, -40f, k / 6f) * Mathf.Deg2Rad; Pad("Body", k < 5 ? IND : TAIL, c + tq * new Vector3(Mathf.Cos(a) * 0.050f, Mathf.Sin(a) * 0.050f, -0.004f), new Vector3(0.0045f, 0.0045f, 0.003f), 0.5f, tq, 8, 4); }
                 }
                 else CabinFar(0.88f, 0.358f, 0.96f, -0.42f, 0.56f, -1.42f);
                 Tuck(cabin, lod == 2 ? 0.045f : 0.016f);

@@ -141,7 +141,7 @@ namespace BurningTires.EditorTools
                 {
                     StandardCabin(new CabinPlan { stitch = CLOTH, pedal = CHROME, floor = 0.255f, seatX = 0.370f, seatY = 0.105f, seatZ = 0.00f, half = 0.790f, tall = 1.12f, dashTop = 0.950f, dashFront = 0.44f, dashBack = 0.82f, bulkhead = 0.93f, scuttle = 1.005f, sill = 0.955f, doorFront = 0.80f, doorBack = -0.31f, roof = 1.385f, headerZ = 0.18f, benchZ = -0.80f, benchY = 0.27f, shelfY = 0.965f, shelfBack = -1.70f, archZ = -1.36f, benchHalf = 0.62f, rearBack = -0.91f, rearSill = 0.960f, spokes = new[] { 0f, 180f, 270f }, winder = false, digital = true });
                     var mb = In("Body"); var sq = Quaternion.Euler(-10f, 0, 0); var at = new Vector3(0, 0.915f, 0.415f); RoundBox(mb, TRIM, at, new Vector3(0.160f, 0.250f, 0.018f), sq, 0.12f, 20, 6); RoundBox(mb, DARK, at + sq * Vector3.back * 0.006f, new Vector3(0.144f, 0.234f, 0.010f), sq, 0.08f, 20, 6); // the tall screen
-                    var wq = Quaternion.Euler(-27f, 0, 0); RoundBox(mb, CLOTH, new Vector3(-0.370f, 0.865f, 0.275f) + wq * new Vector3(0, 0.185f, -0.001f), new Vector3(0.022f, 0.030f, 0.031f), wq, 0.4f, 12, 8); // the mark at the top of the wheel
+                    var wq = Quaternion.Euler(27f, 0, 0); RoundBox(mb, CLOTH, new Vector3(-0.370f, 0.865f, 0.275f) + wq * new Vector3(0, 0.185f, -0.001f), new Vector3(0.022f, 0.030f, 0.031f), wq, 0.4f, 12, 8); // the mark at the top of the wheel
                 }
                 else CabinFar(0.93f, 0.370f, 1.03f, -0.33f, 0.80f, -1.68f);
                 Tuck(cabin, lod == 2 ? 0.045f : 0.016f);

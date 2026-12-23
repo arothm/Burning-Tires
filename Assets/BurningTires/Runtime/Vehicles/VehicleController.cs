@@ -322,8 +322,10 @@ namespace BurningTires.Vehicles
             FyF *= roll * roll * (3f - 2f * roll);
 
             float brakeF = brake * P.brake;
-            float FxF = -dirS * brakeF * 0.68f;
-            float FxR = drive - dirS * (brakeF * 0.32f + (c.handbrake ? P.brake * 0.45f : 0f));
+            // the split follows the weight: with a fixed one a mid-engined car locked its light front and ran straight on
+            float bias = Mathf.Clamp(P.weightFront + 0.14f, 0.5f, 0.76f);
+            float FxF = -dirS * brakeF * bias;
+            float FxR = drive - dirS * (brakeF * (1f - bias) + (c.handbrake ? P.brake * 0.45f : 0f));
             if (Mathf.Abs(vF) < 0.4f && throttle < 0.05f) { FxF = 0f; FxR = c.handbrake || brake > 0f ? 0f : FxR; }
 
             // traction circles (traction control keeps lateral grip in reserve)

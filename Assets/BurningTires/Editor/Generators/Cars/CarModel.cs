@@ -29,7 +29,7 @@ namespace BurningTires.EditorTools
 
             protected Model(CarSpec s) { spec = s; B = s.body; }
 
-            public static Model For(CarSpec s) => s.model switch { "E01" => new CarE01(s), "E02" => new CarE02(s), "E03" => new CarE03(s), "E04" => new CarE04(s), "E05" => new CarE05(s), "E06" => new CarE06(s), "E07" => new CarE07(s), "D01" => new CarD01(s), "D02" => new CarD02(s), "D03" => new CarD03(s), "D04" => new CarD04(s), "D05" => new CarD05(s), "D06" => new CarD06(s), "D07" => new CarD07(s), "C01" => new CarC01(s), "C02" => new CarC02(s), "C03" => new CarC03(s), "C04" => new CarC04(s), "C05" => new CarC05(s), "C06" => new CarC06(s), "C07" => new CarC07(s), _ => null };
+            public static Model For(CarSpec s) => s.model switch { "E01" => new CarE01(s), "E02" => new CarE02(s), "E03" => new CarE03(s), "E04" => new CarE04(s), "E05" => new CarE05(s), "E06" => new CarE06(s), "E07" => new CarE07(s), "D01" => new CarD01(s), "D02" => new CarD02(s), "D03" => new CarD03(s), "D04" => new CarD04(s), "D05" => new CarD05(s), "D06" => new CarD06(s), "D07" => new CarD07(s), "C01" => new CarC01(s), "C02" => new CarC02(s), "C03" => new CarC03(s), "C04" => new CarC04(s), "C05" => new CarC05(s), "C06" => new CarC06(s), "C07" => new CarC07(s), "B01" => new CarB01(s), _ => null };
 
             // ---------------------------------------------------------------- what a car provides
             protected abstract float Shape(Vector3 p);              // p.x >= 0: both sides are alike
@@ -47,9 +47,11 @@ namespace BurningTires.EditorTools
             public abstract Vector3 TailLamp { get; }
             public abstract Vector3[] Exhausts { get; }
             public virtual float PopUp => 0f;                        // degrees the pop-up lamps (parts "Pop_L", "Pop_R") turn to open
+            public virtual (Vector3 by, float turn) Rise => default; // how a spoiler (parts "Rise...") moves at speed
             protected abstract (Vector3 lo, Vector3 hi) Box { get; }
             public virtual void Materials(Material[] m) { }
             public virtual void WheelMaterials(Material[] m) { }
+            public virtual bool CentreNut => false; // one large nut instead of a cap
             public virtual Material WheelAccent => null; // a fifth material for the wheels: a coloured line on the rim
 
             // ---------------------------------------------------------------- helpers for the cut lines
@@ -120,7 +122,7 @@ namespace BurningTires.EditorTools
             protected void Leave(Func<Vector3, float> f) => open.Add(f);
 
             // parts that move or change in the game: objects of their own at every distance
-            public static bool Moves(string group) => group.StartsWith("Pop") || group.StartsWith("Top");
+            public static bool Moves(string group) => group.StartsWith("Pop") || group.StartsWith("Top") || group.StartsWith("Rise");
             protected MeshBuilder In(string group) { if (lod > 0 && !Moves(group)) group = "Body"; if (!builders.TryGetValue(group, out var mb)) builders[group] = mb = new MeshBuilder(BODY_SUBS); return mb; }
 
             // ---------------------------------------------------------------- paint coordinates

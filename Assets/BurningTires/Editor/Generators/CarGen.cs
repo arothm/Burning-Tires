@@ -794,7 +794,7 @@ namespace BurningTires.EditorTools
                 if (moving[0].Count > 0)
                 {
                     var mv = root.AddComponent<CarMovables>(); mv.popAngle = M.PopUp; var pops = new List<Transform>(); foreach (string n in new[] { "Pop_L", "Pop_R" }) if (root.transform.Find(n)) pops.Add(root.transform.Find(n)); mv.pops = pops.ToArray();
-                    Renderer[] Of(string n) { var t = root.transform.Find(n); return t ? t.GetComponentsInChildren<Renderer>(true) : new Renderer[0]; } mv.topUp = Of("TopUp"); mv.topDown = Of("TopDown"); mv.Pose(0f, false);
+                    Renderer[] Of(string n) { var t = root.transform.Find(n); return t ? t.GetComponentsInChildren<Renderer>(true) : new Renderer[0]; } mv.topUp = Of("TopUp"); mv.topDown = Of("TopDown"); var up = new List<Transform>(); foreach (Transform t in root.transform) if (t.name.StartsWith("Rise")) up.Add(t); mv.Spoiler(up.ToArray(), M.Rise.by, M.Rise.turn); mv.Pose(0f, false);
                 }
                 lights.bodies = painted.ToArray();
                 var damage = root.AddComponent<CarDamage>();
