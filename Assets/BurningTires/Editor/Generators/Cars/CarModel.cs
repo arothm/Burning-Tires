@@ -20,7 +20,7 @@ namespace BurningTires.EditorTools
             public sealed class Part { public string name; public Mesh mesh; public Vector3 pivot; }
 
             public readonly CarSpec spec; public readonly CarBody B;
-            protected int lod; protected float cell, fine;
+            protected int lod, level; protected float cell, fine; // level: as asked for; lod: how finely it is built
             protected readonly List<Piece> pieces = new List<Piece>();
             readonly List<Func<Vector3, float>> marks = new List<Func<Vector3, float>>(); readonly List<Action> steps = new List<Action>(); readonly List<Func<Vector3, float>> lines = new List<Func<Vector3, float>>();
             readonly List<Func<Vector3, float>> open = new List<Func<Vector3, float>>(); // windows and wheel arches
@@ -29,7 +29,7 @@ namespace BurningTires.EditorTools
 
             protected Model(CarSpec s) { spec = s; B = s.body; }
 
-            public static Model For(CarSpec s) => s.model switch { "E01" => new CarE01(s), "E02" => new CarE02(s), "E03" => new CarE03(s), "E04" => new CarE04(s), "E05" => new CarE05(s), "E06" => new CarE06(s), "E07" => new CarE07(s), "D01" => new CarD01(s), "D02" => new CarD02(s), "D03" => new CarD03(s), "D04" => new CarD04(s), "D05" => new CarD05(s), "D06" => new CarD06(s), "D07" => new CarD07(s), "C01" => new CarC01(s), "C02" => new CarC02(s), "C03" => new CarC03(s), "C04" => new CarC04(s), "C05" => new CarC05(s), "C06" => new CarC06(s), "C07" => new CarC07(s), "B01" => new CarB01(s), "B02" => new CarB02(s), "B03" => new CarB03(s), "B04" => new CarB04(s), "B05" => new CarB05(s), "B06" => new CarB06(s), "B07" => new CarB07(s), "A01" => new CarA01(s), "A02" => new CarA02(s), "A03" => new CarA03(s), "A04" => new CarA04(s), "A05" => new CarA05(s), "A06" => new CarA06(s), "A07" => new CarA07(s), _ => null };
+            public static Model For(CarSpec s) => s.model switch { "E01" => new CarE01(s), "E02" => new CarE02(s), "E03" => new CarE03(s), "E04" => new CarE04(s), "E05" => new CarE05(s), "E06" => new CarE06(s), "E07" => new CarE07(s), "D01" => new CarD01(s), "D02" => new CarD02(s), "D03" => new CarD03(s), "D04" => new CarD04(s), "D05" => new CarD05(s), "D06" => new CarD06(s), "D07" => new CarD07(s), "C01" => new CarC01(s), "C02" => new CarC02(s), "C03" => new CarC03(s), "C04" => new CarC04(s), "C05" => new CarC05(s), "C06" => new CarC06(s), "C07" => new CarC07(s), "B01" => new CarB01(s), "B02" => new CarB02(s), "B03" => new CarB03(s), "B04" => new CarB04(s), "B05" => new CarB05(s), "B06" => new CarB06(s), "B07" => new CarB07(s), "A01" => new CarA01(s), "A02" => new CarA02(s), "A03" => new CarA03(s), "A04" => new CarA04(s), "A05" => new CarA05(s), "A06" => new CarA06(s), "A07" => new CarA07(s), "T01" => new CarT01(s), _ => null };
 
             // ---------------------------------------------------------------- what a car provides
             protected abstract float Shape(Vector3 p);              // p.x >= 0: both sides are alike
@@ -48,6 +48,10 @@ namespace BurningTires.EditorTools
             public abstract Vector3 TailLamp { get; }
             public abstract Vector3[] Exhausts { get; }
             public virtual float PopUp => 0f;                        // degrees the pop-up lamps (parts "Pop_L", "Pop_R") turn to open
+            public virtual bool Traffic => false; // everyday cars of the traffic: one object, 20,000, 7,000 and 1,500 triangles
+            public virtual bool OneSided => false; // has a fitting on one side only: the shading map, shared by both sides, leaves out its shadow
+            public virtual float Worn => spec.id.EndsWith("old") ? 1f : 0f; // more dirt and some rust, 0 to 1
+            protected bool Tiny => Traffic && level == 2;
             public virtual Vector3 DoorTurn => new Vector3(0f, 62f, 0f); // how the left front door opens, in degrees about its hinge; the right one mirrors it
             public virtual Vector3 ExhaustWay => Vector3.back; // where the pipes blow
             public virtual float AirBrake => 0f; // degrees a raised spoiler tips up under hard braking
@@ -123,6 +127,8 @@ namespace BurningTires.EditorTools
             protected void Mark(Func<Vector3, float> f) => marks.Add(f);
             // the edge of a crease: vertices exactly along it, nothing to see but a clean reflection
             protected void Crease(Func<Vector3, float> f, int upTo = 0) { if (lod > upTo) return; int bit = bits++; if (HardFolds) folds |= 1UL << bit; Each(null, q => q.mat == PAINT, (q, o) => { var a = q.s.Part(f, 0f, false, bit, true); var b = q.s.Part(f, 0f, true, bit, true); var r = Like(q, a.t.Count == 0 ? b : b.t.Count == 0 ? a : Soup.Join(a, b)); r.noFold |= 1UL << bit; o.Add(r); }); }
+            // a crease that the reducer keeps in place
+            protected void Ridge(Func<Vector3, float> f) { if (lod > 1) return; int bit = bits; Crease(f, 1); folds |= 1UL << bit; }
             protected void Then(Action a) => steps.Add(a);
             // no dark skin under this part of the farthest model
             protected void Leave(Func<Vector3, float> f) => open.Add(f);
@@ -152,13 +158,13 @@ namespace BurningTires.EditorTools
             // ---------------------------------------------------------------- building
             public List<Part> Build(int level)
             {
-                lod = level; int left = lod == 0 ? Crisp.near : lod == 1 ? Crisp.mid : Crisp.far; bool crisp = lod == 2 && left > 0; cell = lod == 0 ? 0.034f : lod == 1 || crisp ? 0.056f : FarCell; fine = lod == 0 ? 0.0135f : lod == 1 || crisp ? 0.034f : FarCell * 0.75f;
+                this.level = level; lod = Traffic ? Mathf.Min(level + 1, 2) : level; int left = level == 0 ? Crisp.near : level == 1 ? Crisp.mid : Crisp.far; bool crisp = lod == 2 && left > 0; cell = lod == 0 ? 0.034f : lod == 1 || crisp ? 0.056f : FarCell; fine = lod == 0 ? 0.0135f : lod == 1 || crisp ? 0.034f : FarCell * 0.75f;
                 pieces.Clear(); steps.Clear(); lines.Clear(); marks.Clear(); open.Clear(); builders.Clear(); bits = 0; Array.Clear(sinks, 0, 64); dark = 0; folds = 0; made.Clear(); solids.Clear();
                 var sw = System.Diagnostics.Stopwatch.StartNew(); var took = new System.Text.StringBuilder(); void Lap(string w) { took.Append($" {w} {sw.Elapsed.TotalSeconds:0.0}"); sw.Restart(); }
                 F = Sym(Shape); Cuts();
                 var (lo, hi) = Box; float pad = cell * 1.7f; lo -= Vector3.one * pad; hi += Vector3.one * pad;
                 lo.x = -(Mathf.Ceil(hi.x / cell) + 0.5f) * cell; hi.x = -lo.x; // no vertices to one side of the middle only
-                var shell = Soup.Mesh(F, lo, hi, cell);
+                var shell = Soup.Mesh(F, lo, hi, cell); Soup plain = Traffic && lod == 2 && !Tiny ? Soup.Mesh(F, lo, hi, 0.080f) : null; // the skin under the panels needs none of their lines
                 Lap("mesh"); float bend = Mathf.Cos((lod == 0 ? 7.5f : lod == 1 ? 15f : 30f) * Mathf.Deg2Rad), least = fine * 0.55f;
                 shell.Refine((a, b, na, nb) =>
                 {
@@ -173,19 +179,19 @@ namespace BurningTires.EditorTools
                 Lap("refine"); foreach (var s in steps) s(); Lap($"cut {shell.Triangles}");
                 if (!crisp) System.Threading.Tasks.Parallel.ForEach(pieces, q => { bool seal = q.tag == "seal", floor = q.tag == "floor", black = !seal && (q.mat == UNDER || q.mat == ACCENT); q.s.Thin((lod == 0 ? black ? 0.0005f : 0.0003f * NearThin : lod == 1 ? 0.0014f * NearThin : 0.011f) * (seal ? 5f : floor ? lod == 2 ? 3f * FarTrim : lod == 1 ? 2f : 2f * NearThin : lod > 0 && q.mat != PAINT ? FarTrim : 1f), lod == 0 ? seal ? 35f : floor ? 24f * Mathf.Sqrt(NearThin) : black ? 18f : 11f * Mathf.Sqrt(NearThin) : lod == 1 ? seal ? 45f : 24f * Mathf.Sqrt(NearThin) : 55f, lod == 0 ? 0.2f : lod == 1 ? 0.35f : 0.7f, q.tag == "seal" ? 0 : q.noFold, lod == 0 ? seal ? 0.0018f : 0.00025f : lod == 1 ? seal ? 0.004f : 0.0012f : 0.005f); });
                 if (left > 0) Soup.Reduce(pieces.ConvertAll(q => q.s), pieces.ConvertAll(q => q.tag == "floor" ? 0.05f : q.tag == "seal" ? 0.3f : 1f), left, lod == 0 ? 0.002f : lod == 1 ? 0.006f : 0.03f, lod == 0 ? 0.001f : lod == 1 ? 0.003f : 0.02f, folds); Lap("thin");
-                if (lod == 2)
+                if (lod == 2 && !Tiny)
                 {
                     // a dark skin under the panels, open at the windows and wheels: nothing shows through where the coarse edges do not meet
-                    var inner = shell; foreach (var f in open) inner = inner.Part(f, -0.006f, false, bits < 63 ? bits++ : 63);
-                    inner = inner.Part(p => p.y - 0.24f, 0f, false, 63).On(p => F(p) + InnerDeep); if (crisp) Soup.Reduce(new[] { inner }, new[] { 1f }, 400, 0.04f, 0.03f); else inner.Thin(0.02f * Mathf.Min(FarTrim, 1.5f), 65f, 0.9f, 0, 0.012f); var ib = In("Body"); int was = ib.Triangles;
+                    var inner = plain ?? shell; foreach (var f in open) inner = inner.Part(f, -0.006f, false, bits < 63 ? bits++ : 63);
+                    inner = inner.Part(p => p.y - 0.24f, 0f, false, 63).On(p => F(p) + InnerDeep); if (crisp) Soup.Reduce(new[] { inner }, new[] { 1f }, 400, Traffic ? 0.06f : 0.04f, Traffic ? 0.05f : 0.03f); else inner.Thin(0.02f * Mathf.Min(FarTrim, 1.5f), 65f, 0.9f, 0, 0.012f); var ib = In("Body"); int was = ib.Triangles;
                     inner.Emit(ib, UNDER, (p, n) => new Vector2(p.z, p.y), 0f, 0.0014f, 0, 0, null, -1, Wall, _ => -1); Count("inner", ib.Triangles - was);
                 }
                 foreach (var q in pieces) { var piece = q; var mb = In(q.group); int had = mb.Triangles; bool seal = q.tag == "seal";
                     if (crisp && !HardFolds) { q.s.EmitCrisp(mb, q.mat, (p, n) => UV(piece, p, n), 24f); Count(q.tag == "" ? "paint " + q.group : q.tag, mb.Triangles - had); continue; }
                     q.s.Emit(mb, q.mat, (p, n) => UV(piece, p, n), lod == 2 ? 0f : q.edge, 0.0014f, lod == 0 ? 1 : 0, q.noFold, null, q.edgeSub, Wall, c => (c & dark) != 0 ? UNDER : -1, HardFolds ? lod == 0 ? 0.012f : lod == 1 ? 0.020f : 0.035f : 0f); Count(seal ? "seal" : q.tag == "" ? "paint " + q.group : q.tag, mb.Triangles - had); }
                 Lap("emit"); int before = Total; boxDetail = lod == 0 ? 0.66f : 1f; Fittings(); boxDetail = 1f; Count("fittings", Total - before);
-                Lap("fittings"); Debug.Log($"[BurningTires] car time {spec.id} LOD{lod}:{took}; {Made}"); var parts = new List<Part>();
-                foreach (var kv in builders) if (kv.Value.v.Count > 0) { Hinges.TryGetValue(kv.Key, out var pivot); parts.Add(new Part { name = kv.Key, mesh = Moved(kv.Value, pivot).Tidy().ToMesh($"{spec.id}_{kv.Key}{lod}"), pivot = pivot }); }
+                Lap("fittings"); Debug.Log($"[BurningTires] car time {spec.id} LOD{level}:{took}; {Made}"); var parts = new List<Part>();
+                foreach (var kv in builders) if (kv.Value.v.Count > 0) { Hinges.TryGetValue(kv.Key, out var pivot); parts.Add(new Part { name = kv.Key, mesh = Moved(kv.Value, pivot).Tidy().ToMesh($"{spec.id}_{kv.Key}{level}"), pivot = pivot }); }
                 return parts;
             }
             protected int Total { get { int c = 0; foreach (var b in builders.Values) c += b.Triangles; return c; } }

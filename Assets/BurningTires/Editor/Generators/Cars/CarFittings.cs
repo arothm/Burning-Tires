@@ -11,7 +11,7 @@ namespace BurningTires.EditorTools
         public abstract partial class Model
         {
             // ---------------------------------------------------------------- solids beside the shell
-            readonly List<Func<Vector3, float>> solids = new List<Func<Vector3, float>>();
+            protected readonly List<Func<Vector3, float>> solids = new List<Func<Vector3, float>>();
             // the body and its bumpers and spoilers as one shape, for measuring
             protected float Whole(Vector3 p) { float d = F(p); foreach (var f in solids) d = Mathf.Min(d, f(p)); return d; }
             // a part with a shape of its own; it can be cut like the shell (of: q => q.tag == tag)
@@ -280,6 +280,12 @@ namespace BurningTires.EditorTools
                 var d = front ? Vector3.back : Vector3.forward; float from = front ? 2.9f : -2.9f; Vector3 On(float yy) => Hit(new Vector3(0, yy, from), d); Vector3 lo = On(y - h / 2f), hi = On(y + h / 2f); var n = Vector3.ProjectOnPlane(-d, hi - lo).normalized;
                 Vector3 mid = (lo + hi) * 0.5f, up = (hi - lo).normalized; float s = front ? -1f : 1f; if (lod == 2) lift += 0.014f; if (lod == 0) RoundBox(In(group), TRIM, mid + n * (lift - 0.004f), new Vector3(w + 0.012f, h + 0.012f, 0.008f), Quaternion.LookRotation(n, up), 0.12f, 20, 6);
                 In(group).Patch(PLATE, (u, v) => mid + n * (lift + 0.0015f) + new Vector3((0.5f - u) * w * s, 0, 0) + up * ((v - 0.5f) * h), 4, 1, n, 0f);
+            }
+            // a plate on a bumper or a bare panel, its middle at c
+            protected void PlateAt(Vector3 c, float w, float h, bool front)
+            {
+                var n = front ? Vector3.forward : Vector3.back; float s = front ? -1f : 1f; if (lod == 0) RoundBox(In("Body"), TRIM, c, new Vector3(w + 0.012f, h + 0.012f, 0.010f), Quaternion.LookRotation(n), 0.1f, 20, 6);
+                In("Body").Patch(PLATE, (u, v) => c + n * 0.0065f + new Vector3((0.5f - u) * w * s, (v - 0.5f) * h, 0), 4, 1, n, 0f);
             }
             // wipers on the windscreen: blades from (x0, y) to (x1, y), arms from px. `steep`: the screen's slope as (z, y) rise
             protected void WiperPair(float baseY, float baseZ, params (float x0, float x1, float px)[] w)

@@ -62,19 +62,10 @@ namespace BurningTires.EditorTools
             var spawn = WorldGen.SpawnPoint(out float yaw);
             var props = PropGen.Make();
 
-            // ---- traffic: everyday cars from the roster's body shapes, plus a taxi
+            // ---- traffic: everyday cars with models of their own (Data/traffic.json)
             var trafficGo = new GameObject("Traffic");
             var traffic = trafficGo.AddComponent<BurningTires.World.Traffic>();
-            var tp = new System.Collections.Generic.List<GameObject>();
-            foreach (var id in new[] { "breeze", "pico", "saber", "ranger" })
-                tp.Add(CarGen.Prefab(roster.Get(id), true));
-            var taxiSpec = Object.Instantiate(roster.Get("breeze"));
-            taxiSpec.id = "taxi"; taxiSpec.displayName = "Taxi";
-            tp.Add(CarGen.Prefab(taxiSpec, true));
-            traffic.prefabs = tp.ToArray();
-            traffic.taxiPrefab = tp.Count - 1;
-            traffic.colors = new[] { "#e8e8ea", "#16171a", "#8a9099", "#1d4ed8", "#7c1010", "#2b4a2f", "#c9b28a", "#3d5a80", "#c81414", "#5b5e63", "#d9d4c7", "#2a2c30" }
-                .Select(h => { ColorUtility.TryParseHtmlString(h, out var c); return c; }).ToArray();
+            traffic.prefabs = CarCatalog.TrafficPrefabs(System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-bt-keepcars") >= 0);
 
             var pedGo = new GameObject("Pedestrians");
             pedGo.AddComponent<BurningTires.World.Pedestrians>().prefabs = PedestrianGen.Prefabs();

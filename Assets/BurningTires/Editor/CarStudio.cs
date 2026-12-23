@@ -24,16 +24,16 @@ namespace BurningTires.EditorTools
             string dir = Arg("-btOut") ?? "D:/Work/Coding/bt-unity-logs/studio"; Directory.CreateDirectory(dir);
             EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single); TextureGen.ResetCache(); GenAssets.ResetSession();
             var roster = CarCatalog.Sync(); var ids = (Arg("-btCars") ?? "pico").Split(',');
-            if (Has("-btGen")) CarCatalog.GeneratePrefabs(roster, ids);
+            if (Has("-btGen")) { CarCatalog.GeneratePrefabs(roster, ids); foreach (var (spec, _) in CarCatalog.SyncTraffic()) if (Array.IndexOf(ids, spec.id) >= 0) CarGen.Prefab(spec, true); }
             if (Has("-btGen") && !Has("-btNoThumb") || Has("-btThumb") || Has("-btAllThumbs")) { SceneBuilder.Lighting(); SceneBuilder.PostProcessing(); CarThumbs.Make(roster, !Has("-btAllThumbs"), ids); EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single); }
             foreach (string id in ids)
             {
-                var spec = CarCatalog.Sync().Get(id); // read again: a new scene unloads what it does not use
+                var spec = CarCatalog.Find(id); // read again: a new scene unloads what it does not use
                 if (spec.id != id) { Debug.Log($"[BurningTires] car check {id} FAILED: there is no such car (got {spec.id})"); continue; }
                 if (Has("-btDump"))
                 {
                     // -btDump part,z0,z1,y0,y1: the triangles there, in car space
-                    var a = Arg("-btDump").Split(','); float N(int i) => float.Parse(a[i], System.Globalization.CultureInfo.InvariantCulture); var pf = AssetDatabase.LoadAssetAtPath<GameObject>($"{GenAssets.PrefabDir}/{spec.id}.prefab"); var sb = new System.Text.StringBuilder();
+                    var a = Arg("-btDump").Split(','); float N(int i) => float.Parse(a[i], System.Globalization.CultureInfo.InvariantCulture); var pf = AssetDatabase.LoadAssetAtPath<GameObject>(CarCatalog.PrefabOf(spec)); var sb = new System.Text.StringBuilder();
                     foreach (var mf in pf.GetComponentsInChildren<MeshFilter>(true)) if (mf.name == a[0])
                     {
                         var m = mf.sharedMesh; var v = m.vertices; var n = m.normals; var uv = m.uv; var at = mf.transform.position - pf.transform.position;
@@ -51,10 +51,10 @@ namespace BurningTires.EditorTools
             SceneBuilder.Lighting(); SceneBuilder.PostProcessing(); RenderSettings.fog = false;
             var grey = GameObject.CreatePrimitive(PrimitiveType.Plane); grey.transform.localScale = new Vector3(8, 1, 8); grey.GetComponent<Renderer>().sharedMaterial = GenAssets.Lit("Studio_Floor", new Color(0.46f, 0.46f, 0.47f), null, 1f, 0f, 0.25f);
             var probe = new GameObject("Probe").AddComponent<ReflectionProbe>(); probe.mode = ReflectionProbeMode.Realtime; probe.refreshMode = ReflectionProbeRefreshMode.ViaScripting; probe.size = new Vector3(80, 40, 80); probe.transform.position = new Vector3(0, 1.5f, 0); probe.resolution = 256; probe.hdr = true; probe.RenderProbe();
-            var car = (GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>($"{GenAssets.PrefabDir}/{spec.id}.prefab"));
+            var car = (GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>(CarCatalog.PrefabOf(spec)));
             foreach (var mb in car.GetComponentsInChildren<MonoBehaviour>()) mb.enabled = false;
             int lod = int.Parse(Arg("-btLod") ?? "0"); // a view may name its own: side@2
-            if (Has("-btPaint")) { ColorUtility.TryParseHtmlString(Arg("-btPaint"), out var pc); var bl = new MaterialPropertyBlock(); foreach (var r in car.GetComponent<CarLights>().bodies) { r.GetPropertyBlock(bl, 0); bl.SetColor("_BaseColor", pc); r.SetPropertyBlock(bl, 0); } }
+            if (Has("-btPaint")) { ColorUtility.TryParseHtmlString(Arg("-btPaint"), out var pc); var bl = new MaterialPropertyBlock(); foreach (var r in car.TryGetComponent<CarLights>(out var cl) ? cl.bodies : car.GetComponent<BurningTires.World.TrafficCar>().bodies) { r.GetPropertyBlock(bl, 0); bl.SetColor("_BaseColor", pc); r.SetPropertyBlock(bl, 0); } }
             const int W = 1600, H = 900; var cam = new GameObject("Cam").AddComponent<Camera>(); cam.nearClipPlane = 0.05f; cam.farClipPlane = 400f; cam.clearFlags = CameraClearFlags.SolidColor; cam.backgroundColor = new Color(0.62f, 0.62f, 0.63f);
             var data = cam.gameObject.AddComponent<UniversalAdditionalCameraData>(); data.renderPostProcessing = true; data.antialiasing = AntialiasingMode.SubpixelMorphologicalAntiAliasing; data.antialiasingQuality = AntialiasingQuality.High;
             var rt = new RenderTexture(W, H, 24, RenderTextureFormat.ARGB32) { antiAliasing = 8 }; cam.targetTexture = rt; cam.Render();
@@ -89,8 +89,8 @@ namespace BurningTires.EditorTools
         static void Check(CarSpec spec)
         {
             var M = CarGen.Model.For(spec); if (M == null) return; var B = spec.body; var bad = new List<string>(); var info = new List<string>();
-            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>($"{GenAssets.PrefabDir}/{spec.id}.prefab"); var lods = prefab.GetComponent<LODGroup>().GetLODs();
-            int[] budget = { 130000, 35000, 8000 };
+            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(CarCatalog.PrefabOf(spec)); var lods = prefab.GetComponent<LODGroup>().GetLODs();
+            int[] budget = M.Traffic ? new[] { 20000, 7000, 1500 } : new[] { 130000, 35000, 8000 };
             for (int l = 0; l < 3; l++) { int c = 0; var each = new List<string>(); foreach (var r in lods[l].renderers) { if (r.name.StartsWith("TopDown")) continue; /* the raised top is drawn instead */ var m = r.GetComponent<MeshFilter>().sharedMesh; int o = 0; for (int s = 0; s < m.subMeshCount; s++) o += (int)m.GetIndexCount(s) / 3; c += o; each.Add($"{r.name} {o}"); } if (l > 0) info.Add(string.Join(" ", each)); info.Add($"LOD{l} {c:N0} triangles"); if (c > budget[l]) bad.Add($"LOD{l} has {c:N0} triangles, the budget is {budget[l]:N0}"); }
             // size: painted panels, lamps and trim of the shell; mirrors and wipers do not count
             var F = M.Bounds(); void Size(string n, float have, float want) { info.Add($"{n} {have:0.000}"); if (Mathf.Abs(have - want) > want * 0.01f) bad.Add($"{n} is {have:0.000} m, should be {want:0.000}"); }

@@ -12,9 +12,6 @@ namespace BurningTires.World
         public static Traffic Instance { get; private set; }
 
         public GameObject[] prefabs;
-        public Color[] colors;
-        public Color taxiColor = new Color(0.95f, 0.76f, 0f);
-        public int taxiPrefab = -1;
         [Range(0, 60)] public int count = 34;
         public bool night;
 
@@ -38,13 +35,14 @@ namespace BurningTires.World
         void Start()
         {
             W = CityLayout.Get();
+            // a new mix every time: fewer cars than the pool holds are out at once
+            var order = new List<GameObject>(prefabs); for (int i = order.Count - 1; i > 0; i--) { int k = Random.Range(0, i + 1); (order[i], order[k]) = (order[k], order[i]); }
             for (int i = 0; i < 60; i++)
             {
-                int pi = i % prefabs.Length;
-                var go = Instantiate(prefabs[pi], transform);
-                go.name = "Traffic " + i;
+                var go = Instantiate(order[i % order.Count], transform);
+                go.name = "Traffic " + i + " " + order[i % order.Count].name.Replace("Traffic_", "");
                 var car = go.GetComponent<TrafficCar>();
-                car.SetPaint(pi == taxiPrefab ? taxiColor : colors[Random.Range(0, colors.Length)]);
+                car.SetPaint(car.paints[Random.Range(0, car.paints.Length)]);
                 car.Hit = OnHit;
                 go.SetActive(false);
                 agents.Add(new Agent { car = car });
@@ -173,7 +171,7 @@ namespace BurningTires.World
                 foreach (var o in agents)
                 {
                     if (o == a || !o.active) continue; float dx = o.pos.x - a.pos.x, dz = o.pos.z - a.pos.z, along = dx * hx + dz * hz; if (along <= 0 || along > 45f || Mathf.Abs(o.pos.y - a.pos.y) > 3f) continue;
-                    if (Mathf.Abs(dx * hz - dz * hx) < 2.1f) { if (a.turn != null && o.fwd.x * hx + o.fwd.y * hz < 0.2f && along > 9f) continue; gap = Mathf.Min(gap, along); }
+                    if (Mathf.Abs(dx * hz - dz * hx) < 2.1f) { if (a.turn != null && o.fwd.x * hx + o.fwd.y * hz < 0.2f && along > 9f) continue; gap = Mathf.Min(gap, along - (o.car.length + a.car.length) * 0.5f + 4.4f); } // from bumper to bumper
                 }
                 foreach (var mv in movers) { if (!mv) continue; var mp = mv.position; float dx = mp.x - a.pos.x, dz = mp.z - a.pos.z, along = dx * hx + dz * hz; if (along > 0 && along < 45f && Mathf.Abs(dx * hz - dz * hx) < 2.6f && Mathf.Abs(mp.y - a.pos.y) < 2.5f) gap = Mathf.Min(gap, along - 1); }
                 if (gap < 45f) target = Mathf.Min(target, Mathf.Max(0, (gap - 7f) * 0.95f));

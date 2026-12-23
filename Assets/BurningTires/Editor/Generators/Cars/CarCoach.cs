@@ -40,6 +40,7 @@ namespace BurningTires.EditorTools
             protected Planes Nose, Tail; protected Cv Front, Rear; protected float NoseBow = 0.05f, TailBow = 0.05f;
             // windscreen from foot to header (z, y), its bend across the car and along itself
             protected Vector2 ScreenLow, ScreenHigh; protected float ScreenBow = 0.10f, ScreenBulge = 0.004f;
+            protected float HouseFoot = 0.05f; // how far down inside the body the glass house reaches
             protected float SwellWide = 0.12f, RoofCrown = 0.085f, BonnetCrown = 0.03f, ArchSwell, ArchR = 0.342f;
             protected float KTop = 0.026f, KNose = 0.035f, KCorner = 0.07f, KTail = 0.04f, KTailCorner = 0.07f, KRoof = 0.045f, KScreen = 0.045f, KPillar = 0.045f, KWaist = 0.012f, KUnder = 0.03f;
 
@@ -71,11 +72,15 @@ namespace BurningTires.EditorTools
             }
             // room for what makes the car itself: beads, bulges, lips
             protected virtual float Sculpt(Vector3 p, float d) => d;
+            protected float Low(float ax, float y, float z) // the body without the glass house and the tail
+            {
+                float side = Field.Max(Flank(ax, y, z), NoseD(ax, y, z), KCorner);
+                return Field.Max(Field.Max(side, Deck(ax, y, z), Mathf.Lerp(KTop, KNose, Field.Step(B.length * 0.36f, B.length * 0.47f, z))), Under[z] - y, KUnder);
+            }
             protected override float Shape(Vector3 p)
             {
-                float ax = p.x, y = p.y, z = p.z, side = Field.Max(Flank(ax, y, z), NoseD(ax, y, z), KCorner);
-                float low = Field.Max(Field.Max(side, Deck(ax, y, z), Mathf.Lerp(KTop, KNose, Field.Step(B.length * 0.36f, B.length * 0.47f, z))), Under[z] - y, KUnder);
-                float all = y < Waist - 0.12f ? low : Field.Min(low, Mathf.Max(House(ax, y, z), Waist - 0.05f - y), KWaist); // the house ends inside the body, or its foot would leave a step in the flanks
+                float ax = p.x, y = p.y, z = p.z, low = Low(ax, y, z);
+                float all = y < Waist - HouseFoot - 0.07f ? low : Field.Min(low, Mathf.Max(House(ax, y, z), Waist - HouseFoot - y), KWaist); // the house ends inside the body, or its foot would leave a step in the flanks
                 return Sculpt(p, Field.Max(all, TailD(ax, y, z), y < Waist ? KTailCorner : Mathf.Lerp(KTailCorner, KTail, Field.Step(Waist, Waist + 0.1f, y))));
             }
             protected override float ArchGap(Vector3 p) { float dy = Mathf.Max(0f, p.y - B.wheelRadius), dz = p.z - ZF; return ArchR - 0.004f - Mathf.Sqrt(dz * dz + dy * dy); }

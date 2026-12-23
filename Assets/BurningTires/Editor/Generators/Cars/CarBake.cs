@@ -10,7 +10,7 @@ namespace BurningTires.EditorTools
         // with rays against the finished car standing on the ground, and road dirt along the sills.
         public static TextureGen.Set BakePaint(Model M, List<Model.Part> parts, Mesh wheelF, Mesh wheelR)
         {
-            const int N = 1024, Rays = 96; const float Reach = 0.7f;
+            int N = M.Traffic ? 512 : 1024; const int Rays = 96; const float Reach = 0.7f;
             var B = M.B; var root = new GameObject("Bake"); var off = new Vector3(0, -300, 0); root.transform.position = off;
             void Col(Mesh m, Vector3 at, bool mirror = false) { var g = new GameObject("c"); g.transform.SetParent(root.transform, false); g.transform.localPosition = at; if (mirror) g.transform.localScale = new Vector3(-1, 1, 1); g.AddComponent<MeshCollider>().sharedMesh = m; }
             foreach (var q in parts) Col(q.mesh, q.pivot);
@@ -27,8 +27,8 @@ namespace BurningTires.EditorTools
                 for (int i = 0; i < v.Length; i++) { from.Add(v[i] + q.pivot); to.Add(n[i]); uvs.Add(uv[i]); }
                 foreach (int i in q.mesh.GetTriangles(PAINT)) tris.Add(i + b0);
             }
-            // which point of the surface each texel shows, at a quarter of the map's size (2 cm)
-            const int H = N / 4; var at = new Vector3[H * H]; var face = new Vector3[H * H]; var hit = new bool[H * H]; var used = new List<int>();
+            // which point of the surface each texel shows, on a grid of 256 (2 cm)
+            int H = 256; var at = new Vector3[H * H]; var face = new Vector3[H * H]; var hit = new bool[H * H]; var used = new List<int>();
             for (int i = 0; i < tris.Count; i += 3)
             {
                 int a = tris[i], b = tris[i + 1], c = tris[i + 2]; if (from[a].x + from[b].x + from[c].x < 0f) continue;
@@ -42,12 +42,13 @@ namespace BurningTires.EditorTools
                     }
             }
             var occ = new float[H * H];
+            for (int side = 0; side < (M.OneSided ? 2 : 1); side++)
             using (var rays = new NativeArray<RaycastCommand>(used.Count * Rays, Allocator.TempJob)) using (var hits = new NativeArray<RaycastHit>(used.Count * Rays, Allocator.TempJob))
             {
                 var cmd = rays; var query = new QueryParameters(~0, false, QueryTriggerInteraction.Ignore, true);
-                for (int i = 0; i < used.Count; i++) { var n = face[used[i]]; var rot = Quaternion.FromToRotation(Vector3.forward, n); var o = at[used[i]] + off + n * 0.004f; for (int k = 0; k < Rays; k++) cmd[i * Rays + k] = new RaycastCommand(o, rot * dirs[k], query, Reach); }
+                for (int i = 0; i < used.Count; i++) { var n = face[used[i]]; var o = at[used[i]]; if (side == 1) { n.x = -n.x; o.x = -o.x; } var rot = Quaternion.FromToRotation(Vector3.forward, n); o += off + n * 0.004f; for (int k = 0; k < Rays; k++) cmd[i * Rays + k] = new RaycastCommand(o, rot * dirs[k], query, Reach); }
                 RaycastCommand.ScheduleBatch(rays, hits, 256).Complete();
-                for (int i = 0; i < used.Count; i++) { float s = 0f; for (int k = 0; k < Rays; k++) { var h = hits[i * Rays + k]; s += h.colliderEntityId != default ? Mathf.Sqrt(h.distance / Reach) : 1f; } occ[used[i]] = Mathf.Clamp01(s / Rays); }
+                for (int i = 0; i < used.Count; i++) { float s = 0f; for (int k = 0; k < Rays; k++) { var h = hits[i * Rays + k]; s += h.colliderEntityId != default ? Mathf.Sqrt(h.distance / Reach) : 1f; } occ[used[i]] = Mathf.Max(occ[used[i]], Mathf.Clamp01(s / Rays)); }
             }
             // evened out over neighbours, then into the full map with the road dirt
             var soft = new float[H * H]; foreach (int k in used) { int x = k % H, y = k / H; float s = 0f, g = 0f; for (int dy = -1; dy <= 1; dy++) for (int dx = -1; dx <= 1; dx++) { int xx = x + dx, yy = y + dy; if (xx < 0 || yy < 0 || xx >= H || yy >= H || !hit[yy * H + xx]) continue; float w = (dx == 0 ? 2 : 1) * (dy == 0 ? 2 : 1); s += occ[yy * H + xx] * w; g += w; } soft[k] = s / g; }
@@ -74,7 +75,13 @@ namespace BurningTires.EditorTools
             for (int y = 0; y < N; y++) for (int x = 0; x < N; x++)
                 {
                     int k = y * N + x; float n = TextureGen.Fbm(x / (float)N, y / (float)N, 10, 4, 77) * 0.5f + 0.5f, g = set[k] ? dirt[k] * CarShape.Smooth(0.25f, 0.8f, n) : 0f, o = set[k] ? ao[k] : 1f;
-                    albedo[k] = Color.Lerp(Color.white, new Color(0.62f, 0.58f, 0.52f), g * 0.32f); mask[k] = new Color(0.28f, Mathf.Lerp(0.25f, 1f, o), 0f, 0.62f * (1f - 0.4f * g)); normal[k] = new Color(0.5f, 0.5f, 1f, 1f);
+                    albedo[k] = Color.Lerp(Color.white, new Color(0.62f, 0.58f, 0.52f), g * 0.32f); mask[k] = new Color(0.28f, Mathf.Lerp(0.25f, 1f, o), 0f, 0.62f * (1f - 0.4f * g));
+                    if (M.Worn > 0f && set[k])
+                    {
+                        // an old car: dull and dusty all over, with light rust that starts at the lower edges
+                        float dust = M.Worn * (0.25f + 0.75f * dirt[k]) * CarShape.Smooth(0.2f, 0.7f, n), r = M.Worn * CarShape.Smooth(0.60f, 0.72f, (TextureGen.Fbm(x / (float)N, y / (float)N, 28, 5, 131) * 0.5f + 0.5f) + 0.16f * dirt[k] + 0.10f * (1f - o) - 0.04f);
+                        albedo[k] = Color.Lerp(Color.Lerp(albedo[k], new Color(0.60f, 0.55f, 0.47f), dust * 0.55f), new Color(0.33f, 0.17f, 0.09f), r); mask[k] = new Color(mask[k].r * (1f - r), mask[k].g, 0f, Mathf.Lerp(mask[k].a * (1f - 0.55f * dust), 0.12f, r));
+                    } normal[k] = new Color(0.5f, 0.5f, 1f, 1f);
                 }
             string id = M.spec.id;
             return new TextureGen.Set { albedo = TextureGen.Write($"Body_{id}_Albedo", albedo, N, true, false, false), normal = TextureGen.Write($"Body_{id}_Normal", normal, N, false, true, false), mask = TextureGen.Write($"Body_{id}_Mask", mask, N, false, false, false) };

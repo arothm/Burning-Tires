@@ -700,12 +700,12 @@ namespace BurningTires.EditorTools
         }
 
         // ---------------------------------------------------------------- prefab
-        // traffic: a lighter prefab (body LOD1/LOD2, no cabin detail up close), driven by World.TrafficCar
+        // traffic: a lighter prefab driven by World.TrafficCar: an everyday car at its own three levels, or body LOD1/LOD2 of another
         public static GameObject Prefab(CarSpec spec, bool traffic = false)
         {
             var B = spec.body; var P = spec.physics;
             var S = new CarShape(spec);
-            var M = Model.For(spec); // a car modelled on its own; otherwise the shared platform shape
+            var M = Model.For(spec); bool own = traffic && M != null && M.Traffic; // a car modelled on its own; otherwise the shared platform shape
             var sw = System.Diagnostics.Stopwatch.StartNew(); var took = new System.Text.StringBuilder(); void Lap(string w) { took.Append($" {w} {sw.Elapsed.TotalSeconds:0.0}"); sw.Restart(); }
             var parts = M?.Build(0); if (M != null) foreach (var q in parts) q.mesh = GenAssets.SaveMesh(q.mesh, $"{spec.id}_{q.name}0");
             Mesh wheelF = null, wheelR = null; if (M != null) { wheelF = GenAssets.SaveMesh(M.Wheel(0, true), $"wheel_{spec.id}_F0"); wheelR = GenAssets.SaveMesh(M.Wheel(0, false), $"wheel_{spec.id}_R0"); }
@@ -731,7 +731,7 @@ namespace BurningTires.EditorTools
             {
                 tc = root.AddComponent<BurningTires.World.TrafficCar>();
                 tc.wheelRadius = B.wheelRadius;
-                tc.length = B.length; tc.width = B.width;
+                tc.length = B.length; tc.width = B.width; tc.paints = spec.paints.Length > 0 ? spec.paints : new[] { spec.defaultColor };
                 rb.isKinematic = false;
             }
 
@@ -748,7 +748,7 @@ namespace BurningTires.EditorTools
             }
             for (int lod = 0; lod < 3; lod++)
             {
-                if (M != null && lod == 0) { Vector3 h = M.HeadLamp, t = M.TailLamp, l = new Vector3(-1, 1, 1); body0 = new BodyResult { lamps = new LampAnchors { headR = h, headL = Vector3.Scale(h, l), tailR = t, tailL = Vector3.Scale(t, l) }, exhausts = new List<Vector3>(M.Exhausts) }; if (traffic) continue; }
+                if (M != null && lod == 0) { Vector3 h = M.HeadLamp, t = M.TailLamp, l = new Vector3(-1, 1, 1); body0 = new BodyResult { lamps = new LampAnchors { headR = h, headL = Vector3.Scale(h, l), tailR = t, tailL = Vector3.Scale(t, l) }, exhausts = new List<Vector3>(M.Exhausts) }; if (traffic && !own) continue; }
                 if (M == null && traffic && lod == 0) { body0 = BuildBody(spec, S, 1); continue; }
                 var made = M == null ? null : lod == 0 ? parts : M.Build(lod); if (made != null) Moving(made, lod);
                 var res = M == null ? BuildBody(spec, S, lod) : new BodyResult { mesh = made.Find(q => q.name == "Body").mesh, lamps = body0.lamps, exhausts = body0.exhausts };
@@ -773,20 +773,9 @@ namespace BurningTires.EditorTools
             Transform Anchor(string name, Vector3 p) { var t = new GameObject(name).transform; t.SetParent(root.transform, false); t.localPosition = p; return t; }
             if (traffic)
             {
-                bodyRenderers = new[] { bodyRenderers[1], bodyRenderers[2] };
+                if (!own) bodyRenderers = new[] { bodyRenderers[1], bodyRenderers[2] };
                 tc.bodies = bodyRenderers;
                 tc.paintIndex = PAINT; tc.headIndex = HEAD; tc.tailIndex = TAIL; tc.indicatorIndex = IND;
-                if (spec.id.Contains("taxi"))
-                {
-                    // roof sign
-                    var signMb = new MeshBuilder(1);
-                    float roofZ0 = -B.length * 0.5f + (B.uRR + B.uRF) * 0.5f * B.length;
-                    signMb.Box(0, new Vector3(0, S.RoofY((B.uRR + B.uRF) * 0.5f) + 0.12f, roofZ0), new Vector3(0.62f, 0.2f, 0.26f));
-                    var sg = new GameObject("Taxi Sign", typeof(MeshFilter), typeof(MeshRenderer));
-                    sg.transform.SetParent(root.transform, false);
-                    sg.GetComponent<MeshFilter>().sharedMesh = GenAssets.SaveMeshShared(signMb.ToMesh("TaxiSign"));
-                    sg.GetComponent<MeshRenderer>().sharedMaterial = GenAssets.Lit("TaxiSign", new Color(0.95f, 0.85f, 0.4f), null, 1f, 0f, 0.6f, 1f, new Color(0.6f, 0.5f, 0.15f));
-                }
             }
             else
             {
@@ -824,10 +813,16 @@ namespace BurningTires.EditorTools
             cabinCol.center = new Vector3(0, (belt + B.roofHeight) * 0.5f, roofZ);
             cabinCol.size = new Vector3(B.width * B.roofWidth, B.roofHeight - belt, (B.uWB - B.uRB) * B.length * 0.8f);
             cabinCol.sharedMaterial = slick;
+            if (own)
+            {
+                // the cabin reaches from the first to the last point of the outline above the middle of the windows
+                float middle = (belt + B.roofHeight) * 0.5f, z0 = 9f, z1 = -9f; foreach (var q in M.OutlinePoints) if (q.y > middle) { z0 = Mathf.Min(z0, q.x); z1 = Mathf.Max(z1, q.x); } cabinCol.center = new Vector3(0, middle, (z0 + z1) * 0.5f); cabinCol.size = new Vector3(B.width * 0.8f, B.roofHeight - belt, z1 - z0);
+                float mid = (M.OutlinePoints[0].x + M.OutlinePoints[M.OutlinePoints.Length - 1].x) * 0.5f; lowerCol.center = new Vector3(0, lowerCol.center.y, mid); // the overhangs differ
+            }
 
             // wheels
             string[] names = { "FL", "FR", "RL", "RR" };
-            var lod0 = new List<Renderer> { bodyRenderers[0] }; var lod1 = new List<Renderer> { bodyRenderers[traffic ? 0 : 1] }; var lod2 = new List<Renderer> { bodyRenderers[traffic ? 1 : 2] };
+            var lod0 = new List<Renderer> { bodyRenderers[0] }; var lod1 = new List<Renderer> { bodyRenderers[traffic && !own ? 0 : 1] }; var lod2 = new List<Renderer> { bodyRenderers[traffic && !own ? 1 : 2] };
             lod0.AddRange(near); if (!traffic) { lod0.AddRange(moving[0]); lod1.AddRange(moving[1]); lod2.AddRange(moving[2]); }
             var spins = new List<Transform>(); var pivots = new List<Transform>(); var filters = new List<MeshFilter>(); var second = new List<Mesh>(); bool sets = !traffic && M != null && M.SecondWheels != null; // the second wheel set
             for (int i = 0; i < 4; i++)
@@ -836,7 +831,7 @@ namespace BurningTires.EditorTools
                 float tw = front ? B.tireWidthF : B.tireWidthR;
                 var w0 = M != null ? front ? wheelF : wheelR : GenAssets.SaveMeshShared(Wheel(spec, tw, 0));
                 var w1 = GenAssets.SaveMeshShared(M != null ? M.Wheel(1, front) : Wheel(spec, tw, 1));
-                var corner = GenAssets.SaveMeshShared(Corner(spec, tw, front));
+                var corner = own ? null : GenAssets.SaveMeshShared(Corner(spec, tw, front));
                 float zA = B.axleShift + (front ? B.wheelbase * 0.5f : -B.wheelbase * 0.5f);
                 float x = (leftSide ? -1f : 1f) * B.TrackAt(front) * 0.5f;
                 var design = new Vector3(x, B.RadiusAt(front), zA);
@@ -859,6 +854,10 @@ namespace BurningTires.EditorTools
                     return r;
                 }
                 spins.Add(spin); pivots.Add(pivot);
+                if (own)
+                {
+                    lod0.Add(MakeR("Wheel LOD0", spin, w0, wheelMats)); lod1.Add(MakeR("Wheel LOD1", spin, w1, wheelMats)); lod2.Add(MakeR("Wheel LOD2", spin, GenAssets.SaveMeshShared(M.Wheel(2, front)), wheelMats)); continue;
+                }
                 if (traffic)
                 {
                     var r1t = MakeR("Wheel", spin, w1, wheelMats);
@@ -878,7 +877,7 @@ namespace BurningTires.EditorTools
             if (traffic)
             {
                 tc.spins = spins.ToArray(); tc.pivots = pivots.ToArray();
-                group.SetLODs(new[] { new LOD(0.05f, lod0.ToArray()), new LOD(0.006f, lod2.ToArray()) });
+                group.SetLODs(own ? new[] { new LOD(0.16f, lod0.ToArray()), new LOD(0.045f, lod1.ToArray()), new LOD(0.006f, lod2.ToArray()) } : new[] { new LOD(0.05f, lod0.ToArray()), new LOD(0.006f, lod2.ToArray()) });
             }
             else group.SetLODs(new[] { new LOD(0.22f, lod0.ToArray()), new LOD(0.06f, lod1.ToArray()), new LOD(0.008f, lod2.ToArray()) });
             group.RecalculateBounds();

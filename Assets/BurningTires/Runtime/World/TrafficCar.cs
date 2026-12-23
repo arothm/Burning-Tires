@@ -11,6 +11,7 @@ namespace BurningTires.World
         public Renderer[] bodies;
         public int paintIndex, headIndex, tailIndex, indicatorIndex;
         public Transform[] spins, pivots; // FL FR RL RR
+        public Color[] paints; // the colours this model comes in
         public float wheelRadius = 0.33f, length = 4.4f, width = 1.8f;
 
         public Rigidbody Body { get; private set; }
