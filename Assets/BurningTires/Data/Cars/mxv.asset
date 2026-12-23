@@ -1,0 +1,113 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 28856715e41395646b8d0762b87e7768, type: 3}
+  m_Name: mxv
+  m_EditorClassIdentifier: BurningTires.Runtime::BurningTires.Vehicles.CarSpec
+  id: mxv
+  displayName: Mazuka MX-V
+  tier: E
+  price: 13000
+  carClass: "Roadster \xB7 1.6 I4"
+  badge: M
+  model: E03
+  paints:
+  - {r: 0.7647059, g: 0.07058824, b: 0.101960786, a: 1}
+  - {r: 0.12156863, g: 0.37254903, b: 0.65882355, a: 1}
+  - {r: 0.94509804, g: 0.94509804, b: 0.9254902, a: 1}
+  defaultColor: {r: 0.7647059, g: 0.07058824, b: 0.101960786, a: 1}
+  body:
+    length: 3.97
+    width: 1.675
+    wheelbase: 2.265
+    axleShift: 0
+    track: 1.41
+    trackRear: 1.43
+    wheelRadius: 0.289
+    tireWidthF: 0.185
+    tireWidthR: 0.185
+    rimRatio: 0.616
+    rideHeight: 0.155
+    noseHeight: 0.56
+    hoodHeight: 0.8
+    deckHeight: 0.86
+    tailHeight: 0.79
+    roofHeight: 1.235
+    uWB: 0.62
+    uRF: 0.51
+    uRR: 0.33
+    uRB: 0.24
+    uB: 0.36
+    cabinWidth: 0.88
+    roofWidth: 0.66
+    noseP: 4
+    tailP: 10
+    fender: 0.035
+    spoiler: 
+    wingHeight: 0
+    hoodScoop: 0
+    hoodVents: 0
+    sideIntake: 0
+    exhaust: 1
+    spokes: five
+  physics:
+    mass: 980
+    cgHeight: 0.44
+    weightFront: 0.52
+    torque: 137
+    peakRpm: 5900
+    redline: 7200
+    idle: 850
+    gears:
+    - 3.14
+    - 1.89
+    - 1.33
+    - 1
+    - 0.81
+    final: 4.3
+    shiftTime: 0.17
+    grip: 1
+    downforce: 0.25
+    drag: 0.32
+    roll: 6.5
+    brake: 9900
+    steerMax: 0.62
+    nitroForce: 2800
+    nitroTime: 3.6
+    cylinders: 4
+    soundCharacter: 1.35
+  look:
+    section: 
+    lampsLed: 0
+    bulges: []
+    grille:
+      x: 0
+      y0: 0
+      y1: 0
+      on: 0
+    grilleLower:
+      x: 0
+      y0: 0
+      y1: 0
+      on: 0
+    grilleChrome: 0
+    corners:
+      x0: 0
+      x1: 0
+      y0: 0
+      y1: 0
+      rise: 0
+      on: 0
+    lamps: []
+    tips: []
+    caliper: '#3A3A3C'
+  prefab: {fileID: 92405003479636383, guid: d7239c3cb107dfd4cab0193ba9d4e8e8, type: 3}
+  thumb: {fileID: 2800000, guid: e3b3759725315cb4ea281e650ab76928, type: 3}

@@ -109,12 +109,7 @@ namespace BurningTires.EditorTools
                 if (lod == 1) SideStrip(TRIM, 0.020f, (0.373f, 0.945f), (0.343f, 1.285f));
                 // rain gutters along the roof
                 if (lod < 2) for (int sd = -1; sd <= 1; sd += 2) { var l = new List<Vector3>(); foreach (var (z, y) in new[] { (0.62f, 1.040f), (0.45f, 1.178f), (0.315f, 1.288f), (0.22f, 1.338f), (0f, 1.347f), (-0.4f, 1.346f), (-0.8f, 1.337f), (-1.18f, 1.318f) }) { var h = Hit(new Vector3(sd * 1.3f, y, z), Vector3.left * sd); l.Add(h + Out(h) * 0.001f); } In("Body").Tube(PAINT, l, 0.0052f, lod == 0 ? 6 : 4, 2, CLEAN); }
-                if (lod == 0) StandardCabin(new CabinPlan { cloth = CLOTH, knob = PLATE, knobR = 0.0225f, sill = 0.925f, roof = 1.345f, scuttle = 0.965f }); else CabinFar();
-            }
-            void CabinFar()
-            {
-                In("Body").Box(INTERIOR, new Vector3(0, 0.86f, -0.45f), new Vector3(1.42f, 0.03f, 2.1f));
-                if (lod == 1) foreach (int sd in new[] { -1, 1 }) { Pad("Body", CLOTH, new Vector3(sd * 0.35f, 0.95f, -0.37f), new Vector3(0.44f, 0.24f, 0.14f)); Pad("Body", INTERIOR, new Vector3(sd * 0.35f, 1.12f, -0.44f), new Vector3(0.24f, 0.14f, 0.09f)); }
+                if (lod == 0) StandardCabin(new CabinPlan { cloth = CLOTH, knob = PLATE, knobR = 0.0225f, sill = 0.925f, roof = 1.345f, scuttle = 0.965f }); else CabinFar(0.86f, 0.35f, 0.95f, -0.37f, 0.60f, -1.50f, CLOTH);
             }
 
             // thirteen-inch alloy: closed face, a ring of small rectangular slots, a black cap

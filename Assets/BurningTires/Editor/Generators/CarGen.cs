@@ -737,11 +737,21 @@ namespace BurningTires.EditorTools
 
             var bodyRenderers = new Renderer[3];
             BodyResult body0 = default;
+            var near = new List<Renderer>(); var moving = new[] { new List<Renderer>(), new List<Renderer>(), new List<Renderer>() }; // objects of their own at the finest level; those that move or change, at every level
+            void Moving(List<Model.Part> from, int lod)
+            {
+                foreach (var q in from) if (Model.Moves(q.name))
+                {
+                    var holder = root.transform.Find(q.name); if (!holder) { holder = new GameObject(q.name).transform; holder.SetParent(root.transform, false); holder.localPosition = q.pivot; }
+                    var go = new GameObject(q.name + " LOD" + lod, typeof(MeshFilter), typeof(MeshRenderer)); go.transform.SetParent(holder, false); go.GetComponent<MeshFilter>().sharedMesh = lod == 0 ? q.mesh : GenAssets.SaveMesh(q.mesh, $"{spec.id}_{q.name}{lod}"); var mr = go.GetComponent<MeshRenderer>(); mr.sharedMaterials = bodyMats; moving[lod].Add(mr);
+                }
+            }
             for (int lod = 0; lod < 3; lod++)
             {
                 if (M != null && lod == 0) { Vector3 h = M.HeadLamp, t = M.TailLamp, l = new Vector3(-1, 1, 1); body0 = new BodyResult { lamps = new LampAnchors { headR = h, headL = Vector3.Scale(h, l), tailR = t, tailL = Vector3.Scale(t, l) }, exhausts = new List<Vector3>(M.Exhausts) }; if (traffic) continue; }
                 if (M == null && traffic && lod == 0) { body0 = BuildBody(spec, S, 1); continue; }
-                var res = M == null ? BuildBody(spec, S, lod) : new BodyResult { mesh = lod == 0 ? parts.Find(q => q.name == "Body").mesh : M.Build(lod)[0].mesh, lamps = body0.lamps, exhausts = body0.exhausts };
+                var made = M == null ? null : lod == 0 ? parts : M.Build(lod); if (made != null) Moving(made, lod);
+                var res = M == null ? BuildBody(spec, S, lod) : new BodyResult { mesh = made.Find(q => q.name == "Body").mesh, lamps = body0.lamps, exhausts = body0.exhausts };
                 if (lod == 0) body0 = res;
                 var go = new GameObject("Body LOD" + lod, typeof(MeshFilter), typeof(MeshRenderer));
                 go.transform.SetParent(root.transform, false);
@@ -752,11 +762,10 @@ namespace BurningTires.EditorTools
                 bodyRenderers[lod] = mr;
             }
             // doors, lids and the sunroof of a modelled car: objects of their own at the finest level
-            var near = new List<Renderer>();
             if (M != null && !traffic)
                 foreach (var q in parts)
                 {
-                    if (q.name == "Body") continue;
+                    if (q.name == "Body" || Model.Moves(q.name)) continue;
                     var holder = root.transform.Find(q.name.StartsWith("Door") ? "Doors" : "Panels"); if (!holder) { holder = new GameObject(q.name.StartsWith("Door") ? "Doors" : "Panels").transform; holder.SetParent(root.transform, false); }
                     var go = new GameObject(q.name, typeof(MeshFilter), typeof(MeshRenderer)); go.transform.SetParent(holder, false); go.transform.localPosition = q.pivot;
                     go.GetComponent<MeshFilter>().sharedMesh = q.mesh; var mr = go.GetComponent<MeshRenderer>(); mr.sharedMaterials = bodyMats; near.Add(mr);
@@ -781,7 +790,12 @@ namespace BurningTires.EditorTools
             }
             else
             {
-                var painted = new List<Renderer>(bodyRenderers); painted.AddRange(near);
+                var painted = new List<Renderer>(bodyRenderers); painted.AddRange(near); foreach (var l in moving) painted.AddRange(l);
+                if (moving[0].Count > 0)
+                {
+                    var mv = root.AddComponent<CarMovables>(); mv.popAngle = M.PopUp; var pops = new List<Transform>(); foreach (string n in new[] { "Pop_L", "Pop_R" }) if (root.transform.Find(n)) pops.Add(root.transform.Find(n)); mv.pops = pops.ToArray();
+                    Renderer[] Of(string n) { var t = root.transform.Find(n); return t ? t.GetComponentsInChildren<Renderer>(true) : new Renderer[0]; } mv.topUp = Of("TopUp"); mv.topDown = Of("TopDown"); mv.Pose(0f, false);
+                }
                 lights.bodies = painted.ToArray();
                 var damage = root.AddComponent<CarDamage>();
                 damage.bodies = System.Array.ConvertAll(lights.bodies, r => r.GetComponent<MeshFilter>());
@@ -813,7 +827,7 @@ namespace BurningTires.EditorTools
             // wheels
             string[] names = { "FL", "FR", "RL", "RR" };
             var lod0 = new List<Renderer> { bodyRenderers[0] }; var lod1 = new List<Renderer> { bodyRenderers[traffic ? 0 : 1] }; var lod2 = new List<Renderer> { bodyRenderers[traffic ? 1 : 2] };
-            lod0.AddRange(near);
+            lod0.AddRange(near); if (!traffic) { lod0.AddRange(moving[0]); lod1.AddRange(moving[1]); lod2.AddRange(moving[2]); }
             var spins = new List<Transform>(); var pivots = new List<Transform>();
             for (int i = 0; i < 4; i++)
             {

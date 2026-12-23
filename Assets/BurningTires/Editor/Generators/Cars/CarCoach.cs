@@ -34,11 +34,13 @@ namespace BurningTires.EditorTools
             protected float Waist = 0.93f, GlassLean = 0.37f, GlassBulge = 0.008f;
             // the side line: its height, the lean of the panel above it, how tight it is; tuck under the car
             protected float LineY = 0.8f, LineSlope, LineLean = 0.26f, LineK = 0.008f, SideLean = 0.02f, TuckY = 0.55f, Tuck = 0.16f;
+            // UpBow > 0: no line but one soft bow, fullest at LineY; how strongly it curves above and below
+            protected float UpBow, LowBow = 0.30f, LowTuck = 1.1f;
             // ends: straight edges, or curves of distance over height
             protected Planes Nose, Tail; protected Cv Front, Rear; protected float NoseBow = 0.05f, TailBow = 0.05f;
             // windscreen from foot to header (z, y), its bend across the car and along itself
             protected Vector2 ScreenLow, ScreenHigh; protected float ScreenBow = 0.10f, ScreenBulge = 0.004f;
-            protected float RoofCrown = 0.085f, BonnetCrown = 0.03f, ArchSwell, ArchR = 0.342f;
+            protected float SwellWide = 0.12f, RoofCrown = 0.085f, BonnetCrown = 0.03f, ArchSwell, ArchR = 0.342f;
             protected float KTop = 0.026f, KNose = 0.035f, KCorner = 0.07f, KTail = 0.04f, KTailCorner = 0.07f, KRoof = 0.045f, KScreen = 0.045f, KPillar = 0.045f, KWaist = 0.012f, KUnder = 0.03f;
 
             static float Slope(Cv c, float z) { float s = (c[z + 0.01f] - c[z - 0.01f]) / 0.02f; return Mathf.Sqrt(1f + s * s); }
@@ -47,6 +49,12 @@ namespace BurningTires.EditorTools
             protected virtual float LineAt(float z) => LineY + LineSlope * z;
             protected virtual float Flank(float ax, float y, float z)
             {
+                if (UpBow > 0f)
+                {
+                    float u = y - LineAt(z), c = u > 0f ? UpBow : LowBow, k = Mathf.Max(0f, 0.36f - y), e = (ax - (Plan[z] - c * u * u - LowTuck * k * k)) / Mathf.Sqrt(1f + 4f * c * c * u * u);
+                    foreach (float za in new[] { ZF, ZR }) { float dz = z - za, dy = y - B.wheelRadius; e -= ArchSwell * Field.Bell(Mathf.Sqrt(dz * dz + dy * dy) - ArchR, SwellWide) * Field.Step(0.1f, 0.35f, y); }
+                    return e;
+                }
                 float yc = LineAt(z), w = Plan[z], t = Mathf.Max(0f, TuckY - y), lower = ax - (w - SideLean * (yc - y) - Tuck * t * t), upper = (ax - (w - LineLean * (y - yc))) / Mathf.Sqrt(1f + LineLean * LineLean); float d = Field.Max(lower, upper, LineK);
                 if (ArchSwell > 0f) foreach (float za in new[] { ZF, ZR }) { float dz = z - za, dy = y - B.wheelRadius; d -= ArchSwell * Field.Bell(Mathf.Sqrt(dz * dz + dy * dy) - ArchR, 0.11f) * Field.Step(0.1f, 0.35f, y); }
                 return d;
@@ -76,6 +84,8 @@ namespace BurningTires.EditorTools
             // ---------------------------------------------------------------- lines drawn in a view, kept off the surfaces that face away from it
             protected static Func<Vector3, float> FrontLine(Outline o, float behind = 0f) => Sym(p => Mathf.Max(o.D(p.x, p.y), behind - p.z));
             protected static Func<Vector3, float> RearLine(Outline o, float ahead = 0f) => Sym(p => Mathf.Max(o.D(p.x, p.y), p.z - ahead));
+            // a lamp round a corner: its outline from ahead (behind) and from the side, together
+            protected static Func<Vector3, float> CornerLine(Outline end, Outline side) => Sym(p => Mathf.Max(end.D(p.x, p.y), side.D(p.z, p.y)));
             protected static Func<Vector3, float> SideLine(Outline o, float inner = 0.4f) => Sym(p => Mathf.Max(o.D(p.z, p.y), inner - p.x));
             protected static Func<Vector3, float> TopLine(Outline o, float under = 0.6f) => Sym(p => Mathf.Max(o.D(p.x, p.z), under - p.y));
             protected static Func<Vector3, float> In(Func<Vector3, float> line, float d) => p => line(p) + d; // drawn in by d
@@ -90,21 +100,41 @@ namespace BurningTires.EditorTools
             // black plastic round the wheel arches
             protected void ArchTrims(float wide, float lift, int mat = UNDER) { foreach (float za in new[] { ZF, ZR }) { float z0 = za; Func<Vector3, float> ring = Sym(p => ArchD(p, z0) - wide); Area(ring, mat, 0.001f, Raised(ring, lift, 0.012f), Paint, "archtrim", 0.012f); } }
             // a pane in a black frame
-            protected void Pane(Func<Vector3, float> line, float border, string tag, int frame = TRIM, float inset = 0.003f, int glass = GLASS) { Area(line, frame, 0.004f, Inset(inset), Paint, tag, seal: true); Area(In(line, border), glass, 0f, null, Tag(tag), "glass"); }
+            protected void Pane(Func<Vector3, float> line, float border, string tag, int frame = TRIM, float inset = 0.003f, int glass = GLASS, string on = null) { Area(line, frame, 0.004f, Inset(inset), on == null ? Paint : Tag(on), tag, seal: true); Area(In(line, border), glass, 0f, null, Tag(tag), "glass"); }
             protected void SidePanes(Outline[] panes, float border, params Outline[] pillars)
             {
                 float All(Vector3 p, float grow) { float d = 9f; foreach (var o in panes) d = Mathf.Min(d, o.D(p.z, p.y) - grow); if (grow > 0f) foreach (var o in pillars) d = Mathf.Min(d, o.D(p.z, p.y)); return Mathf.Max(d, 0.4f - p.x); }
                 Area(Sym(p => All(p, border)), TRIM, 0f, null, Paint, "frame"); Area(Sym(p => All(p, 0f)), GLASS, 0.002f, Inset(0.004f), Tag("frame"), "glass", 0.008f, TRIM, default, new Vector3(-0.024f, 0, 0));
             }
             // doors on both sides; name: F or R
-            protected void DoorPair(Outline o, string name = "F", float gap = 0.0042f)
+            protected void DoorPair(Outline o, string name = "F", float gap = 0.0042f, Func<Piece, bool> of = null)
             {
-                Shut(SideLine(o, 0.36f), "Door", Skin, gap, 0.018f);
+                Shut(SideLine(o, 0.36f), "Door", q => Skin(q) && (of == null || of(q)), gap, 0.018f);
                 Then(() => { foreach (var q in pieces.ToArray()) if (q.group == "Door") { pieces.Remove(q); foreach (int sd in new[] { -1, 1 }) { int side = sd; pieces.Add(new Piece { s = q.s.Where(c => c.x * side > 0f), mat = q.mat, group = $"Door_{name}{(side < 0 ? "L" : "R")}", noFold = q.noFold, edge = q.edge, edgeSub = q.edgeSub, tag = q.tag }); } } });
             }
             protected void FuelFlap(Outline o, int side) => Shut(p => p.x * side > 0f ? Mathf.Max(o.D(p.z, p.y), 0.5f - Mathf.Abs(p.x)) : 0.5f, null, q => Skin(q) && q.mat == PAINT, 0.003f);
             protected void Bonnet(Func<Vector3, float> line) => Shut(Sym(line), "Bonnet", q => Skin(q) && q.mat == PAINT, 0.004f, 0.02f);
             protected void Lid(Func<Vector3, float> line, string name, params string[] not) => Shut(line, name, q => Skin(q) && Array.IndexOf(not, q.tag) < 0, 0.0042f, 0.018f);
+            // a spoiler that carries the roof on over the rear glass: from z0 back to (z1, y1), `half` wide at its end; `sink`: how far its underside lies in the roof
+            protected void RoofSpoiler(float z0, float z1, float y1, float half, float thick, int mat = PAINT, string group = "Hatch", float taper = 0.05f, float bow = 0.10f)
+            {
+                var mb = In(group); int nx = lod == 0 ? 20 : lod == 1 ? 10 : 4, nz = lod == 0 ? 8 : lod == 1 ? 4 : 2, tip = lod == 0 ? 5 : lod == 1 ? 3 : 1, caps = lod == 0 ? 3 : 1; float end = thick * 0.6f, r = end * 0.5f;
+                // section at x: along the top to the tip, round it, back underneath
+                List<Vector3> Section(float x, float w) // w: 1 at the full width
+                {
+                    float ax = Mathf.Abs(x), zt = z1 + bow * ax * ax, y0 = Hit(new Vector3(x, 2.2f, z0), Vector3.down).y + 0.001f, yt = y1 - RoofCrown * ax * ax; var l = new List<Vector3>();
+                    for (int i = 0; i <= nz; i++) { float t = i / (float)nz; l.Add(new Vector3(x, Mathf.Lerp(y0, yt, t) + 0.006f * Mathf.Sin(t * Mathf.PI), Mathf.Lerp(z0, zt + r, t))); }
+                    for (int i = 1; i <= tip; i++) { float a = i / (tip + 1f) * Mathf.PI; l.Add(new Vector3(x, yt - r + Mathf.Cos(a) * r, zt + r - Mathf.Sin(a) * r)); }
+                    for (int i = nz; i >= 0; i--) { float t = i / (float)nz; l.Add(new Vector3(x, Mathf.Lerp(y0 - thick * 1.4f, yt - end, t), Mathf.Lerp(z0, zt + r, t))); }
+                    if (w < 1f) { var c = (l[0] + l[nz] + l[l.Count - 1] + l[nz + tip + 1]) * 0.25f; for (int i = 0; i < l.Count; i++) l[i] = new Vector3(l[i].x, c.y + (l[i].y - c.y) * w, l[i].z + (zt - l[i].z) * 0f); } return l;
+                }
+                var rows = new List<List<Vector3>>(); float hw = half + taper * 0f;
+                for (int i = caps; i >= 1; i--) { float a = i / (float)caps * Mathf.PI / 2f; rows.Add(Section(-hw - Mathf.Sin(a) * r, Mathf.Max(0.02f, Mathf.Cos(a)))); }
+                for (int i = 0; i <= nx; i++) rows.Add(Section(Mathf.Lerp(-hw, hw, i / (float)nx), 1f));
+                for (int i = 1; i <= caps; i++) { float a = i / (float)caps * Mathf.PI / 2f; rows.Add(Section(hw + Mathf.Sin(a) * r, Mathf.Max(0.02f, Mathf.Cos(a)))); }
+                int n = rows[0].Count; var g = new Vector3[rows.Count, n]; var uv = new Vector2[rows.Count, n]; for (int i = 0; i < rows.Count; i++) for (int k = 0; k < n; k++) { g[i, k] = rows[i][k]; uv[i, k] = mat == PAINT ? CLEAN : new Vector2(g[i, k].x, g[i, k].z); }
+                int from = mb.v.Count; mb.Grid(mat, g, uv); int mid = from + (rows.Count / 2) * n + nz / 2; if (mb.n[mid].y < 0f) mb.FlipFrom(from, mat);
+            }
             // a pull handle over a recess in the door
             protected void Handles(Outline o, int sub, string door = "F", float lift = 0.012f)
             {

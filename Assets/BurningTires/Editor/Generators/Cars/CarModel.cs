@@ -29,7 +29,7 @@ namespace BurningTires.EditorTools
 
             protected Model(CarSpec s) { spec = s; B = s.body; }
 
-            public static Model For(CarSpec s) => s.model switch { "E01" => new CarE01(s), "E02" => new CarE02(s), _ => null };
+            public static Model For(CarSpec s) => s.model switch { "E01" => new CarE01(s), "E02" => new CarE02(s), "E03" => new CarE03(s), _ => null };
 
             // ---------------------------------------------------------------- what a car provides
             protected abstract float Shape(Vector3 p);              // p.x >= 0: both sides are alike
@@ -71,6 +71,17 @@ namespace BurningTires.EditorTools
                     if (seal && parted && lod < 2) { var fl = q.s.field; var strip = q.s.Part(f, 0.013f, true, -1).Part(f, -0.013f, false, -1); if (strip.t.Count > 0) o.Add(new Piece { s = strip.On(p => fl(p) + 0.0125f), mat = UNDER, group = q.group, tag = "seal", noFold = ulong.MaxValue }); }
                 });
             }
+            // a modern lamp: the panel turns into a clear cover with dark walls behind it down to a back of its own; its lamps are fittings
+            protected void ClearLamp(Func<Vector3, float> f, int back, float deep, string tag, int wall = TRIM, float gap = 0.004f)
+            {
+                if (lod == 2) { Area(f, HEAD, 0f, null, null, tag); return; }
+                int bit = bits++; dark |= 1UL << bit; var on = F;
+                Each(f, q => q.mat == PAINT, (q, o) =>
+                {
+                    var r = Like(q, q.s.Part(f, gap / 2f, false, bit)); var i = Like(q, q.s.Part(f, -gap / 2f, true, bit)); o.Add(r); if (i.s.t.Count == 0) return;
+                    var b = Like(q, i.s.On(p => on(p) + deep)); b.mat = back; b.tag = tag; b.noFold = ulong.MaxValue; i.mat = LENS; i.tag = "cover"; i.edge = deep; i.edgeSub = wall; o.Add(b); o.Add(i);
+                });
+            }
             // a shut line: both sides stay, `group` names the part inside it
             protected void Shut(Func<Vector3, float> f, string group, Func<Piece, bool> of = null, float gap = 0.004f, float edge = 0.016f, bool seal = true)
             {
@@ -95,8 +106,12 @@ namespace BurningTires.EditorTools
             // the edge of a crease: vertices exactly along it, nothing to see but a clean reflection
             protected void Crease(Func<Vector3, float> f, int upTo = 0) { if (lod > upTo) return; int bit = bits++; Each(null, q => q.mat == PAINT, (q, o) => { var a = q.s.Part(f, 0f, false, bit, true); var b = q.s.Part(f, 0f, true, bit, true); var r = Like(q, a.t.Count == 0 ? b : b.t.Count == 0 ? a : Soup.Join(a, b)); r.noFold |= 1UL << bit; o.Add(r); }); }
             protected void Then(Action a) => steps.Add(a);
+            // no dark skin under this part of the farthest model
+            protected void Leave(Func<Vector3, float> f) => open.Add(f);
 
-            protected MeshBuilder In(string group) { if (lod > 0) group = "Body"; if (!builders.TryGetValue(group, out var mb)) builders[group] = mb = new MeshBuilder(BODY_SUBS); return mb; }
+            // parts that move or change in the game: objects of their own at every distance
+            public static bool Moves(string group) => group.StartsWith("Pop") || group.StartsWith("Top");
+            protected MeshBuilder In(string group) { if (lod > 0 && !Moves(group)) group = "Body"; if (!builders.TryGetValue(group, out var mb)) builders[group] = mb = new MeshBuilder(BODY_SUBS); return mb; }
 
             // ---------------------------------------------------------------- paint coordinates
             // Along the car and round its section; at the blunt ends u runs on across the width, so
@@ -152,7 +167,7 @@ namespace BurningTires.EditorTools
                 foreach (var kv in builders) if (kv.Value.v.Count > 0) { Hinges.TryGetValue(kv.Key, out var pivot); parts.Add(new Part { name = kv.Key, mesh = Moved(kv.Value, pivot).Tidy().ToMesh($"{spec.id}_{kv.Key}{lod}"), pivot = pivot }); }
                 return parts;
             }
-            int Total { get { int c = 0; foreach (var b in builders.Values) c += b.Triangles; return c; } }
+            protected int Total { get { int c = 0; foreach (var b in builders.Values) c += b.Triangles; return c; } }
             Vector3 Wall(ulong c) { for (int i = 0; c != 0; i++, c >>= 1) if ((c & 1) != 0 && sinks[i] != default) return sinks[i]; return default; }
             readonly SortedDictionary<string, int> made = new SortedDictionary<string, int>(); protected void Count(string what, int n) { made.TryGetValue(what, out int c); made[what] = c + n; }
             public string Made => string.Join(", ", System.Linq.Enumerable.Select(made, k => $"{k.Key} {k.Value}")); // triangles by part, for the log

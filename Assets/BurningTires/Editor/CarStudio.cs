@@ -71,13 +71,14 @@ namespace BurningTires.EditorTools
             var only = Arg("-btViews"); var list = only != null ? only.Split(',') : new List<string>(views.Keys).ToArray();
             foreach (string entry in list)
             {
-                var parts = entry.Split('@'); string name = parts[0]; int l = parts.Length > 1 ? int.Parse(parts[1]) : lod; if (!views.TryGetValue(name, out var v)) continue; car.GetComponent<LODGroup>().ForceLOD(l);
+                var parts = entry.Split('+')[0].Split('@'); string name = parts[0]; bool lampsUp = entry.Contains("+u"), topDown = entry.Contains("+d"); var mv = car.GetComponent<CarMovables>(); if (mv) mv.Pose(lampsUp ? 1f : 0f, topDown); // nose+u: pop-up lamps open; side+d: soft top folded
+                int l = parts.Length > 1 ? int.Parse(parts[1]) : lod; if (!views.TryGetValue(name, out var v)) continue; car.GetComponent<LODGroup>().ForceLOD(l);
                 // door@0@none, door@0@0.4: without the sun's shadows, or with another normal bias
                 if (parts.Length > 2) foreach (var sun in UnityEngine.Object.FindObjectsByType<Light>(FindObjectsInactive.Exclude)) if (sun.type == LightType.Directional) { if (parts[2] == "none") sun.shadows = LightShadows.None; else { sun.GetComponent<UniversalAdditionalLightData>().usePipelineSettings = false; sun.shadowNormalBias = float.Parse(parts[2], System.Globalization.CultureInfo.InvariantCulture); } }
                 if (name == "open" || name == "seats") foreach (var t in car.GetComponentsInChildren<Transform>()) { if (t.name == "Door_FL") t.localRotation = Quaternion.Euler(0, 62f, 0); if (t.name == "Door_FR") t.localRotation = Quaternion.Euler(0, -62f, 0); if (t.name == "Hatch") t.localRotation = Quaternion.Euler(55f, 0, 0); if (t.name == "Sunroof") t.localRotation = Quaternion.Euler(-8f, 0, 0); }
                 cam.fieldOfView = v.fov; cam.transform.position = v.at; if (name == "top") cam.transform.rotation = Quaternion.LookRotation(Vector3.down, Vector3.left); else cam.transform.LookAt(v.look);
                 cam.Render(); cam.Render(); RenderTexture.active = rt; var tex = new Texture2D(W, H, TextureFormat.RGB24, false); tex.ReadPixels(new Rect(0, 0, W, H), 0, 0); RenderTexture.active = null;
-                File.WriteAllBytes($"{dir}/{spec.id}_{name}{(l > 0 ? l.ToString() : "")}{(parts.Length > 2 ? "_" + parts[2] : "")}.png", tex.EncodeToPNG()); UnityEngine.Object.DestroyImmediate(tex);
+                File.WriteAllBytes($"{dir}/{spec.id}_{name}{(l > 0 ? l.ToString() : "")}{(parts.Length > 2 ? "_" + parts[2] : "")}{(lampsUp ? "u" : "")}{(topDown ? "d" : "")}.png", tex.EncodeToPNG()); UnityEngine.Object.DestroyImmediate(tex);
             }
             // the next car needs an empty studio
             cam.targetTexture = null; foreach (var o in new[] { car, grey, probe.gameObject, cam.gameObject }) UnityEngine.Object.DestroyImmediate(o); foreach (var light in UnityEngine.Object.FindObjectsByType<Light>(FindObjectsInactive.Include)) UnityEngine.Object.DestroyImmediate(light.gameObject); rt.Release();
@@ -90,7 +91,7 @@ namespace BurningTires.EditorTools
             var M = CarGen.Model.For(spec); if (M == null) return; var B = spec.body; var bad = new List<string>(); var info = new List<string>();
             var prefab = AssetDatabase.LoadAssetAtPath<GameObject>($"{GenAssets.PrefabDir}/{spec.id}.prefab"); var lods = prefab.GetComponent<LODGroup>().GetLODs();
             int[] budget = { 130000, 35000, 8000 };
-            for (int l = 0; l < 3; l++) { int c = 0; var each = new List<string>(); foreach (var r in lods[l].renderers) { var m = r.GetComponent<MeshFilter>().sharedMesh; int o = 0; for (int s = 0; s < m.subMeshCount; s++) o += (int)m.GetIndexCount(s) / 3; c += o; each.Add($"{r.name} {o}"); } if (l > 0) info.Add(string.Join(" ", each)); info.Add($"LOD{l} {c:N0} triangles"); if (c > budget[l]) bad.Add($"LOD{l} has {c:N0} triangles, the budget is {budget[l]:N0}"); }
+            for (int l = 0; l < 3; l++) { int c = 0; var each = new List<string>(); foreach (var r in lods[l].renderers) { if (r.name.StartsWith("TopDown")) continue; /* the raised top is drawn instead */ var m = r.GetComponent<MeshFilter>().sharedMesh; int o = 0; for (int s = 0; s < m.subMeshCount; s++) o += (int)m.GetIndexCount(s) / 3; c += o; each.Add($"{r.name} {o}"); } if (l > 0) info.Add(string.Join(" ", each)); info.Add($"LOD{l} {c:N0} triangles"); if (c > budget[l]) bad.Add($"LOD{l} has {c:N0} triangles, the budget is {budget[l]:N0}"); }
             // size: painted panels, lamps and trim of the shell; mirrors and wipers do not count
             var F = M.Bounds(); void Size(string n, float have, float want) { info.Add($"{n} {have:0.000}"); if (Mathf.Abs(have - want) > want * 0.01f) bad.Add($"{n} is {have:0.000} m, should be {want:0.000}"); }
             Size("length", F.size.z, B.length); Size("width", F.size.x, B.width); Size("height", F.max.y, B.roofHeight); info.Add($"widest {M.WidestTag} {M.Widest:0.000}, rearmost {M.RearTag} {M.Rearmost:0.000}"); Debug.Log($"[BurningTires] car check {spec.id} triangles: {M.Made}");
