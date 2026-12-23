@@ -11,7 +11,8 @@ namespace BurningTires.EditorTools
     {
         const int W = 640, H = 360;
 
-        public static void Make(CarRoster roster, bool keep)
+        // keep: only the missing pictures, and those of the cars named in again
+        public static void Make(CarRoster roster, bool keep, string[] again = null)
         {
             var root = new GameObject("Thumb Studio"); root.transform.position = new Vector3(0, 5000, 0);
             Vector3 O = root.transform.position;
@@ -28,7 +29,7 @@ namespace BurningTires.EditorTools
             foreach (var spec in roster.cars)
             {
                 string path = $"{TextureGen.Dir}/Thumb_{spec.id}.png";
-                if (keep && File.Exists(path)) { spec.thumb = AssetDatabase.LoadAssetAtPath<Texture2D>(path); if (spec.thumb) { EditorUtility.SetDirty(spec); continue; } }
+                if (keep && File.Exists(path) && (again == null || System.Array.IndexOf(again, spec.id) < 0)) { spec.thumb = AssetDatabase.LoadAssetAtPath<Texture2D>(path); if (spec.thumb) { EditorUtility.SetDirty(spec); continue; } }
                 if (!spec.prefab) continue;
                 var car = (GameObject)PrefabUtility.InstantiatePrefab(spec.prefab);
                 car.transform.SetPositionAndRotation(O, Quaternion.identity);

@@ -378,6 +378,25 @@ namespace BurningTires.EditorTools
             return any;
         }
 
+        // Takes out triangles without area (the poles of rounded boxes, closed ends) and gives
+        // vertices without a normal that of their faces.
+        public MeshBuilder Tidy()
+        {
+            foreach (var s in subs)
+            {
+                int w = 0; for (int i = 0; i < s.Count; i += 3) { if (Vector3.Cross(v[s[i + 1]] - v[s[i]], v[s[i + 2]] - v[s[i]]).magnitude < 1.2e-10f) continue; s[w] = s[i]; s[w + 1] = s[i + 1]; s[w + 2] = s[i + 2]; w += 3; }
+                s.RemoveRange(w, s.Count - w);
+                for (int i = 0; i < s.Count; i++) { var q = n[s[i]]; if (q.sqrMagnitude > 0.5f && !float.IsNaN(q.x)) continue; int k = i - i % 3; var x = Vector3.Cross(v[s[k + 1]] - v[s[k]], v[s[k + 2]] - v[s[k]]); n[s[i]] = x / x.magnitude; }
+                // slivers in tight corners can come out facing away from their normals
+                for (int i = 0; i < s.Count; i += 3) if (Vector3.Dot(Vector3.Cross(v[s[i + 1]] - v[s[i]], v[s[i + 2]] - v[s[i]]), n[s[i]] + n[s[i + 1]] + n[s[i + 2]]) < 0f) (s[i + 1], s[i + 2]) = (s[i + 2], s[i + 1]);
+            }
+            var map = new int[v.Count]; for (int i = 0; i < map.Length; i++) map[i] = -1; int c = 0; foreach (var s in subs) foreach (int i in s) if (map[i] < 0) map[i] = 0;
+            for (int i = 0; i < map.Length; i++) if (map[i] == 0) { map[i] = c; v[c] = v[i]; n[c] = n[i]; uv[c] = uv[i]; col[c] = col[i]; c++; }
+            foreach (var l in new System.Collections.IList[] { v, n, uv, col }) while (l.Count > c) l.RemoveAt(l.Count - 1);
+            foreach (var s in subs) for (int i = 0; i < s.Count; i++) s[i] = map[s[i]];
+            return this;
+        }
+
         public Mesh ToMesh(string name)
         {
             var m = new Mesh { name = name };

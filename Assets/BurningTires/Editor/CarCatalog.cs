@@ -16,7 +16,7 @@ namespace BurningTires.EditorTools
         public const string RosterPath = "Assets/BurningTires/Data/CarRoster.asset";
 
         [Serializable] class RimDto { public string name, color; }
-        [Serializable] class CarDto { public string id, name, tier, cls, badge, color; public int price; public CarBody body; public CarPhysics physics; public CarLook look; }
+        [Serializable] class CarDto { public string id, name, tier, cls, badge, color, model; public string[] paints; public int price; public CarBody body; public CarPhysics physics; public CarLook look; }
         [Serializable] class FileDto { public CarDto[] cars; public string[] paints, calipers, aiNames; public RimDto[] rims; }
 
         static Color Hex(string h) => CarGen.Hex(h, Color.white);
@@ -35,8 +35,10 @@ namespace BurningTires.EditorTools
                 if (spec == null) { spec = ScriptableObject.CreateInstance<CarSpec>(); AssetDatabase.CreateAsset(spec, path); }
                 spec.id = c.id; spec.displayName = c.name; spec.tier = c.tier; spec.price = c.price;
                 spec.carClass = c.cls; spec.badge = c.badge; spec.defaultColor = Hex(c.color);
+                spec.model = c.model ?? ""; spec.paints = c.paints != null ? Array.ConvertAll(c.paints, Hex) : new Color[0];
                 spec.body = c.body; spec.physics = c.physics; spec.look = c.look ?? new CarLook();
                 if (spec.physics.shiftTime <= 0f) spec.physics.shiftTime = 0.17f;
+                if (spec.physics.roll <= 0f) spec.physics.roll = 35f;
                 if (spec.physics.nitroTime <= 0f) spec.physics.nitroTime = 3.6f;
                 if (string.IsNullOrEmpty(spec.body.spokes)) spec.body.spokes = "five";
                 EditorUtility.SetDirty(spec);

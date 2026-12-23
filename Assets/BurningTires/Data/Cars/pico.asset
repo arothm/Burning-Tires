@@ -13,39 +13,44 @@ MonoBehaviour:
   m_Name: pico
   m_EditorClassIdentifier: BurningTires.Runtime::BurningTires.Vehicles.CarSpec
   id: pico
-  displayName: Pico GTi
+  displayName: Honza CR-S Si
   tier: E
   price: 12500
-  carClass: "Hatchback \xB7 1.6 I4"
-  badge: P
-  defaultColor: {r: 0.9098039, g: 0.9098039, b: 0.91764706, a: 1}
+  carClass: "Coupe \xB7 1.6 I4"
+  badge: C
+  model: E01
+  paints:
+  - {r: 0.7019608, g: 0.08235294, b: 0.105882354, a: 1}
+  - {r: 0.05882353, g: 0.35686275, b: 0.34117648, a: 1}
+  - {r: 0.09019608, g: 0.09411765, b: 0.101960786, a: 1}
+  defaultColor: {r: 0.7019608, g: 0.08235294, b: 0.105882354, a: 1}
   body:
-    length: 3.98
-    width: 1.76
-    wheelbase: 2.46
-    axleShift: 0.02
-    track: 1.52
-    wheelRadius: 0.31
-    tireWidthF: 0.21
-    tireWidthR: 0.21
-    rimRatio: 0.66
-    rideHeight: 0.15
-    noseHeight: 0.66
-    hoodHeight: 0.9
-    deckHeight: 1.04
-    tailHeight: 1.02
-    roofHeight: 1.44
-    uWB: 0.7
-    uRF: 0.58
-    uRR: 0.16
+    length: 3.775
+    width: 1.675
+    wheelbase: 2.3
+    axleShift: 0
+    track: 1.453
+    wheelRadius: 0.289
+    tireWidthF: 0.185
+    tireWidthR: 0.185
+    rimRatio: 0.616
+    rideHeight: 0.185
+    noseHeight: 0.59
+    hoodHeight: 0.85
+    deckHeight: 0.95
+    tailHeight: 0.95
+    roofHeight: 1.27
+    uWB: 0.71
+    uRF: 0.53
+    uRR: 0.3
     uRB: 0.08
-    uB: 0.42
+    uB: 0.34
     cabinWidth: 0.9
-    roofWidth: 0.76
+    roofWidth: 0.72
     noseP: 4
     tailP: 10
     fender: 0.035
-    spoiler: roof
+    spoiler: 
     wingHeight: 0
     hoodScoop: 0
     hoodVents: 0
@@ -53,26 +58,26 @@ MonoBehaviour:
     exhaust: 1
     spokes: five
   physics:
-    mass: 1050
-    cgHeight: 0.5
-    weightFront: 0.6
-    torque: 175
-    peakRpm: 5800
-    redline: 7200
+    mass: 986
+    cgHeight: 0.45
+    weightFront: 0.61
+    torque: 128
+    peakRpm: 6000
+    redline: 6800
     idle: 850
     gears:
-    - 3.6
-    - 2.1
-    - 1.45
-    - 1.1
-    - 0.89
-    - 0.76
-    final: 4.06
+    - 3.25
+    - 1.9
+    - 1.25
+    - 0.91
+    - 0.7
+    final: 4.25
     shiftTime: 0.17
     grip: 1
     downforce: 0.3
-    drag: 0.38
-    brake: 10500
+    drag: 0.27
+    roll: 6
+    brake: 10000
     steerMax: 0.62
     nitroForce: 2800
     nitroTime: 3.6
@@ -102,6 +107,6 @@ MonoBehaviour:
       on: 0
     lamps: []
     tips: []
-    caliper: 
+    caliper: '#3A3A3C'
   prefab: {fileID: 3859824473278880157, guid: 3ed5918aee27d544b861cebea635be18, type: 3}
   thumb: {fileID: 2800000, guid: 10748565b10a0324eb46365c5914572a, type: 3}

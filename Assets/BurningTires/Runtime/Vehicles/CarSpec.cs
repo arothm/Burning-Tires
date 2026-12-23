@@ -32,7 +32,7 @@ namespace BurningTires.Vehicles
         public float torque = 175f, peakRpm = 5800f, redline = 7200f, idle = 850f;
         public float[] gears = { 3.6f, 2.1f, 1.45f, 1.1f, 0.89f, 0.76f };
         public float final = 4.06f, shiftTime = 0.17f;
-        public float grip = 1f, downforce = 0.3f, drag = 0.38f, brake = 10500f, steerMax = 0.62f;
+        public float grip = 1f, downforce = 0.3f, drag = 0.38f, roll = 35f, brake = 10500f, steerMax = 0.62f;
         public float nitroForce = 2800f, nitroTime = 3.6f;
         public int cylinders = 4;
         public float soundCharacter = 1f;
@@ -82,6 +82,10 @@ namespace BurningTires.Vehicles
         public int price = 12500;
         public string carClass = "";
         public string badge = "P";
+        [Tooltip("The car's own body model (CarGen.Model), or empty for the shared platform shape.")]
+        public string model = "";
+        [Tooltip("Factory paints, offered first at the dealer.")]
+        public Color[] paints = new Color[0];
         public Color defaultColor = new Color(0.91f, 0.91f, 0.92f);
         public CarBody body = new CarBody();
         public CarPhysics physics = new CarPhysics();
@@ -99,7 +103,7 @@ namespace BurningTires.Vehicles
         public static int TopSpeedOf(CarPhysics P, float wheelRadius)
         {
             float power = P.torque * 0.95f * (P.peakRpm * 2f * Mathf.PI / 60f) * 0.86f, v = 10f;
-            for (int i = 0; i < 60; i++) { float need = (P.drag * v * v + 35f * v) * v; v = Mathf.Max(5f, v + (power - need) / (P.mass * 40f + 1f)); }
+            for (int i = 0; i < 60; i++) { float need = (P.drag * v * v + P.roll * v) * v; v = Mathf.Max(5f, v + (power - need) / (P.mass * 40f + 1f)); }
             float gearV = P.redline * 2f * Mathf.PI / 60f / (P.gears[P.gears.Length - 1] * P.final) * wheelRadius;
             return Mathf.RoundToInt(Mathf.Min(v, gearV) * 3.6f);
         }

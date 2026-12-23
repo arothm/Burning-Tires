@@ -172,7 +172,7 @@ namespace BurningTires.UI
             {
                 var sp = spec;
                 bool owns = c.Owns(sp.id), afford = c.Money >= sp.price;
-                var cols = new List<Color> { sp.defaultColor }; cols.AddRange(gm.roster.paints);
+                var cols = PaintsFor(sp);
                 void Buy()
                 {
                     if (c.Money < sp.price) { gm.hud.Toast("NOT ENOUGH MONEY", GameUI.Bad); return; }
@@ -323,7 +323,7 @@ namespace BurningTires.UI
                 }, null, Icon.None, colour, false);
             }
             if (kind == "paint")
-                foreach (var pc in gm.roster.paints) { var col = pc; Option(ColourName(col), col, Same(col, car.color), o => o.color = col); }
+                foreach (var pc in PaintsFor(spec)) { var col = pc; Option(ColourName(col), col, Same(col, car.color), o => o.color = col); }
             else if (kind == "rim")
                 for (int i = 0; i < gm.roster.rimNames.Length; i++) { string nm = gm.roster.rimNames[i]; Option(nm, gm.roster.rimColors[i], nm == car.rim, o => o.rim = nm); }
             else if (kind == "caliper")
@@ -335,6 +335,15 @@ namespace BurningTires.UI
                 { var col = cc; Option(ColourName(col), col, car.underglow && Same(col, car.underglowColor), o => { o.underglow = true; o.underglowColor = col; }); }
             }
             nav.Select(sel);
+        }
+
+        // the car's factory paints first, then the shop's own
+        List<Color> PaintsFor(CarSpec spec)
+        {
+            var cols = new List<Color> { spec.defaultColor };
+            if (spec.paints != null) foreach (var c in spec.paints) if (!cols.Exists(q => Same(q, c))) cols.Add(c);
+            foreach (var c in gm.roster.paints) if (!cols.Exists(q => Same(q, c))) cols.Add(c);
+            return cols;
         }
 
         static bool Same(Color a, Color b) => Mathf.Abs(a.r - b.r) + Mathf.Abs(a.g - b.g) + Mathf.Abs(a.b - b.b) < 0.02f;

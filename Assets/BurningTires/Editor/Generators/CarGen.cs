@@ -703,8 +703,13 @@ namespace BurningTires.EditorTools
         {
             var B = spec.body; var P = spec.physics;
             var S = new CarShape(spec);
-            var bodyMats = BodyMaterials(spec, BodyMaps(S, spec.id));
-            var wheelMats = WheelMaterials();
+            var M = Model.For(spec); // a car modelled on its own; otherwise the shared platform shape
+            var sw = System.Diagnostics.Stopwatch.StartNew(); var took = new System.Text.StringBuilder(); void Lap(string w) { took.Append($" {w} {sw.Elapsed.TotalSeconds:0.0}"); sw.Restart(); }
+            var parts = M?.Build(0); if (M != null) foreach (var q in parts) q.mesh = GenAssets.SaveMesh(q.mesh, $"{spec.id}_{q.name}0");
+            Mesh wheelF = null, wheelR = null; if (M != null) { wheelF = GenAssets.SaveMesh(M.Wheel(0, true), $"wheel_{spec.id}_F0"); wheelR = GenAssets.SaveMesh(M.Wheel(0, false), $"wheel_{spec.id}_R0"); }
+            Lap("LOD0"); var bodyMats = BodyMaterials(spec, M != null ? BakePaint(M, parts, wheelF, wheelR) : BodyMaps(S, spec.id));
+            M?.Materials(bodyMats); Lap("bake");
+            Lap("LOD1+2"); var wheelMats = WheelMaterials(); M?.WheelMaterials(wheelMats);
             var cornerMats = CornerMaterials(spec);
 
             var root = new GameObject(spec.displayName);
@@ -732,17 +737,28 @@ namespace BurningTires.EditorTools
             BodyResult body0 = default;
             for (int lod = 0; lod < 3; lod++)
             {
-                if (traffic && lod == 0) { body0 = BuildBody(spec, S, 1); continue; }
-                var res = BuildBody(spec, S, lod);
+                if (M != null && lod == 0) { Vector3 h = M.HeadLamp, t = M.TailLamp, l = new Vector3(-1, 1, 1); body0 = new BodyResult { lamps = new LampAnchors { headR = h, headL = Vector3.Scale(h, l), tailR = t, tailL = Vector3.Scale(t, l) }, exhausts = new List<Vector3>(M.Exhausts) }; if (traffic) continue; }
+                if (M == null && traffic && lod == 0) { body0 = BuildBody(spec, S, 1); continue; }
+                var res = M == null ? BuildBody(spec, S, lod) : new BodyResult { mesh = lod == 0 ? parts.Find(q => q.name == "Body").mesh : M.Build(lod)[0].mesh, lamps = body0.lamps, exhausts = body0.exhausts };
                 if (lod == 0) body0 = res;
                 var go = new GameObject("Body LOD" + lod, typeof(MeshFilter), typeof(MeshRenderer));
                 go.transform.SetParent(root.transform, false);
-                res.mesh = GenAssets.SaveMesh(res.mesh, $"{spec.id}_Body{lod}");
+                if (M == null || lod > 0) res.mesh = GenAssets.SaveMesh(res.mesh, $"{spec.id}_Body{lod}");
                 go.GetComponent<MeshFilter>().sharedMesh = res.mesh;
                 var mr = go.GetComponent<MeshRenderer>();
                 mr.sharedMaterials = bodyMats;
                 bodyRenderers[lod] = mr;
             }
+            // doors, lids and the sunroof of a modelled car: objects of their own at the finest level
+            var near = new List<Renderer>();
+            if (M != null && !traffic)
+                foreach (var q in parts)
+                {
+                    if (q.name == "Body") continue;
+                    var holder = root.transform.Find(q.name.StartsWith("Door") ? "Doors" : "Panels"); if (!holder) { holder = new GameObject(q.name.StartsWith("Door") ? "Doors" : "Panels").transform; holder.SetParent(root.transform, false); }
+                    var go = new GameObject(q.name, typeof(MeshFilter), typeof(MeshRenderer)); go.transform.SetParent(holder, false); go.transform.localPosition = q.pivot;
+                    go.GetComponent<MeshFilter>().sharedMesh = q.mesh; var mr = go.GetComponent<MeshRenderer>(); mr.sharedMaterials = bodyMats; near.Add(mr);
+                }
             Transform Anchor(string name, Vector3 p) { var t = new GameObject(name).transform; t.SetParent(root.transform, false); t.localPosition = p; return t; }
             if (traffic)
             {
@@ -763,9 +779,10 @@ namespace BurningTires.EditorTools
             }
             else
             {
-                lights.bodies = bodyRenderers;
+                var painted = new List<Renderer>(bodyRenderers); painted.AddRange(near);
+                lights.bodies = painted.ToArray();
                 var damage = root.AddComponent<CarDamage>();
-                damage.bodies = System.Array.ConvertAll(bodyRenderers, r => r.GetComponent<MeshFilter>());
+                damage.bodies = System.Array.ConvertAll(lights.bodies, r => r.GetComponent<MeshFilter>());
                 damage.paintIndex = PAINT;
                 lights.headIndex = HEAD; lights.tailIndex = TAIL; lights.reverseIndex = REV; lights.indicatorIndex = IND;
                 lights.headL = Anchor("Head L", body0.lamps.headL); lights.headR = Anchor("Head R", body0.lamps.headR);
@@ -794,13 +811,14 @@ namespace BurningTires.EditorTools
             // wheels
             string[] names = { "FL", "FR", "RL", "RR" };
             var lod0 = new List<Renderer> { bodyRenderers[0] }; var lod1 = new List<Renderer> { bodyRenderers[traffic ? 0 : 1] }; var lod2 = new List<Renderer> { bodyRenderers[traffic ? 1 : 2] };
+            lod0.AddRange(near);
             var spins = new List<Transform>(); var pivots = new List<Transform>();
             for (int i = 0; i < 4; i++)
             {
                 bool front = i < 2, leftSide = i % 2 == 0;
                 float tw = front ? B.tireWidthF : B.tireWidthR;
-                var w0 = GenAssets.SaveMeshShared(Wheel(spec, tw, 0));
-                var w1 = GenAssets.SaveMeshShared(Wheel(spec, tw, 1));
+                var w0 = M != null ? front ? wheelF : wheelR : GenAssets.SaveMeshShared(Wheel(spec, tw, 0));
+                var w1 = GenAssets.SaveMeshShared(M != null ? M.Wheel(1, front) : Wheel(spec, tw, 1));
                 var corner = GenAssets.SaveMeshShared(Corner(spec, tw, front));
                 float zA = B.axleShift + (front ? B.wheelbase * 0.5f : -B.wheelbase * 0.5f);
                 float x = (leftSide ? -1f : 1f) * B.track * 0.5f;
@@ -833,7 +851,8 @@ namespace BurningTires.EditorTools
                 var r0 = MakeR("Wheel LOD0", spin, w0, wheelMats);
                 var r1 = MakeR("Wheel LOD1", spin, w1, wheelMats);
                 var rc = MakeR("Corner", pivot, corner, cornerMats);
-                lod0.Add(r0); lod0.Add(rc); lod1.Add(r1); lod2.Add(r1);
+                lod0.Add(r0); lod0.Add(rc); lod1.Add(r1);
+                lod2.Add(M != null ? MakeR("Wheel LOD2", spin, GenAssets.SaveMeshShared(M.Wheel(2, front)), wheelMats) : r1);
                 vc.wheels[i] = new VehicleController.Wheel { mount = mount, steerPivot = pivot, spin = spin, front = front };
             }
             var group = root.AddComponent<LODGroup>();
@@ -848,7 +867,7 @@ namespace BurningTires.EditorTools
             if (!traffic) AddContact(root, B);
             System.IO.Directory.CreateDirectory(GenAssets.PrefabDir);
             string path = $"{GenAssets.PrefabDir}/{(traffic ? "Traffic_" : "")}{spec.id}.prefab";
-            var prefab = PrefabUtility.SaveAsPrefabAsset(root, path);
+            Lap("fit"); var prefab = PrefabUtility.SaveAsPrefabAsset(root, path); Lap("save"); if (M != null) Debug.Log($"[BurningTires] car time {spec.id}{(traffic ? " traffic" : "")}:{took}");
             UnityEngine.Object.DestroyImmediate(root);
             if (traffic) return prefab;
             spec.prefab = prefab;

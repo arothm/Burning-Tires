@@ -171,11 +171,15 @@ namespace BurningTires.Vehicles
             if (strength > 9f && local.z < -halfLength * 0.64f) TailBroken = true;
         }
 
-        // Each body LOD is a child of the car root with an identity transform, so the dent
-        // centre in car space is also mesh space.
-        void ApplyDent(Dent d)
+        // The body meshes are in car space; doors and lids are in car space less their hinge point.
+        void ApplyDent(Dent dent)
         {
-            float ix = -d.c.x, iz = -d.c.z * 0.35f, il = Mathf.Sqrt(ix * ix + iz * iz);
+            for (int m = 0; m < bodies.Length; m++) if (bodies[m]) { var d = dent; d.c -= transform.InverseTransformPoint(bodies[m].transform.position); ApplyDent(d, dent.c, m); }
+        }
+
+        void ApplyDent(Dent d, Vector3 car, int m)
+        {
+            float ix = -car.x, iz = -car.z * 0.35f, il = Mathf.Sqrt(ix * ix + iz * iz);
             if (il < 1e-4f) il = 1f;
             ix /= il; iz /= il;
             var pn = new Vector3(ix, 0, iz).normalized;
@@ -183,12 +187,11 @@ namespace BurningTires.Vehicles
             var t1 = Vector3.Cross(pn, Vector3.up).normalized;
             var t2 = Vector3.Cross(pn, t1);
             float r2 = d.radius * d.radius;
-            for (int m = 0; m < bodies.Length; m++)
             {
                 var f = bodies[m];
-                if (!f || !originals[m] || !originals[m].isReadable) continue;
+                if (!f || !originals[m] || !originals[m].isReadable) return;
                 var b = originals[m].bounds;
-                if (b.SqrDistance(d.c) > r2) continue;
+                if (b.SqrDistance(d.c) > r2) return;
                 if (verts[m] == null) verts[m] = originals[m].vertices;
                 var a = verts[m];
                 bool changed = false;
@@ -207,7 +210,7 @@ namespace BurningTires.Vehicles
                     a[i] += push * (fall * jitter);
                     changed = true;
                 }
-                if (!changed) continue;
+                if (!changed) return;
                 if (!working[m])
                 {
                     working[m] = Instantiate(originals[m]);

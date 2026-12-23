@@ -65,8 +65,10 @@ namespace BurningTires.EditorTools
         }
 
         // a box with rounded edges and softly crowned faces (a superellipsoid): cushions, housings
+        static float boxDetail = 1f; // mesh density of the rounded boxes
         static void RoundBox(MeshBuilder mb, int sub, Vector3 c, Vector3 size, Quaternion rot, float edge = 0.3f, int seg = 20, int rings = 10, Vector2? uvAt = null)
         {
+            if (boxDetail < 1f) { seg = Mathf.Max(8, Mathf.RoundToInt(seg * boxDetail)); rings = Mathf.Max(4, Mathf.RoundToInt(rings * boxDetail)); }
             float Pw(float x) => Mathf.Sign(x) * Mathf.Pow(Mathf.Abs(x), edge);
             var p = new Vector3[rings + 1, seg]; var t = new Vector2[rings + 1, seg];
             for (int i = 0; i <= rings; i++)

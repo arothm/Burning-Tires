@@ -361,7 +361,7 @@ namespace BurningTires.Vehicles
             // aero drag, rolling resistance and lateral air drag
             bool grounded = GroundedWheels >= 2;
             float off = surfaceGrip < 1f ? 1f : 0f;
-            rb.AddForce(fwd * (-P.drag * vF * Mathf.Abs(vF) - (grounded ? 35f + off * 600f * H.offroad : 0f) * vF)
+            rb.AddForce(fwd * (-P.drag * vF * Mathf.Abs(vF) - (grounded ? P.roll + off * 600f * H.offroad : 0f) * vF)
                         + right * (-P.drag * 2f * vL * Mathf.Abs(vL)));
 
             if (grounded)

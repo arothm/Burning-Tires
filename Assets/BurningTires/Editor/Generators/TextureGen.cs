@@ -464,6 +464,26 @@ namespace BurningTires.EditorTools
             h = flute * 0.3f + bowl * 0.5f; met = 0.6f; sm = 0.82f + flute * 0.1f; ao = Mathf.Lerp(0.5f, 1f, edge);
         });
 
+        // Moulded lamp glass of older cars: upright ribs crossed by a few level ones
+        public static Set LampRibs() => Make("LampRibs", 256, 5f, (float u, float v, out Color c, out float h, out float met, out float sm, out float ao) =>
+        {
+            float rib = Mathf.Abs(Mathf.Sin(u * Mathf.PI * 12f)), row = 1f - S(0f, 0.03f, Mathf.Abs(Mathf.Repeat(v * 4f, 1f) - 0.5f));
+            float t = 0.72f + 0.28f * rib - row * 0.12f; c = new Color(t, t, t); h = rib * 0.55f - row * 0.35f; met = 1f; sm = 0.96f; ao = 1f;
+        });
+
+        // Where an older lamp shines. Reflector: bright round the bulb (u = 0.5), the bulb itself in the
+        // top strip. Coloured: an even glow behind the ribs, dim enough to keep its colour.
+        public static Texture2D LampGlow(bool reflector)
+        {
+            const int N = 128; var px = new Color[N * N];
+            for (int y = 0; y < N; y++) for (int x = 0; x < N; x++)
+                {
+                    float u = (x + 0.5f) / N, v = (y + 0.5f) / N, d = (u - 0.5f) / 0.3f, e = (v - 0.42f) / 0.42f, g = reflector ? v > 0.9f ? 1f : 0.10f + 0.5f * Mathf.Exp(-(d * d + e * e)) : 0.07f + 0.07f * Mathf.Abs(Mathf.Sin(u * Mathf.PI * 12f));
+                    px[y * N + x] = new Color(g, g, g, 1f);
+                }
+            return Write(reflector ? "LampGlowReflector" : "LampGlowRibs", px, N, true, false);
+        }
+
         // Headlamp cluster seen through the lens: a dark chrome bowl, two projector modules
         // (bright ring, dark glass) and a daytime-running strip along the top edge.
         static float Proj(float u, float v, float cu, out float ring)
