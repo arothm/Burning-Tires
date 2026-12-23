@@ -29,7 +29,7 @@ namespace BurningTires.EditorTools
 
             protected Model(CarSpec s) { spec = s; B = s.body; }
 
-            public static Model For(CarSpec s) => s.model switch { "E01" => new CarE01(s), "E02" => new CarE02(s), "E03" => new CarE03(s), "E04" => new CarE04(s), "E05" => new CarE05(s), "E06" => new CarE06(s), "E07" => new CarE07(s), "D01" => new CarD01(s), "D02" => new CarD02(s), "D03" => new CarD03(s), "D04" => new CarD04(s), "D05" => new CarD05(s), "D06" => new CarD06(s), "D07" => new CarD07(s), "C01" => new CarC01(s), "C02" => new CarC02(s), "C03" => new CarC03(s), "C04" => new CarC04(s), _ => null };
+            public static Model For(CarSpec s) => s.model switch { "E01" => new CarE01(s), "E02" => new CarE02(s), "E03" => new CarE03(s), "E04" => new CarE04(s), "E05" => new CarE05(s), "E06" => new CarE06(s), "E07" => new CarE07(s), "D01" => new CarD01(s), "D02" => new CarD02(s), "D03" => new CarD03(s), "D04" => new CarD04(s), "D05" => new CarD05(s), "D06" => new CarD06(s), "D07" => new CarD07(s), "C01" => new CarC01(s), "C02" => new CarC02(s), "C03" => new CarC03(s), "C04" => new CarC04(s), "C05" => new CarC05(s), _ => null };
 
             // ---------------------------------------------------------------- what a car provides
             protected abstract float Shape(Vector3 p);              // p.x >= 0: both sides are alike
