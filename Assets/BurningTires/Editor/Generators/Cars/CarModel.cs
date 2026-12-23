@@ -29,7 +29,7 @@ namespace BurningTires.EditorTools
 
             protected Model(CarSpec s) { spec = s; B = s.body; }
 
-            public static Model For(CarSpec s) => s.model switch { "E01" => new CarE01(s), "E02" => new CarE02(s), "E03" => new CarE03(s), "E04" => new CarE04(s), "E05" => new CarE05(s), "E06" => new CarE06(s), "E07" => new CarE07(s), _ => null };
+            public static Model For(CarSpec s) => s.model switch { "E01" => new CarE01(s), "E02" => new CarE02(s), "E03" => new CarE03(s), "E04" => new CarE04(s), "E05" => new CarE05(s), "E06" => new CarE06(s), "E07" => new CarE07(s), "D01" => new CarD01(s), _ => null };
 
             // ---------------------------------------------------------------- what a car provides
             protected abstract float Shape(Vector3 p);              // p.x >= 0: both sides are alike
