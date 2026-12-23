@@ -52,11 +52,11 @@ namespace BurningTires.EditorTools
                 if (UpBow > 0f)
                 {
                     float u = y - LineAt(z), c = u > 0f ? UpBow : LowBow, k = Mathf.Max(0f, 0.36f - y), e = (ax - (Plan[z] - c * u * u - LowTuck * k * k)) / Mathf.Sqrt(1f + 4f * c * c * u * u);
-                    foreach (float za in new[] { ZF, ZR }) { float dz = z - za, dy = y - B.wheelRadius; e -= ArchSwell * Field.Bell(Mathf.Sqrt(dz * dz + dy * dy) - ArchR, SwellWide) * Field.Step(0.1f, 0.35f, y); }
+                    foreach (float za in new[] { ZF, ZR }) { float dz = z - za, dy = y - WheelR(za); e -= ArchSwell * Field.Bell(Mathf.Sqrt(dz * dz + dy * dy) - ArchAt(za), SwellWide) * Field.Step(0.1f, 0.35f, y); }
                     return e;
                 }
                 float yc = LineAt(z), w = Plan[z], t = Mathf.Max(0f, TuckY - y), lower = ax - (w - SideLean * (yc - y) - Tuck * t * t), upper = (ax - (w - LineLean * (y - yc))) / Mathf.Sqrt(1f + LineLean * LineLean); float d = Field.Max(lower, upper, LineK);
-                if (ArchSwell > 0f) foreach (float za in new[] { ZF, ZR }) { float dz = z - za, dy = y - B.wheelRadius; d -= ArchSwell * Field.Bell(Mathf.Sqrt(dz * dz + dy * dy) - ArchR, 0.11f) * Field.Step(0.1f, 0.35f, y); }
+                if (ArchSwell > 0f) foreach (float za in new[] { ZF, ZR }) { float dz = z - za, dy = y - WheelR(za); d -= ArchSwell * Field.Bell(Mathf.Sqrt(dz * dz + dy * dy) - ArchAt(za), 0.11f) * Field.Step(0.1f, 0.35f, y); }
                 return d;
             }
             protected virtual float Deck(float ax, float y, float z) => (y - Top[z] + BonnetCrown * Mathf.Pow(ax / 0.77f, 2.5f)) / Slope(Top, z);
@@ -97,7 +97,8 @@ namespace BurningTires.EditorTools
             protected static Func<Piece, bool> Tag(string t) => q => q.tag == t;
             protected static bool Skin(Piece q) => q.group == "Body" && q.tag != "seal" && q.tag != "floor" && q.tag != "bumper";
 
-            protected float ArchD(Vector3 p, float za) { float dy = Mathf.Max(0f, p.y - B.wheelRadius), dz = p.z - za; return Mathf.Max(Mathf.Sqrt(dz * dz + dy * dy) - ArchR, 0.45f - p.x); }
+            protected float ArchAt(float za) => ArchR + WheelR(za) - B.wheelRadius; // ArchR is the front one
+            protected float ArchD(Vector3 p, float za) { float dy = Mathf.Max(0f, p.y - WheelR(za)), dz = p.z - za; return Mathf.Max(Mathf.Sqrt(dz * dz + dy * dy) - ArchAt(za), 0.45f - p.x); }
             protected void Arches(float lip = 0.02f) { foreach (float za in new[] { ZF, ZR }) { float z0 = za; Hole(Sym(p => ArchD(p, z0)), lip); } Area(Sym(p => p.y - Under[p.z] - 0.012f), UNDER, tag: "floor"); }
             // black plastic round the wheel arches
             protected void ArchTrims(float wide, float lift, int mat = UNDER, bool crisp = false) { foreach (float za in new[] { ZF, ZR }) { float z0 = za; Func<Vector3, float> ring = Sym(p => ArchD(p, z0) - wide); Area(ring, mat, 0.001f, crisp ? Plate(ring, lift) : Raised(ring, lift, 0.012f), Paint, "archtrim", crisp ? lift + 0.006f : 0.012f); } }

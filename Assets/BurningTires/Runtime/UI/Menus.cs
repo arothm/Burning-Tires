@@ -414,9 +414,9 @@ namespace BurningTires.UI
         {
             P ??= spec.physics;
             var shown = compare ?? P;
-            int pi = CarSpec.PIOf(shown, spec.body.wheelRadius);
+            int pi = CarSpec.PIOf(shown, spec.body.DriveRadius);
             float kw = shown.torque * shown.peakRpm / 9549f;
-            int top = CarSpec.TopSpeedOf(shown, spec.body.wheelRadius);
+            int top = CarSpec.TopSpeedOf(shown, spec.body.DriveRadius);
             Info(spec.displayName.ToUpperInvariant(), spec.carClass, null, $"TIER {CarRoster.TierOfPI(pi)} · PI {pi}");
             var facts = GameUI.El(infoCard); facts.style.flexDirection = FlexDirection.Row; facts.style.marginTop = 18;
             Fact(facts, Mathf.RoundToInt(kw * 1.36f).ToString(), "HP");

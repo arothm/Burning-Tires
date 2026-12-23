@@ -171,12 +171,11 @@ namespace BurningTires.Vehicles
         void Suspension(float dt)
         {
             GroundedWheels = 0;
-            float R = B.wheelRadius;
             for (int i = 0; i < wheels.Length; i++)
             {
                 var w = wheels[i];
                 Vector3 origin = w.mount.position + transform.up * travel;
-                float len = travel * 2f + R;
+                float len = travel * 2f + B.RadiusAt(w.front);
                 if (UnityEngine.Physics.Raycast(origin, -transform.up, out var hit, len, groundMask, QueryTriggerInteraction.Ignore))
                 {
                     float prev = w.compression;
@@ -227,7 +226,7 @@ namespace BurningTires.Vehicles
             float vF = Vector3.Dot(v, fwd), vL = Vector3.Dot(v, right);
             float speed = Mathf.Sqrt(vF * vF + vL * vL);
             float yawRate = rb.angularVelocity.y;
-            float R = B.wheelRadius, m = P.mass;
+            float R = B.DriveRadius, m = P.mass;
 
             // --- gear selection (auto box with reverse)
             float throttle = c.throttle, brake = c.brake;
@@ -405,7 +404,7 @@ namespace BurningTires.Vehicles
 
             // wheel rotation
             float rot = vF / R * dt * Mathf.Rad2Deg;
-            wheels[0].rot += rot; wheels[1].rot += rot;
+            float frontRot = rot * R / B.wheelRadius; wheels[0].rot += frontRot; wheels[1].rot += frontRot;
             float rearRot = c.handbrake ? 0f : rot + WheelSpin * 0.9f * dt * 60f * Mathf.Rad2Deg * Mathf.Sign(throttle > 0f ? throttle : 1f);
             wheels[2].rot += rearRot; wheels[3].rot += rearRot;
         }
@@ -418,7 +417,6 @@ namespace BurningTires.Vehicles
 
         void LateUpdate()
         {
-            float R = B.wheelRadius;
             foreach (var w in wheels)
             {
                 if (w.steerPivot)

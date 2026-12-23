@@ -29,7 +29,7 @@ namespace BurningTires.EditorTools
 
             protected Model(CarSpec s) { spec = s; B = s.body; }
 
-            public static Model For(CarSpec s) => s.model switch { "E01" => new CarE01(s), "E02" => new CarE02(s), "E03" => new CarE03(s), "E04" => new CarE04(s), "E05" => new CarE05(s), "E06" => new CarE06(s), "E07" => new CarE07(s), "D01" => new CarD01(s), "D02" => new CarD02(s), "D03" => new CarD03(s), "D04" => new CarD04(s), "D05" => new CarD05(s), "D06" => new CarD06(s), "D07" => new CarD07(s), _ => null };
+            public static Model For(CarSpec s) => s.model switch { "E01" => new CarE01(s), "E02" => new CarE02(s), "E03" => new CarE03(s), "E04" => new CarE04(s), "E05" => new CarE05(s), "E06" => new CarE06(s), "E07" => new CarE07(s), "D01" => new CarD01(s), "D02" => new CarD02(s), "D03" => new CarD03(s), "D04" => new CarD04(s), "D05" => new CarD05(s), "D06" => new CarD06(s), "D07" => new CarD07(s), "C01" => new CarC01(s), _ => null };
 
             // ---------------------------------------------------------------- what a car provides
             protected abstract float Shape(Vector3 p);              // p.x >= 0: both sides are alike
@@ -208,6 +208,7 @@ namespace BurningTires.EditorTools
                 return best;
             }
             protected const float LinerRoom = 0.024f;
+            protected float WheelR(float za) => B.RadiusAt(za > B.axleShift); // of the axle at za
             protected abstract float ArchGap(Vector3 p); // how far a point is inside the front wheel's opening
 
             // ---------------------------------------------------------------- parts every car has
@@ -217,7 +218,7 @@ namespace BurningTires.EditorTools
             // the closed dark drum over a wheel
             protected void Liner(float z, float r, float inner, Func<float, float, float> outer, Func<float, float> under = null)
             {
-                var mb = In("Body"); int n = lod == 0 ? 28 : lod == 1 ? 14 : 8; float cy = B.wheelRadius; float Low(float e) => Mathf.Asin(Mathf.Clamp((cy - (under != null ? under(z + e * (r + 0.03f)) + 0.006f : B.rideHeight + 0.03f)) / r, 0f, 1f)); float lowA = Low(1f), lowB = Low(-1f);
+                var mb = In("Body"); int n = lod == 0 ? 28 : lod == 1 ? 14 : 8; float cy = WheelR(z); r += cy - B.wheelRadius; float Low(float e) => Mathf.Asin(Mathf.Clamp((cy - (under != null ? under(z + e * (r + 0.03f)) + 0.006f : B.rideHeight + 0.03f)) / r, 0f, 1f)); float lowA = Low(1f), lowB = Low(-1f);
                 for (int sd = -1; sd <= 1; sd += 2)
                 {
                     var g = new Vector3[4, n + 1]; var t = new Vector2[4, n + 1];

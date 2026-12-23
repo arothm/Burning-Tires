@@ -116,7 +116,7 @@ namespace BurningTires.Game
             for (int i = 0; i < CareerData.Parts.Length; i++) if (c.parts[i] > 0) CareerData.Parts[i].apply(P, c.parts[i]);
             return P;
         }
-        public int PI(OwnedCar c) => CarSpec.PIOf(PhysicsFor(c), Spec(c).body.wheelRadius);
+        public int PI(OwnedCar c) => CarSpec.PIOf(PhysicsFor(c), Spec(c).body.DriveRadius);
         public string Tier(OwnedCar c) => CarRoster.TierOfPI(PI(c));
         public static int TierIndex(string t) => Array.IndexOf(CarRoster.Tiers, t);
 

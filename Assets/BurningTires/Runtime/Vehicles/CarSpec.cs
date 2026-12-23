@@ -13,6 +13,11 @@ namespace BurningTires.Vehicles
         public float trackRear;
         public float TrackAt(bool front) => front || trackRear <= 0f ? track : trackRear;
         public float wheelRadius = 0.31f, tireWidthF = 0.21f, tireWidthR = 0.21f, rimRatio = 0.66f;
+        [Tooltip("Rear wheels where they differ from the front; 0: the same.")]
+        public float wheelRadiusRear, rimRatioRear;
+        public float RadiusAt(bool front) => front || wheelRadiusRear <= 0f ? wheelRadius : wheelRadiusRear;
+        public float RimAt(bool front) => front || rimRatioRear <= 0f ? rimRatio : rimRatioRear;
+        public float DriveRadius => RadiusAt(false); // the engine drives the rear wheels
         public float rideHeight = 0.15f, noseHeight = 0.66f, hoodHeight = 0.9f, deckHeight = 1.04f, tailHeight = 1.02f, roofHeight = 1.44f;
         // stations along the length, 0 = rear bumper, 1 = front bumper:
         // windshield base, roof front, roof rear, rear-window base, B-pillar
@@ -104,7 +109,7 @@ namespace BurningTires.Vehicles
         public int Horsepower => Mathf.RoundToInt(physics.torque * physics.peakRpm / 9549f * 1.36f);
 
         // km/h: power-limited and gearing-limited, whichever is lower
-        public int TopSpeed => TopSpeedOf(physics, body.wheelRadius);
+        public int TopSpeed => TopSpeedOf(physics, body.DriveRadius);
         public static int TopSpeedOf(CarPhysics P, float wheelRadius)
         {
             float power = P.torque * 0.95f * (P.peakRpm * 2f * Mathf.PI / 60f) * 0.86f, v = 10f;
@@ -114,7 +119,7 @@ namespace BurningTires.Vehicles
         }
 
         // Performance Index 100-999: decides the tier a car races in
-        public int PI => PIOf(physics, body.wheelRadius);
+        public int PI => PIOf(physics, body.DriveRadius);
         public static int PIOf(CarPhysics P, float wheelRadius)
         {
             float kwPerTon = P.torque * P.peakRpm / 9549f / (P.mass / 1000f);

@@ -509,7 +509,7 @@ namespace BurningTires.EditorTools
         public static Mesh Corner(CarSpec spec, float tw, bool front)
         {
             var B = spec.body;
-            float R = B.wheelRadius, Rr = RimRadius(B), w = tw / 2;
+            float R = B.RadiusAt(front), Rr = RimRadius(B, front), w = tw / 2;
             float Rd = Rr * 0.82f, xd = -w * 0.25f, th = 0.03f;
             float phi = front ? -0.78f : 0.68f;
             var mb = new MeshBuilder(2);
@@ -540,7 +540,7 @@ namespace BurningTires.EditorTools
             mb.Box(KNUCKLE, new Vector3(xk, 0, 0), new Vector3(0.028f, 0.12f, 0.12f));
             mb.Box(KNUCKLE, new Vector3(xk - 0.008f, Rr * 0.4f, -0.01f), new Vector3(0.026f, Rr * 0.7f, 0.04f), 1f, Quaternion.Euler(0, 0, -4.6f));
             mb.Box(KNUCKLE, new Vector3(xk - 0.004f, -Rr * 0.42f, 0.004f), new Vector3(0.03f, Rr * 0.72f, 0.046f), 1f, Quaternion.Euler(0, 0, 2.9f));
-            return mb.ToMesh($"corner_{R:0.00}_{tw:0.00}_{B.rimRatio:0.00}_{(front ? "F" : "R")}");
+            return mb.ToMesh($"corner_{R:0.00}_{tw:0.00}_{B.RimAt(front):0.00}_{(front ? "F" : "R")}");
         }
 
         // ---------------------------------------------------------------- body-detail maps
@@ -838,7 +838,7 @@ namespace BurningTires.EditorTools
                 var corner = GenAssets.SaveMeshShared(Corner(spec, tw, front));
                 float zA = B.axleShift + (front ? B.wheelbase * 0.5f : -B.wheelbase * 0.5f);
                 float x = (leftSide ? -1f : 1f) * B.TrackAt(front) * 0.5f;
-                var design = new Vector3(x, B.wheelRadius, zA);
+                var design = new Vector3(x, B.RadiusAt(front), zA);
                 var mount = new GameObject("Mount " + names[i]).transform;
                 mount.SetParent(root.transform, false);
                 mount.localPosition = design; // springs are preloaded to hold the static load at full extension = design height

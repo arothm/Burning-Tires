@@ -624,7 +624,7 @@ namespace BurningTires.EditorTools
         }
 
         // ---------------------------------------------------------------- wheels (axis = local X, outer face +X)
-        static float RimRadius(CarBody B) => B.wheelRadius * Mathf.Clamp(B.rimRatio + 0.055f, 0.68f, 0.8f);
+        static float RimRadius(CarBody B, bool front = true) => B.RadiusAt(front) * Mathf.Clamp(B.RimAt(front) + 0.055f, 0.68f, 0.8f);
 
         // a spoke lofted along the radius: a crowned face, rounded shoulders, sides that go in
         static void Spoke(MeshBuilder mb, (float r, float ang, float x, float half)[] st, float depth, bool fine)

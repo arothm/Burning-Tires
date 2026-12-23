@@ -286,7 +286,7 @@ namespace BurningTires.UI
             // physics with the browsed level instead of the installed one
             var test = spec.ClonePhysics();
             for (int i = 0; i < CareerData.Parts.Length; i++) { int l = i == part ? level : car.parts[i]; if (l > 0) CareerData.Parts[i].apply(test, l); }
-            int pi0 = CarSpec.PIOf(P, spec.body.wheelRadius), pi1 = CarSpec.PIOf(test, spec.body.wheelRadius);
+            int pi0 = CarSpec.PIOf(P, spec.body.DriveRadius), pi1 = CarSpec.PIOf(test, spec.body.DriveRadius);
             string t0 = CarRoster.TierOfPI(pi0), t1 = CarRoster.TierOfPI(pi1);
             var def = CareerData.Parts[part];
             Spec(spec, P, null, test);
