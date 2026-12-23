@@ -711,7 +711,7 @@ namespace BurningTires.EditorTools
             Mesh wheelF = null, wheelR = null; if (M != null) { wheelF = GenAssets.SaveMesh(M.Wheel(0, true), $"wheel_{spec.id}_F0"); wheelR = GenAssets.SaveMesh(M.Wheel(0, false), $"wheel_{spec.id}_R0"); }
             Lap("LOD0"); var bodyMats = BodyMaterials(spec, M != null ? BakePaint(M, parts, wheelF, wheelR) : BodyMaps(S, spec.id));
             M?.Materials(bodyMats); Lap("bake");
-            Lap("LOD1+2"); var wheelMats = WheelMaterials(); M?.WheelMaterials(wheelMats);
+            Lap("LOD1+2"); var wheelMats = WheelMaterials(); M?.WheelMaterials(wheelMats); if (M?.WheelAccent != null) wheelMats = new List<Material>(wheelMats) { M.WheelAccent }.ToArray();
             var cornerMats = CornerMaterials(spec);
 
             var root = new GameObject(spec.displayName);

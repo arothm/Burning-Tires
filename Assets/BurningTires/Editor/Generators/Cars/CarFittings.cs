@@ -230,7 +230,7 @@ namespace BurningTires.EditorTools
 
             // ---------------------------------------------------------------- the cabin
             // brings what was added to the parts since `from` back under the skin
-            protected Dictionary<string, int> Here() { var d = new Dictionary<string, int>(); foreach (var g in new[] { "Body", "Door_FL", "Door_FR", "Pop_L", "Pop_R" }) if (lod == 0 || g == "Body" || Moves(g)) d[g] = In(g).v.Count; return d; }
+            protected Dictionary<string, int> Here() { var d = new Dictionary<string, int>(); foreach (var g in new[] { "Body", "Door_FL", "Door_FR", "Door_RL", "Door_RR", "Pop_L", "Pop_R" }) if (lod == 0 || g == "Body" || Moves(g)) d[g] = In(g).v.Count; return d; }
             protected void Tuck(Dictionary<string, int> from, float depth, Vector3? along = null) { foreach (var kv in from) { var mb = In(kv.Key); System.Threading.Tasks.Parallel.For(kv.Value, mb.v.Count, i => { for (int k = 0; k < 4; k++) { var p = mb.v[i]; float d = F(p) + depth; if (d <= 1e-4f) break; var g = Field.Grad(F, p); mb.v[i] = along != null ? p + along.Value * (d / Mathf.Max(0.3f, -Vector3.Dot(g, along.Value))) : p - g * (d / Mathf.Max(0.2f, g.sqrMagnitude)); } }); } }
             // a sports seat; at: on the floor under the front of the cushion; cloth: material of the middle
             protected static void Bucket(MeshBuilder mb, Vector3 at, int cloth = INTERIOR, float tall = 1f, bool rests = true, int seam = -1)
@@ -272,7 +272,7 @@ namespace BurningTires.EditorTools
                 public float sill = 0.92f, doorFront = 0.72f, doorBack = -0.50f, roof = 1.30f, headerZ = 0.18f, tall = 1f;
                 public int drive = -1, cloth = INTERIOR, knob = TRIM, spokeSub = INTERIOR; public float knobR = 0.024f, wheelR = 0.185f; public int carpet = INTERIOR, pedal = TRIM, stitch = -1; public float[] spokes = { 8f, 172f, 270f }; public int dials = 3; public bool panel, boost; public int card = -1; /* gauge: one more dial, on the windscreen pillar */ public int panelSub = PAINT; public Vector3? gauge; public bool winder = true, digital; public float screen; // screen: width of a display standing on the dash
                 public bool vents = true; public float tunnel = 0.175f, lever = 0.13f; // corner vents; top of the tunnel over the floor; length of the gear lever
-                public float rearSill; public float sideTop => rearSill > 0f ? rearSill : sill; // height of the trims beside the bench
+                public float rearBack; /* four doors: the rear end of the rear doors' cards */ public float rearSill; public float sideTop => rearSill > 0f ? rearSill : sill; // height of the trims beside the bench
                 public bool bench = true, benchCloth = true, stack = true; public float benchZ = -0.86f, benchY = 0.22f, shelfY = 0.90f, shelfBack = -1.50f, archZ = -1.2f, benchHalf = 0.60f;
             }
             protected void StandardCabin(CabinPlan c)
@@ -293,6 +293,12 @@ namespace BurningTires.EditorTools
                     Bucket(mb, new Vector3(sd * c.seatX, c.floor + c.seatY, c.seatZ), c.cloth, c.tall, true, c.stitch);
                 }
                 if (c.bench) Bench(mb, c);
+                if (c.rearBack != 0f) for (int sd = -1; sd <= 1; sd += 2)
+                {
+                    var d = In(sd < 0 ? "Door_RL" : "Door_RR"); float z0 = c.doorBack - 0.06f, dm = (z0 + c.rearBack) * 0.5f, dl = z0 - c.rearBack, low = c.floor + 0.02f;
+                    RoundBox(d, INTERIOR, new Vector3(sd * c.half, (low + c.sill) * 0.5f, dm), new Vector3(0.05f, c.sill - low - 0.02f, dl), I, 0.12f, 20, 8); RoundBox(d, INTERIOR, new Vector3(sd * (c.half - 0.014f), c.sill - 0.012f, dm), new Vector3(0.07f, 0.028f, dl - 0.05f), I, 0.3f, 14, 6);
+                    RoundBox(d, INTERIOR, new Vector3(sd * (c.half - 0.040f), c.floor + 0.40f, dm), new Vector3(0.07f, 0.055f, dl * 0.7f), I, 0.4f, 14, 6); RoundBox(d, CHROME, new Vector3(sd * (c.half - 0.030f), c.sill - 0.155f, dm + dl * 0.3f), new Vector3(0.014f, 0.022f, 0.085f), I, 0.4f, 10, 6);
+                }
                 // dashboard: a flat top with a rolled edge, a lower shelf, the centre stack
                 RoundBox(mb, INTERIOR, new Vector3(0, c.dashTop - 0.045f, mid), new Vector3(wide, 0.09f, deep), I, 0.22f, 30, 10); RoundBox(mb, INTERIOR, new Vector3(0, c.dashTop - 0.145f, mid + 0.025f), new Vector3(wide - 0.02f, 0.17f, deep - 0.05f), I, 0.2f, 26, 8); RoundBox(mb, INTERIOR, new Vector3(-dx, c.dashTop - 0.27f, mid + 0.02f), new Vector3(0.56f, 0.10f, deep - 0.05f), I, 0.25f, 22, 8);
                 if (c.vents) foreach (float x in new[] { -c.half + 0.13f, c.half - 0.13f }) { RoundBox(mb, TRIM, new Vector3(x, c.dashTop - 0.105f, c.dashFront + 0.008f), new Vector3(0.115f, 0.062f, 0.03f), I, 0.2f, 16, 6); for (int i = 0; i < 4; i++) RoundBox(mb, DARK, new Vector3(x, c.dashTop - 0.123f + i * 0.012f, c.dashFront - 0.007f), new Vector3(0.095f, 0.004f, 0.012f), I, 0.4f, 8, 4); }
@@ -338,7 +344,7 @@ namespace BurningTires.EditorTools
                 RoundBox(mb, INTERIOR, new Vector3(0, c.floor + c.benchY * 0.45f, c.benchZ), new Vector3(w, c.benchY, 0.46f), I, 0.15f, 24, 8); RoundBox(mb, cl, new Vector3(0, c.floor + c.benchY + 0.05f, c.benchZ), new Vector3(w, 0.16f, 0.50f), Quaternion.Euler(-7f, 0, 0), 0.22f, 28, 10);
                 float h = c.shelfY - (c.floor + c.benchY) - 0.02f; RoundBox(mb, cl, new Vector3(0, c.floor + c.benchY + 0.06f + h * 0.5f, c.benchZ - 0.30f), new Vector3(w, h, 0.14f), lean, 0.2f, 28, 10);
                 mb.Box(INTERIOR, new Vector3(0, c.shelfY, (c.benchZ - 0.42f + c.shelfBack) * 0.5f), new Vector3(c.half * 2f - 0.10f, 0.02f, Mathf.Abs(c.benchZ - 0.42f - c.shelfBack)), 1f);
-                for (int sd = -1; sd <= 1; sd += 2) { mb.Box(INTERIOR, new Vector3(sd * (c.half - 0.02f), (c.floor + c.sideTop) * 0.5f, (c.doorBack + c.shelfBack) * 0.5f - 0.02f), new Vector3(0.03f, c.sideTop - c.floor, c.doorBack - c.shelfBack - 0.02f), 1f); RoundBox(mb, INTERIOR, new Vector3(sd * (c.half - 0.07f), c.floor + 0.24f, c.archZ), new Vector3(0.15f, 0.46f, 0.70f), I, 0.4f, 18, 8); }
+                for (int sd = -1; sd <= 1; sd += 2) { mb.Box(INTERIOR, new Vector3(sd * (c.half - 0.02f), (c.floor + c.sideTop) * 0.5f, ((c.rearBack != 0f ? c.rearBack : c.doorBack) + c.shelfBack) * 0.5f - 0.02f), new Vector3(0.03f, c.sideTop - c.floor, (c.rearBack != 0f ? c.rearBack : c.doorBack) - c.shelfBack - 0.02f), 1f); RoundBox(mb, INTERIOR, new Vector3(sd * (c.half - 0.07f), c.floor + 0.24f, c.archZ), new Vector3(0.15f, 0.46f, 0.70f), I, 0.4f, 18, 8); }
             }
 
             // ---------------------------------------------------------------- wheels
@@ -346,7 +352,7 @@ namespace BurningTires.EditorTools
             // on x; face: height of the face at a radius, from half the tyre's width and the face's outer radius.
             protected Mesh SlottedWheel(int lod, bool front, Outline slot, int slots, Func<float, float, float, float> face, float discR, float capR, float capH, int capSub = RIM, float step = 0.006f, bool spokes = false, string set = "", Outline between = null, float ratio = 0f)
             {
-                float tw = front ? B.tireWidthF : B.tireWidthR, R = B.wheelRadius, Rr = R * (ratio > 0f ? ratio : B.rimRatio), w = tw / 2f; var mb = new MeshBuilder(WHEEL_SUBS);
+                float tw = front ? B.tireWidthF : B.tireWidthR, R = B.wheelRadius, Rr = R * (ratio > 0f ? ratio : B.rimRatio), w = tw / 2f; var mb = new MeshBuilder(WHEEL_SUBS + (WheelAccent != null ? 1 : 0));
                 WheelBase(mb, R, Rr, tw, lod, discR);
                 float r1 = Rr - 0.006f, fold = 1f; if (lod == 2 && spokes && slots > 8) { slots /= 2; fold = 0.5f; } float T = Mathf.PI * 2f / slots; // far away: half as many, twice as wide
                 var s = Face((r, a) => face(r, w, r1), 0.012f, r1, lod == 0 ? 24 : lod == 1 ? 9 : 4, lod == 0 ? 112 : lod == 1 ? spokes ? Mathf.Max(44, slots * 6) : 44 : spokes ? slots * 4 : 16); // spokes: the openings are large and stay open far away
@@ -357,6 +363,7 @@ namespace BurningTires.EditorTools
                 int seg = lod == 0 ? 40 : 14; float hx = face(0f, w, r1);
                 mb.Dome(capSub, new Vector3(hx - 0.001f, 0, 0), Quaternion.Euler(0, 90, 0), new Vector3(capR, capR, capH), seg, lod == 0 ? 8 : 3);
                 if (lod == 0) { var l = new List<Vector3>(); for (int k = 0; k <= 40; k++) { float a = k / 40f * Mathf.PI * 2f; l.Add(new Vector3(hx + 0.0004f, Mathf.Cos(a) * (capR + 0.0025f), Mathf.Sin(a) * (capR + 0.0025f))); } mb.Tube(WDARK, l, 0.0016f, 5, 1); }
+                if (WheelAccent != null && lod < 2) { float ra = r1 - 0.008f; var l = new List<Vector3>(); int n = lod == 0 ? 56 : 24; for (int k = 0; k <= n; k++) { float a = k / (float)n * Mathf.PI * 2f; l.Add(new Vector3(face(ra, w, r1) + 0.0004f, Mathf.Cos(a) * ra, Mathf.Sin(a) * ra)); } mb.Tube(WHEEL_SUBS, l, 0.0026f, lod == 0 ? 4 : 3, 1); }
                 return mb.Tidy().ToMesh($"wheel_{spec.id}{set}_{(front ? "F" : "R")}_{lod}");
             }
         }
