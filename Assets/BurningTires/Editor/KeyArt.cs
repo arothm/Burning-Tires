@@ -29,23 +29,23 @@ namespace BurningTires.EditorTools
         {
             // rain at night, two rivals coming at the camera
             new Scene { region = Region.Downtown, kind = RoadKind.Street, hour = 21.5f, sky = Weather.Kind.Rain, cam = new Vector3(2.5f, 0.62f, 7.4f), look = new Vector3(1.75f, 1.15f, 0f), fov = 44f, rim = new Color(0.45f, 0.65f, 1f),
-                cars = new[] { new Car { id = "zenith", paint = "#ff3a10", across = -0.1f, along = 1.3f, yaw = 9f, steer = -12f }, new Car { id = "nomad", paint = "#1c62ff", across = 3.4f, along = -7.5f, yaw = -3f } },
+                cars = new[] { new Car { id = "koenix", paint = "#ff3a10", across = -0.1f, along = 1.3f, yaw = 9f, steer = -12f }, new Car { id = "gtr35", paint = "#1c62ff", across = 3.4f, along = -7.5f, yaw = -3f } },
                 focus = new Vector2(0.68f, 0.42f), speed = 0.05f, lift = 1.35f, dark = new Color(0.03f, 0.06f, 0.16f), light = new Color(1f, 0.84f, 0.62f), contrast = 1.12f, colour = 1.2f },
             // sunset in the pines
             new Scene { region = Region.Highlands, kind = RoadKind.Country, hour = 18.3f, sky = Weather.Kind.Fair, cam = new Vector3(-2.2f, 0.95f, -6.6f), look = new Vector3(-0.35f, 1.5f, 6f), fov = 47f, rim = new Color(1f, 0.62f, 0.3f),
-                cars = new[] { new Car { id = "kestrel", paint = "#ffa012", across = 0.95f, along = 0.2f, yaw = -9f, steer = -10f }, new Car { id = "aurora", paint = "#f0f1f4", across = 1.3f, along = 15f, yaw = -3f } },
+                cars = new[] { new Car { id = "huayro", paint = "#ffa012", across = 0.95f, along = 0.2f, yaw = -9f, steer = -10f }, new Car { id = "mclarin", paint = "#f0f1f4", across = 1.3f, along = 15f, yaw = -3f } },
                 focus = new Vector2(0.72f, 0.42f), speed = 0.06f, lift = 1.4f, dark = new Color(0.14f, 0.06f, 0.14f), light = new Color(1f, 0.8f, 0.52f), contrast = 1.08f, colour = 1.1f },
             // two muscle cars in the canyon
-            new Scene { region = Region.Canyon, kind = RoadKind.Country, hour = 17.1f, sky = Weather.Kind.Fair, cam = new Vector3(2.9f, 0.7f, 7.4f), look = new Vector3(1.75f, 1.25f, 0f), fov = 46f, rim = new Color(1f, 0.8f, 0.5f),
-                cars = new[] { new Car { id = "stallion", paint = "#d4141c", across = 0.1f, along = 0.9f, yaw = 17f, steer = -22f }, new Car { id = "bandit", paint = "#202329", across = 3.6f, along = -10f, yaw = 3f } },
+            new Scene { region = Region.Canyon, kind = RoadKind.Country, hour = 17.1f, sky = Weather.Kind.Fair, cam = new Vector3(2.9f, 1.25f, 7.4f), look = new Vector3(1.75f, 1.0f, 0f), fov = 46f, rim = new Color(1f, 0.8f, 0.5f),
+                cars = new[] { new Car { id = "mustong", paint = "#d4141c", across = 0.1f, along = 0.9f, yaw = 17f, steer = -22f }, new Car { id = "hellkat", paint = "#202329", across = 3.6f, along = -10f, yaw = 12f } },
                 focus = new Vector2(0.67f, 0.42f), speed = 0.06f, lift = 1.0f, dark = new Color(0.14f, 0.06f, 0.05f), light = new Color(1f, 0.87f, 0.62f), contrast = 1.12f, colour = 1.12f },
             // the police on somebody's tail
             new Scene { region = Region.OldTown, kind = RoadKind.Avenue, hour = 21.8f, sky = Weather.Kind.Rain, cam = new Vector3(2.7f, 0.68f, 8.2f), look = new Vector3(1.8f, 1.25f, 0f), fov = 43f, rim = new Color(0.4f, 0.5f, 1f),
-                cars = new[] { new Car { id = "ronin", paint = "#aeb4c0", across = 0.1f, along = 1.4f, yaw = -10f, steer = 14f }, new Car { id = "raptor", police = true, across = 4.0f, along = -6.5f, yaw = -5f }, new Car { id = "raptor", police = true, across = -3.0f, along = -9f, yaw = 4f } },
+                cars = new[] { new Car { id = "porshe918", paint = "#4a515c", across = 0.1f, along = 1.4f, yaw = -10f, steer = 14f }, new Car { id = "mustong", police = true, across = 4.0f, along = -6.5f, yaw = -5f }, new Car { id = "mustong", police = true, across = -3.0f, along = -9f, yaw = 4f } },
                 focus = new Vector2(0.66f, 0.42f), speed = 0.05f, lift = 1.35f, dark = new Color(0.05f, 0.04f, 0.17f), light = new Color(0.85f, 0.9f, 1f), contrast = 1.14f, colour = 1.25f },
             // dusk at the container terminal
             new Scene { region = Region.Harbour, kind = RoadKind.Avenue, hour = 19.0f, sky = Weather.Kind.Cloudy, cam = new Vector3(-2.3f, 0.8f, -6.2f), look = new Vector3(-0.5f, 1.5f, 5f), fov = 48f, rim = new Color(1f, 0.55f, 0.35f),
-                cars = new[] { new Car { id = "spectre", paint = "#6a22f0", across = 0.85f, along = 0.5f, yaw = -13f, steer = -12f }, new Car { id = "hornet", paint = "#ffd21a", across = -1.9f, along = 12f, yaw = 2f } },
+                cars = new[] { new Car { id = "aventadoor", paint = "#6a22f0", across = 0.85f, along = 0.5f, yaw = -13f, steer = -12f }, new Car { id = "corvet", paint = "#ffd21a", across = -1.9f, along = 12f, yaw = 2f } },
                 focus = new Vector2(0.7f, 0.42f), speed = 0.05f, lift = 1.45f, dark = new Color(0.07f, 0.05f, 0.17f), light = new Color(1f, 0.76f, 0.56f), contrast = 1.08f, colour = 1.12f },
         };
 

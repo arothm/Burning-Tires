@@ -28,6 +28,9 @@ namespace BurningTires.Vehicles
             return "A";
         }
 
+        public bool Has(string id) => System.Array.Exists(cars, c => c && c.id == id);
+
+        // the first car when there is no such id
         public CarSpec Get(string id)
         {
             foreach (var c in cars) if (c && c.id == id) return c;

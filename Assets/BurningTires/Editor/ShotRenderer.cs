@@ -12,7 +12,7 @@ namespace BurningTires.EditorTools
 {
     // Renders cars (and other prefabs) to PNG from batch mode, for art checks without a player build:
     //   Unity.exe -batchmode -projectPath . -executeMethod BurningTires.EditorTools.ShotRenderer.Cars
-    //             -btCars pico,kestrel -btOut D:/shots [-btGen] [-btSize 1280x720] -quit
+    //             -btCars pico,gt3 -btOut D:/shots [-btGen] [-btSize 1280x720] -quit
     // Each car gets a sheet: front 3/4, rear 3/4, side, front, a lamp, the cabin and a wheel.
     public static class ShotRenderer
     {

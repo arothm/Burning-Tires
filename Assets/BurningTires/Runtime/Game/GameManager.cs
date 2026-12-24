@@ -71,7 +71,7 @@ namespace BurningTires.Game
                 if (Has("-bt-rich"))
                 {
                     career.data.money = 90000;
-                    foreach (var id in new[] { "breeze", "ranger", "saber" }) if (roster.Get(id)) career.BuyCar(id);
+                    foreach (var id in new[] { "mako", "trevo", "sivik" }) if (roster.Get(id)) career.BuyCar(id);
                     career.SetCurrent(career.data.cars[0].uid); owned = career.Current;
                 }
                 if (Arg("-bt-gps") != null && player) gps.Set(W.GetLocation(Arg("-bt-gps")), player.transform.position, player.transform.forward); // drives there with -bt-autodrive
@@ -112,6 +112,7 @@ namespace BurningTires.Game
             career = new Career(roster);
             if (!career.Load()) return false;
             StartFreeRoam();
+            if (career.Refunded > 0) hud.Toast($"OLD CARS TAKEN BACK \u00b7 +{Career.Fmt(career.Refunded)}", Color.white);
             return true;
         }
 

@@ -70,9 +70,26 @@ namespace BurningTires.Game
                 data = JsonUtility.FromJson<CareerSave>(File.ReadAllText(SavePath));
                 if (data == null || data.cars.Count == 0) return false;
                 foreach (var c in data.cars) if (c.parts == null || c.parts.Length != CareerData.Parts.Length) Array.Resize(ref c.parts, CareerData.Parts.Length);
+                Refunded = RefundRemovedCars(); if (Refunded > 0) Save();
                 return true;
             }
             catch (Exception e) { Debug.LogWarning("[BurningTires] could not read the save: " + e.Message); return false; }
+        }
+
+        // what the save got back for cars that are no longer in the game
+        public int Refunded { get; private set; }
+
+        // cars that left the game are taken back at their full price, with what was spent on them
+        public int RefundRemovedCars()
+        {
+            int back = 0;
+            foreach (var c in data.cars) if (CareerData.RemovedCars.TryGetValue(c.id ?? "", out int price) && !roster.Has(c.id)) back += price + Mathf.RoundToInt(c.spent);
+            if (back == 0) return 0;
+            data.cars.RemoveAll(c => CareerData.RemovedCars.ContainsKey(c.id ?? "") && !roster.Has(c.id));
+            AddMoney(back);
+            if (data.cars.Count == 0) NewCar("pico", null);
+            data.current = Current.uid;
+            return back;
         }
 
         public bool readOnly; // test runs never touch the player's save

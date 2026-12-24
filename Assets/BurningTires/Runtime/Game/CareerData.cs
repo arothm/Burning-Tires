@@ -9,6 +9,14 @@ namespace BurningTires.Game
     {
         public const int StartMoney = 3000;
 
+        // cars that are no longer in the game and what they cost: a save that still has one gets its money back
+        public static readonly System.Collections.Generic.Dictionary<string, int> RemovedCars = new System.Collections.Generic.Dictionary<string, int>
+        {
+            ["ranger"] = 9000, ["breeze"] = 11000, ["bandit"] = 22000, ["saber"] = 26000, ["vector"] = 30000, ["cobalt"] = 34000,
+            ["stallion"] = 48000, ["tempest"] = 58000, ["ronin"] = 66000, ["hornet"] = 74000, ["nomad"] = 112000, ["valkyr"] = 128000,
+            ["kestrel"] = 150000, ["raptor"] = 178000, ["phantom"] = 290000, ["aurora"] = 360000, ["spectre"] = 420000, ["zenith"] = 520000,
+        };
+
         // ---------------------------------------------------------------- tuning parts
         public static readonly string[] PartLevels = { "Stock", "Street", "Sport", "Race" };
         public static readonly float[] LevelCost = { 0f, 0.06f, 0.13f, 0.25f };
