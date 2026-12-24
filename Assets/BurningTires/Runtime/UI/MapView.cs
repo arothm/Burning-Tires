@@ -18,16 +18,18 @@ namespace BurningTires.UI
         float zoom = 1f;         // 1 shows the whole city across the view's height
         int a = -1, b = -1; Vector2 pa, pb; float moved;
 
-        public MapView(Texture2D tex, GameManager gm)
+        readonly MapStyle style_; // the look at this time of day
+
+        public MapView(Hud hud, GameManager gm)
         {
-            this.gm = gm;
+            this.gm = gm; bool night = MapStyle.Night; style_ = night ? MapStyle.Dark : MapStyle.Day; style.backgroundColor = style_.water;
             style.overflow = Overflow.Hidden;
             image = GameUI.El(this);
             image.style.position = Position.Absolute;
-            image.style.backgroundImage = tex;
+            image.style.backgroundImage = hud.MapPicture(night);
             image.pickingMode = PickingMode.Ignore;
-            roads = GameUI.El(this); GameUI.Abs(roads, 0, 0, 0, 0); roads.pickingMode = PickingMode.Ignore; roads.generateVisualContent += c => { if (H > 0f) { Minimap.Roads(c.painter2D, CityLayout.Get(), ToView, Scale, new Vector3(centre.x, 0, centre.y), Mathf.Max(H, resolvedStyle.width) * 0.75f / Scale); } };
-            names = GameUI.El(this); GameUI.Abs(names, 0, 0, 0, 0); names.pickingMode = PickingMode.Ignore; foreach (var r in Regions()) { var l = GameUI.Lbl(names, CityLayout.Name(r.r).ToUpperInvariant(), "bt-info-text"); l.style.position = Position.Absolute; l.style.marginTop = 0; l.style.unityTextAlign = TextAnchor.MiddleCenter; l.style.width = 300; l.style.fontSize = 19; l.style.letterSpacing = 3; l.style.color = new Color(1, 1, 1, 0.62f); l.pickingMode = PickingMode.Ignore; labels.Add((l, r.at)); }
+            roads = GameUI.El(this); GameUI.Abs(roads, 0, 0, 0, 0); roads.pickingMode = PickingMode.Ignore; roads.generateVisualContent += c => { if (H > 0f) { Minimap.Roads(c.painter2D, CityLayout.Get(), ToView, Scale, new Vector3(centre.x, 0, centre.y), Mathf.Max(H, resolvedStyle.width) * 0.75f / Scale, style_); } };
+            names = GameUI.El(this); GameUI.Abs(names, 0, 0, 0, 0); names.pickingMode = PickingMode.Ignore; foreach (var r in Regions()) { var l = GameUI.Lbl(names, CityLayout.Name(r.r).ToUpperInvariant(), "hud-label"); l.style.position = Position.Absolute; l.style.marginTop = 0; l.style.unityTextAlign = TextAnchor.MiddleCenter; l.style.width = 300; l.style.fontSize = 19; l.style.letterSpacing = 3; l.style.color = style_.label; l.style.unityTextOutlineColor = style_.labelEdge; l.style.unityTextOutlineWidth = night ? 0.6f : 1.2f; l.pickingMode = PickingMode.Ignore; labels.Add((l, r.at)); }
             overlay = GameUI.El(this);
             GameUI.Abs(overlay, 0, 0, 0, 0);
             overlay.pickingMode = PickingMode.Ignore;
@@ -80,6 +82,20 @@ namespace BurningTires.UI
             Place();
         }
 
+        // the whole way from the car to the destination in view
+        public void Fit(Gps g)
+        {
+            focus = g.Target; if (g.line.Count < 2 || H <= 0f) { if (focus != null) Focus(focus); return; }
+            Vector3 lo = g.line[0], hi = lo; foreach (var p in g.line) { lo = Vector3.Min(lo, p); hi = Vector3.Max(hi, p); }
+            centre = new Vector2((lo.x + hi.x) * 0.5f, (lo.z + hi.z) * 0.5f); float per = H / (CityLayout.HalfZ * 2.06f); // units per metre at zoom 1
+            zoom = Mathf.Clamp(Mathf.Min(resolvedStyle.width * 0.8f / Mathf.Max(300f, hi.x - lo.x), H * 0.78f / Mathf.Max(300f, hi.z - lo.z)) / per, 0.7f, 8f); Place();
+        }
+
+        public void Unfocus() { focus = null; overlay.MarkDirtyRepaint(); }
+
+        // where a location's pin is, in this view (for tests)
+        public Vector2 PinAt(CityLayout.Location l) => ToView(l.x, l.z);
+
         public void Look(Vector3 p) { zoom = 2f; centre = new Vector2(p.x, p.z); Place(); }
 
         void ZoomAt(Vector2 at, float k)
@@ -124,12 +140,18 @@ namespace BurningTires.UI
                 for (float s = 0; s <= race.track.length; s += 12f) { var q = race.track.PointAt(s); var v = ToView(q.x, q.z); if (s == 0) p.MoveTo(v); else p.LineTo(v); }
                 p.ClosePath(); p.Stroke();
             }
+            else if (gm.gps.Target != null && gm.player) for (int pass = 0; pass < 2; pass++)
+            {
+                p.strokeColor = pass == 0 ? style_.routeCasing : style_.route; p.lineWidth = pass == 0 ? 10f : 6.5f; p.lineJoin = LineJoin.Round; p.lineCap = LineCap.Round; p.BeginPath(); bool first = true; var last = Vector2.zero;
+                foreach (var q in gm.gps.Ahead(gm.player.transform.position, 1e9f)) { var v = ToView(q.x, q.z); if (first) p.MoveTo(v); else if ((v - last).sqrMagnitude < 6f) continue; else p.LineTo(v); last = v; first = false; }
+                if (!first) p.Stroke();
+            }
             foreach (var l in CityLayout.Get().locations) if (l != focus) Pin(p, l, 17f);
             if (focus != null)
             {
                 var c = ToView(focus.x, focus.z);
                 float k = 0.5f + 0.5f * Mathf.Sin(Time.realtimeSinceStartup * 5f);
-                p.strokeColor = new Color(1, 1, 1, 0.8f - 0.5f * k); p.lineWidth = 4f;
+                var ring = style_.route; ring.a = 0.9f - 0.5f * k; p.strokeColor = ring; p.lineWidth = 4f;
                 p.BeginPath(); p.Arc(c, 32f + 10f * k, Angle.Degrees(0), Angle.Degrees(360)); p.Stroke();
                 Pin(p, focus, 26f);
             }
@@ -152,7 +174,7 @@ namespace BurningTires.UI
         void Pin(Painter2D p, CityLayout.Location l, float r)
         {
             var c = ToView(l.x, l.z);
-            p.fillColor = new Color(0.03f, 0.04f, 0.05f, 0.95f);
+            p.fillColor = style_.pinEdge;
             p.BeginPath(); p.Arc(c, r + 3f, Angle.Degrees(0), Angle.Degrees(360)); p.Fill();
             p.fillColor = l.color;
             p.BeginPath(); p.Arc(c, r, Angle.Degrees(0), Angle.Degrees(360)); p.Fill();

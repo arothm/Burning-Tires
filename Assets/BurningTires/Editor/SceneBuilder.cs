@@ -88,14 +88,7 @@ namespace BurningTires.EditorTools
             var hudGo = new GameObject("HUD");
             UiSetup.Document(hudGo, UiSetup.Panel(), 0); // first, so the document exists when the HUD wakes
             var hud = hudGo.AddComponent<Hud>();
-            var mapPx = System.Array.ConvertAll(Minimap.Pixels(BurningTires.World.CityLayout.Get()), c => (Color)c);
-            hud.minimap = TextureGen.WriteRect("Minimap", mapPx, Minimap.Size, Minimap.Size, true, true);
-            // the map is shown magnified: full size whatever the texture-quality option, no mips
-            var mapImp = (TextureImporter)AssetImporter.GetAtPath(AssetDatabase.GetAssetPath(hud.minimap));
-            mapImp.ignoreMipmapLimit = true;
-            mapImp.mipmapEnabled = false;
-            mapImp.SaveAndReimport();
-            hud.minimap = AssetDatabase.LoadAssetAtPath<Texture2D>(mapImp.assetPath);
+            hud.minimap = MapPicture.Make(false); hud.minimapNight = MapPicture.Make(true);
             var panel = UiSetup.Panel();
             var sheet = AssetDatabase.LoadAssetAtPath<UnityEngine.UIElements.StyleSheet>("Assets/BurningTires/UI/Game.uss");
             hud.panelSettings = panel; hud.styleSheet = sheet;

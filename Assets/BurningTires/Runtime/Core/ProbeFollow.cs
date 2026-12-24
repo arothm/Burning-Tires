@@ -14,7 +14,11 @@ namespace BurningTires.Core
         int renderId = -1;
         float next, started;
 
-        void Awake() => probe = GetComponent<ReflectionProbe>();
+        int mask = -1; bool skyOnly;
+        // only the sky, nothing of the city: nearly free
+        public bool SkyOnly { set { if (!probe) probe = GetComponent<ReflectionProbe>(); if (mask == -1) mask = probe.cullingMask == 0 ? ~0 : probe.cullingMask; if (value == skyOnly) return; skyOnly = value; probe.cullingMask = value ? 0 : mask; next = 0f; } }
+
+        void Awake() { if (!probe) probe = GetComponent<ReflectionProbe>(); }
 
         void LateUpdate()
         {

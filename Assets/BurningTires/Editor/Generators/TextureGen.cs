@@ -837,9 +837,9 @@ namespace BurningTires.EditorTools
             return WriteRect(name, px, S, S, true, true);
         }
 
-        public static Texture2D WriteRect(string name, Color[] px, int w, int h, bool srgb, bool alpha = false)
+        public static Texture2D WriteRect(string name, Color[] px, int w, int h, bool srgb, bool alpha = false, bool always = false)
         {
-            if (KeepTextures) { var disk = AssetDatabase.LoadAssetAtPath<Texture2D>($"{Dir}/{name}.png"); if (disk) return disk; }
+            if (KeepTextures && !always) { var disk = AssetDatabase.LoadAssetAtPath<Texture2D>($"{Dir}/{name}.png"); if (disk) return disk; }
             Directory.CreateDirectory(Dir);
             var tex = new Texture2D(w, h, TextureFormat.RGBA32, false, !srgb);
             tex.SetPixels(px);

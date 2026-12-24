@@ -91,7 +91,7 @@ namespace BurningTires.Core
         void LateUpdate()
         {
             // autodrive (a test drive along the roads) overrides CarInput, which runs in Update; -bt-lane <m> shifts it to the right
-            if (autodrive && player && Game.GameManager.Instance.race == null) { driver ??= new World.RoadDriver { shift = laneShift }; player.controls = driver.Drive(player); }
+            if (autodrive && player && Game.GameManager.Instance.race == null) { driver ??= new World.RoadDriver { shift = laneShift, gps = Game.GameManager.Instance.gps }; player.controls = driver.Drive(player); }
         }
         World.RoadDriver driver;
 

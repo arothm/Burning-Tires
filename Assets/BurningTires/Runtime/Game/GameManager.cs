@@ -74,6 +74,7 @@ namespace BurningTires.Game
                     foreach (var id in new[] { "breeze", "ranger", "saber" }) if (roster.Get(id)) career.BuyCar(id);
                     career.SetCurrent(career.data.cars[0].uid); owned = career.Current;
                 }
+                if (Arg("-bt-gps") != null && player) gps.Set(W.GetLocation(Arg("-bt-gps")), player.transform.position, player.transform.forward); // drives there with -bt-autodrive
                 string ev = Arg("-bt-race");
                 if (ev != null)
                 {
@@ -116,6 +117,7 @@ namespace BurningTires.Game
 
         void StartFreeRoam()
         {
+            gps.Clear();
             owned = career.Current;
             Vector3 pos; float yaw;
             if (career.data.hasPosition && career.data.world == CityLayout.WorldVersion && !TestMode) { pos = career.data.position; yaw = career.data.yaw; }
@@ -270,9 +272,13 @@ namespace BurningTires.Game
         }
         bool lightsManual;
 
+        // directions to the place chosen on the map
+        public readonly Gps gps = new Gps();
+
         void FreeRoam(float dt)
         {
             if (!player) return;
+            if (gps.Update(player.transform.position, player.transform.forward, dt)) { hud.Toast($"ARRIVED  \u00b7  {gps.Target.name.ToUpperInvariant()}", Color.white); if (TestMode) Debug.Log($"[BurningTires] gps: arrived at {gps.Target.name}, t {Time.timeSinceLevelLoad:F0}"); gps.Clear(); }
             // wreck: burn for a moment, then a tow to the nearest garage
             if (player.Wrecked)
             {
@@ -360,6 +366,7 @@ namespace BurningTires.Game
         // ------------------------------------------------------------ shops and events
         public void EnterLocation(CityLayout.Location loc)
         {
+            if (gps.Target == loc) gps.Clear();
             if (loc.type == "event")
             {
                 if (!career.CanEnter(loc.ev)) { hud.Toast("TOO FAST FOR THIS TIER", new Color(1f, 0.3f, 0.3f)); return; }

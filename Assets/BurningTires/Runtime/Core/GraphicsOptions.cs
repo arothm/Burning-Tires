@@ -298,10 +298,7 @@ namespace BurningTires.Core
                 }
                 if (volume.profile.TryGet(out MotionBlur mb))
                 {
-                    mb.active = s.motionBlur >= 0 && !HasArg("-bt-noblur");
-                    int m = L(s.motionBlur);
-                    mb.intensity.Override(m switch { 0 => 0.15f, 1 => 0.25f, 2 => 0.4f, _ => 0.55f });
-                    mb.quality.Override(m >= 3 ? MotionBlurQuality.High : m >= 1 ? MotionBlurQuality.Medium : MotionBlurQuality.Low);
+                    mb.active = false; // it smears the car over the road: SpeedBlurFeature does this now
                 }
                 if (volume.profile.TryGet(out ScreenSpaceReflectionVolumeSettings ssr))
                 {
@@ -313,6 +310,7 @@ namespace BurningTires.Core
                     ssr.maxRayLength.Override(wq >= 3 ? 60f : 35f);
                 }
             }
+            SpeedBlurFeature.Level = s.motionBlur < 0 || HasArg("-bt-noblur") ? -1 : L(s.motionBlur);
             AudioListener.volume = Mathf.Clamp01(s.masterVolume);
             QualitySettings.lodBias = L(s.lod) switch { 0 => 0.7f, 1 => 1.1f, 2 => 1.6f, _ => 2.4f };
             // the land around the city: terrain detail and forest distance follow the LOD options
@@ -336,9 +334,11 @@ namespace BurningTires.Core
             {
                 var rp = probe.GetComponent<ReflectionProbe>();
                 int wr = L(s.waterReflections);
-                probe.interval = wr switch { 0 => 0f, 1 => 4f, 2 => 1.5f, _ => 0.5f };
-                rp.resolution = wr >= 3 ? 512 : wr == 2 ? 256 : 128;
-                rp.enabled = wr > 0;
+                // "Sky only" still needs the sky: without it water, windows and paint reflect black
+                probe.interval = wr switch { 0 => 12f, 1 => 4f, 2 => 1.5f, _ => 0.5f };
+                rp.resolution = wr >= 3 ? 512 : wr == 2 ? 256 : wr == 1 ? 128 : 64;
+                probe.SkyOnly = wr == 0; rp.enabled = true; Shader.SetGlobalFloat("_BTSkyWater", wr == 0 ? 1f : 0f);
+                rp.size = new Vector3(40000f, 6000f, 40000f); // the river's one mesh crosses the whole map
             }
             // city life
             var traffic = World.Traffic.Instance;

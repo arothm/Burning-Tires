@@ -22,14 +22,18 @@ namespace BurningTires.EditorTools
             var bounce = Ensure<LightBounceFeature>(data, "Light Bouncing");
             bounce.shader = AssetDatabase.LoadAssetAtPath<Shader>("Assets/BurningTires/Shaders/LightBounce.shader");
             EditorUtility.SetDirty(bounce);
+            Blur(data);
             var ssr = Ensure<ScreenSpaceReflectionRendererFeature>(data, "Screen Space Reflection");
             // active in the asset, so the build keeps their shaders and resources (inactive features
             // are stripped); GraphicsOptions switches them at runtime
             bounce.SetActive(true);
             ssr.SetActive(true);
             EditorUtility.SetDirty(data);
+            var phone = AssetDatabase.LoadAssetAtPath<UniversalRendererData>("Assets/Settings/Mobile_Renderer.asset"); if (phone) { Blur(phone); EditorUtility.SetDirty(phone); }
             AssetDatabase.SaveAssets();
         }
+
+        static void Blur(UniversalRendererData data) { var f = Ensure<SpeedBlurFeature>(data, "Speed Blur"); f.shader = AssetDatabase.LoadAssetAtPath<Shader>("Assets/BurningTires/Shaders/SpeedBlur.shader"); f.SetActive(true); EditorUtility.SetDirty(f); }
 
         static void Remove<T>(UniversalRendererData data) where T : ScriptableRendererFeature
         {

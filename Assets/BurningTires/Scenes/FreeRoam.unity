@@ -470,7 +470,6 @@ GameObject:
   - component: {fileID: 15362334}
   - component: {fileID: 15362337}
   - component: {fileID: 15362336}
-  - component: {fileID: 15362335}
   m_Layer: 0
   m_Name: River
   m_TagString: Untagged
@@ -493,19 +492,6 @@ Transform:
   m_Children: []
   m_Father: {fileID: 1751859354}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &15362335
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 15362333}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 8bb0a39aa7036a24095ff64c050cded0, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: BurningTires.Runtime::BurningTires.World.WaterFlow
-  speed: {x: 0.006, y: 0.0015}
 --- !u!23 &15362336
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -22418,6 +22404,7 @@ MonoBehaviour:
   car: {fileID: 0}
   carName: 
   minimap: {fileID: 2800000, guid: 3969d54c3b9265847815b56b41abdd64, type: 3}
+  minimapNight: {fileID: 2800000, guid: f472f60d7c4acc8468ad63d8220f738b, type: 3}
   panelSettings: {fileID: 11400000, guid: 12859d4be9888544ebe4557f02dbbb5e, type: 2}
   styleSheet: {fileID: 7433441132597879392, guid: a228e0fa8bc17b8408e784fa4b5f372f, type: 3}
 --- !u!114 &1551177738
