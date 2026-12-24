@@ -119,7 +119,7 @@ NavMeshSettings:
     debug:
       m_Flags: 0
   m_NavMeshData: {fileID: 0}
---- !u!1 &1279962799
+--- !u!1 &3479367
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -127,8 +127,8 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 1279962800}
-  - component: {fileID: 1279962801}
+  - component: {fileID: 3479368}
+  - component: {fileID: 3479369}
   m_Layer: 0
   m_Name: Tile -3 6
   m_TagString: Untagged
@@ -136,37 +136,37 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!4 &1279962800
+--- !u!4 &3479368
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1279962799}
+  m_GameObject: {fileID: 3479367}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
-  - {fileID: 1455545465}
+  - {fileID: 1103682726}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &1279962801
+--- !u!114 &3479369
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1279962799}
+  m_GameObject: {fileID: 3479367}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: be90d3d88b71cee4ba20ab98657f8dbb, type: 3}
   m_Name: 
   m_EditorClassIdentifier: BurningTires.Runtime::BurningTires.World.TileInfo
   own:
-  - {fileID: -3807124809549596124, guid: a1cfee52fb533cf4abcba0363a1ff1df, type: 2}
---- !u!1 &1455545464
+  - {fileID: -2586910955040068431, guid: a1cfee52fb533cf4abcba0363a1ff1df, type: 2}
+--- !u!1 &1103682725
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -174,10 +174,10 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 1455545465}
-  - component: {fileID: 1455545468}
-  - component: {fileID: 1455545467}
-  - component: {fileID: 1455545466}
+  - component: {fileID: 1103682726}
+  - component: {fileID: 1103682729}
+  - component: {fileID: 1103682728}
+  - component: {fileID: 1103682727}
   m_Layer: 0
   m_Name: Road_-6_12
   m_TagString: Untagged
@@ -185,28 +185,28 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 64
   m_IsActive: 1
---- !u!4 &1455545465
+--- !u!4 &1103682726
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1455545464}
+  m_GameObject: {fileID: 1103682725}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 1279962800}
+  m_Father: {fileID: 3479368}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!64 &1455545466
+--- !u!64 &1103682727
 MeshCollider:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1455545464}
+  m_GameObject: {fileID: 1103682725}
   m_Material: {fileID: 0}
   m_IncludeLayers:
     serializedVersion: 2
@@ -221,14 +221,14 @@ MeshCollider:
   serializedVersion: 5
   m_Convex: 0
   m_CookingOptions: 30
-  m_Mesh: {fileID: -3807124809549596124, guid: a1cfee52fb533cf4abcba0363a1ff1df, type: 2}
---- !u!23 &1455545467
+  m_Mesh: {fileID: -2586910955040068431, guid: a1cfee52fb533cf4abcba0363a1ff1df, type: 2}
+--- !u!23 &1103682728
 MeshRenderer:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1455545464}
+  m_GameObject: {fileID: 1103682725}
   m_Enabled: 1
   m_CastShadows: 1
   m_ReceiveShadows: 1
@@ -280,16 +280,16 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
---- !u!33 &1455545468
+--- !u!33 &1103682729
 MeshFilter:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1455545464}
-  m_Mesh: {fileID: -3807124809549596124, guid: a1cfee52fb533cf4abcba0363a1ff1df, type: 2}
+  m_GameObject: {fileID: 1103682725}
+  m_Mesh: {fileID: -2586910955040068431, guid: a1cfee52fb533cf4abcba0363a1ff1df, type: 2}
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
   m_Roots:
-  - {fileID: 1279962800}
+  - {fileID: 3479368}

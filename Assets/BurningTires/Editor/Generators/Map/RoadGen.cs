@@ -62,9 +62,10 @@ namespace BurningTires.EditorTools
         // ---------------------------------------------------------------- everything
         public static void Build(Tiles t, WorldPlan p)
         {
-            T = t; P = p; W = p.W; Lamps.Clear(); WorksGen.Plan(p);
+            T = t; P = p; W = p.W; Lamps.Clear(); WorksGen.Plan(p); railEnds.Clear();
             foreach (var e in W.edges) { Surfaces(e); Markings(e); if (e.bridge) Bridge(e); Sides(e); LampRow(e); }
             foreach (var n in W.nodes) Junction(n);
+            foreach (var n in W.nodes) OuterRail(n);
             Roundabout();
         }
 
@@ -128,6 +129,55 @@ namespace BurningTires.EditorTools
         }
 
         // the whole paved outline of a junction, for the ground under it
+        // Where something may stand: not on (or within `beside` metres of) any road's lanes, nor on the paving of a junction,
+        // nor where a race cuts the corner.
+        // Every pole, tree and piece of furniture asks this: beside its own road there can be another one.
+        public static bool Free(CityLayout w, Vector3 p, float beside = 0.2f) => !w.OnLanes(p, -beside, out _) && !OnJunction(w, p, out _) && RaceLine(w, p) > 4f;
+
+        // metres to the nearest line of any race (up to 8)
+        static CityLayout linesOf; static Dictionary<Vector2Int, List<(Vector3 a, Vector3 b)>> lines; static readonly List<Vector3> turns = new List<Vector3>();
+        // near a junction where a race turns: cars run wide there, over the kerb
+        public static bool RaceTurn(CityLayout w, Vector3 p) { RaceLine(w, p); foreach (var t in turns) if ((t - p).sqrMagnitude < 45f * 45f) return true; return false; }
+        public static float RaceLine(CityLayout w, Vector3 p)
+        {
+            const float size = 16f, reach = 8f;
+            if (linesOf != w)
+            {
+                linesOf = w; lines = new Dictionary<Vector2Int, List<(Vector3, Vector3)>>(); turns.Clear();
+                foreach (var l in w.locations)
+                {
+                    if (l.plan == null || l.ev == null) continue; var route = new RaceRoute(w, l.plan, l.ev); var pts = route.points; foreach (var n in route.nodes) if (n.corner && !turns.Contains(n.node.p)) turns.Add(n.node.p);
+                    for (int i = 0; i < pts.Count; i++)
+                    {
+                        Vector3 a = pts[i], b = pts[(i + 1) % pts.Count];
+                        for (int x = Mathf.FloorToInt((Mathf.Min(a.x, b.x) - reach) / size); x <= Mathf.FloorToInt((Mathf.Max(a.x, b.x) + reach) / size); x++) for (int z = Mathf.FloorToInt((Mathf.Min(a.z, b.z) - reach) / size); z <= Mathf.FloorToInt((Mathf.Max(a.z, b.z) + reach) / size); z++) { var k = new Vector2Int(x, z); if (!lines.TryGetValue(k, out var c)) lines[k] = c = new List<(Vector3, Vector3)>(); c.Add((a, b)); }
+                    }
+                }
+            }
+            float best = reach; if (!lines.TryGetValue(new Vector2Int(Mathf.FloorToInt(p.x / size), Mathf.FloorToInt(p.z / size)), out var near)) return best;
+            foreach (var (a, b) in near) { Vector2 d = new Vector2(b.x - a.x, b.z - a.z), o = new Vector2(p.x - a.x, p.z - a.z); float t = Mathf.Clamp01(Vector2.Dot(o, d) / Mathf.Max(1e-6f, d.sqrMagnitude)); if (Mathf.Abs(Mathf.Lerp(a.y, b.y, t) - p.y) < 2.5f) best = Mathf.Min(best, (o - d * t).magnitude); }
+            return best;
+        }
+
+        static CityLayout ringsOf; static Dictionary<Vector2Int, List<(CityLayout.Node n, Vector2[] ring)>> rings;
+        public static bool OnJunction(CityLayout w, Vector3 p, out CityLayout.Node node, float inside = 0f) // inside: at least this far from the edge of the paving
+        {
+            const float size = 64f; node = null;
+            if (ringsOf != w)
+            {
+                ringsOf = w; rings = new Dictionary<Vector2Int, List<(CityLayout.Node, Vector2[])>>();
+                foreach (var n in w.nodes)
+                {
+                    var ring = Outline(w, n).ToArray(); if (ring.Length < 3) continue; Vector2 lo = ring[0], hi = ring[0]; foreach (var q in ring) { lo = Vector2.Min(lo, q); hi = Vector2.Max(hi, q); }
+                    for (int i = Mathf.FloorToInt(lo.x / size); i <= Mathf.FloorToInt(hi.x / size); i++) for (int j = Mathf.FloorToInt(lo.y / size); j <= Mathf.FloorToInt(hi.y / size); j++) { var k = new Vector2Int(i, j); if (!rings.TryGetValue(k, out var l)) rings[k] = l = new List<(CityLayout.Node, Vector2[])>(); l.Add((n, ring)); }
+                }
+            }
+            float Edge(Vector2[] ring) { float d = float.MaxValue; var c = new Vector2(p.x, p.z); for (int i = 0, j = ring.Length - 1; i < ring.Length; j = i++) { Vector2 u = ring[j], v = ring[i] - u; d = Mathf.Min(d, (u + v * Mathf.Clamp01(Vector2.Dot(c - u, v) / Mathf.Max(1e-6f, v.sqrMagnitude)) - c).magnitude); } return d; }
+            if (!rings.TryGetValue(new Vector2Int(Mathf.FloorToInt(p.x / size), Mathf.FloorToInt(p.z / size)), out var near)) return false;
+            foreach (var (n, ring) in near) if (Mathf.Abs(n.p.y - p.y) < 2.5f && CityLayout.Inside(ring, p.x, p.z) && w.BlockAt(p.x, p.z) == null && (inside <= 0f || Edge(ring) > inside)) { node = n; return true; }
+            return false;
+        }
+
         public static List<Vector2> Outline(CityLayout w, CityLayout.Node n)
         {
             var l = n.edges.FindAll(i => !w.edges[i].Sky); var r = new List<Vector2>(); if (l.Count < 2) return r;
@@ -220,14 +270,48 @@ namespace BurningTires.EditorTools
                 Cuts(e, 0f, e.len, (a, b, m) => { float t = Bend(e, (a + b) * 0.5f, 26f); if (t < 9f) return; var mk = T.At("Prop", m.x, m.z); for (int sd = -1; sd <= 1; sd += 2) for (float s = a; s < b - 0.1f; s += 1.5f) { mk.tint = ((int)(s / 1.5f) & 1) == 0 ? BuildingGen.Paint("#c4231c", 0.45f) : BuildingGen.Paint("#e9e7e0", 0.45f); if (sd > 0) Ribbon(mk, 0, e, h - 0.1f, h + 1f, s, Mathf.Min(b, s + 1.5f), 0.04f, 4f, false, -0.05f); else Ribbon(mk, 0, e, -h - 1f, -h + 0.1f, s, Mathf.Min(b, s + 1.5f), 0.09f, 4f, false, 0.05f); } mk.tint = Color.white; }, 12f);
             // guard rails where the land falls away beside a country road, and along the motorway
             if (e.kind != RoadKind.Country && e.kind != RoadKind.Motorway || e.bridge && e.len < 30f) return;
+            // another road joins there; along the edge of the paving the rail goes on, or cars catch its open end
             for (int sd = -1; sd <= 1; sd += 2)
                 for (float s = s0 + 2f; s + 4f < s1; s += 4f)
                 {
-                    if (Over(e, s + 2f)) continue; float o = h + (e.kind == RoadKind.Motorway ? 0.5f : 0.9f); var p = e.At(s + 2f, sd * o); var q = e.At(s + 2f, sd * (o + 9f)); var q2 = e.At(s + 2f, sd * (o + 20f)); bool steep = P.LandHeight(q.x, q.z) < p.y - 2.4f || P.LandHeight(q2.x, q2.z) < p.y - 6f; bool curve = e.kind == RoadKind.Country && Bend(e, s, 30f) > 24f; if (!(e.kind == RoadKind.Motorway || steep || curve && P.LandHeight(q2.x, q2.z) < p.y - 2f)) continue;
-                    var a = e.At(s, sd * o); var b = e.At(s + 4f, sd * o); a.y -= 0.12f; b.y -= 0.12f; var d = b - a; CityDetailGen.Place("GuardRail", GuardRail, (a + b) * 0.5f, Quaternion.LookRotation(d) * Quaternion.Euler(0, sd > 0 ? -90f : 90f, 0), new Vector3(d.magnitude / 4f, 1, 1), false);
-                    var c = T.At("Solid", p.x, p.z); c.Box(0, (a + b) * 0.5f + Vector3.up * 0.5f, new Vector3(0.12f, 0.9f, d.magnitude + 0.05f), 1f, Quaternion.LookRotation(d));
+                    if (Over(e, s + 2f)) continue; float o = h + (e.kind == RoadKind.Motorway ? 0.5f : 0.9f); var p = e.At(s + 2f, sd * o); var q = e.At(s + 2f, sd * (o + 9f)); var q2 = e.At(s + 2f, sd * (o + 20f)); bool steep = P.LandHeight(q.x, q.z) < p.y - 2.4f || P.LandHeight(q2.x, q2.z) < p.y - 6f; bool curve = e.kind == RoadKind.Country && Bend(e, s, 30f) > 24f; if (!(e.kind == RoadKind.Motorway || steep || curve && P.LandHeight(q2.x, q2.z) < p.y - 2f)) continue; if (Blocks(p) || Blocks(e.At(s, sd * o)) || Blocks(e.At(s + 4f, sd * o))) continue;
+                    Beam(e.At(s, sd * o), e.At(s + 4f, sd * o), sd > 0); if (s < e.trimA + 9f) railEnds.Add((e.id, sd, true)); if (s + 4f > e.len - e.trimB - 9f) railEnds.Add((e.id, sd, false));
                 }
         }
+
+        static bool Blocks(Vector3 p) => W.OnLanes(p, -0.2f, out _) || OnJunction(W, p, out _, 0.9f);
+
+        // one length of guard rail; right: it stands to the right of a -> b
+        static void Beam(Vector3 a, Vector3 b, bool right)
+        {
+            a.y -= 0.12f; b.y -= 0.12f; var d = b - a; var m = (a + b) * 0.5f; CityDetailGen.Place("GuardRail", GuardRail, m, Quaternion.LookRotation(d) * Quaternion.Euler(0, right ? -90f : 90f, 0), new Vector3(d.magnitude / 4f, 1, 1), false);
+            T.At("Solid", m.x, m.z).Box(0, m + Vector3.up * 0.5f, new Vector3(0.12f, 0.9f, d.magnitude + 0.05f), 1f, Quaternion.LookRotation(d));
+        }
+
+        // Where two roads with rails meet and no third one leaves between them, the rail goes on round the
+        // outside of the junction: a car that runs wide would catch the open end and stay in the gap.
+        static readonly HashSet<(int edge, int side, bool atA)> railEnds = new HashSet<(int, int, bool)>();
+        static void OuterRail(CityLayout.Node n)
+        {
+            var l = n.edges.FindAll(i => !W.edges[i].Sky); if (l.Count < 2) return;
+            Vector2 Out(E e) => e.a == n.id ? e.Dir(Mathf.Min(12f, e.len * 0.5f)) : -e.Dir(Mathf.Max(e.len - 12f, e.len * 0.5f));
+            l.Sort((x, y) => { var p = Out(W.edges[x]); var q = Out(W.edges[y]); return Mathf.Atan2(p.y, p.x).CompareTo(Mathf.Atan2(q.y, q.x)); });
+            for (int i = 0; i < l.Count; i++)
+            {
+                var a = W.edges[l[i]]; var b = W.edges[l[(i + 1) % l.Count]]; bool ao = a.a == n.id, bo = b.a == n.id; float ang = Vector2.SignedAngle(Out(a), Out(b)); if (ang < 0f) ang += 360f;
+                if (ang < 140f || !railEnds.Contains((a.id, ao ? -1 : 1, ao)) || !railEnds.Contains((b.id, bo ? 1 : -1, bo))) continue;
+                // the edge of the paving, moved outwards, without the ends where the roads' own rails stand
+                var c = Corner(n, a, b, Out(a), Out(b)); c.RemoveAt(0); c.RemoveAt(c.Count - 1); float total = 0f; for (int k = 1; k < c.Count; k++) total += (c[k] - c[k - 1]).magnitude; if (total < 10f) continue;
+                Vector3 On(float s) { int k = 1; while (k < c.Count - 1 && s > (c[k] - c[k - 1]).magnitude) { s -= (c[k] - c[k - 1]).magnitude; k++; } var d = c[k] - c[k - 1]; return c[k - 1] + d * (s / Mathf.Max(1e-4f, d.magnitude)); }
+                Vector3 Rail(float s) { var d = On(Mathf.Min(total, s + 1.5f)) - On(Mathf.Max(0f, s - 1.5f)); var r = new Vector3(d.z, 0f, -d.x).normalized; if (Vector3.Dot(r, On(s) - n.p) < 0f) r = -r; return On(s) + r * Mathf.Lerp(a.kind == RoadKind.Motorway ? 0.5f : 0.9f, b.kind == RoadKind.Motorway ? 0.5f : 0.9f, s / total); }
+                int pieces = Mathf.Max(1, Mathf.RoundToInt((total - 8f) / 4f)); for (int k = 0; k < pieces; k++)
+                {
+                    var u = Rail(4f + (total - 8f) * k / pieces); var v = Rail(4f + (total - 8f) * (k + 1) / pieces); if (Blocks(u) || Blocks(v) || (v - u).sqrMagnitude < 0.04f) continue; Beam(u, v, Vector3.Dot(new Vector3(v.z - u.z, 0f, u.x - v.x), (u + v) * 0.5f - n.p) > 0f); outer++;
+                }
+            }
+            if (n.id == W.nodes.Count - 1) Debug.Log($"[BurningTires] guard rail round the outside of junctions: {outer} lengths");
+        }
+        static int outer;
 
         // a steel beam on posts, 4 m long, its face toward +z
         static MeshBuilder GuardRail()
@@ -276,7 +360,9 @@ namespace BurningTires.EditorTools
                 // piers
                 float gap = sky ? 34f : 26f; for (float s = r0 + gap * 0.5f; s < r1 - 6f; s += gap)
                 {
-                    float at = s; if (sky) { if (Clear(at) < 3.2f) continue; bool free = false; for (int k = 0; k < 7 && !free; k++) { at = s + (k % 2 == 0 ? 1 : -1) * k * 4f; var q = e.At(at); free = true; foreach (var n in W.nodes) if (n.edges.Count > 2 && (new Vector2(n.p.x - q.x, n.p.z - q.z)).magnitude < n.r + 9f) { free = false; break; } if (free && W.Nearest(q.x, q.z, out var hit, 60f, 0f, x => !x.Sky && x.kind != RoadKind.Boulevard) && hit.dist < hit.edge.w * 0.5f + 2f) free = false; } if (!free) continue; }
+                    float at = s; if (sky) { if (Clear(at) < 3.2f) continue; bool free = false; for (int k = 0; k < 7 && !free; k++) { at = s + (k % 2 == 0 ? 1 : -1) * k * 4f; var q = e.At(at); free = true; foreach (var n in W.nodes) if (n.edges.Count > 2 && (new Vector2(n.p.x - q.x, n.p.z - q.z)).magnitude < n.r + 9f) { free = false; break; } if (free && W.Nearest(q.x, q.z, out var hit, 60f, 0f, x => !x.Sky && x.kind != RoadKind.Boulevard) && hit.dist < hit.edge.w * 0.5f + 2f) free = false;
+                        // on a boulevard only its middle is free
+                        if (free && (!Free(W, new Vector3(q.x, 0f, q.z), 0.5f) || W.Nearest(q.x, q.z, out var bl, 60f, 0f, x => !x.Sky) && bl.edge.kind == RoadKind.Boulevard && bl.dist > 1.7f && bl.dist < bl.edge.w * 0.5f + 2f)) free = false; } if (!free) continue; }
                     var p = e.At(at); var d = e.Dir(at); var rot = Quaternion.LookRotation(new Vector3(d.x, 0, d.y)); float top = p.y - thick, bot = sky ? 0f : P.LandHeight(p.x, p.z) - 1.5f; if (top - bot < 1.2f) continue; var mb = T.At("Road", p.x, p.z);
                     if (sky || e.w < 15f) { mb.Box(Concrete, new Vector3(p.x, (top + bot) * 0.5f - 0.4f, p.z), new Vector3(3.0f, top - bot - 0.8f, 1.7f), 0.25f, rot); mb.Box(Concrete, new Vector3(p.x, top - 0.45f, p.z), new Vector3(h * 2f - 0.6f, 0.9f, 2.1f), 0.25f, rot); }
                     else { foreach (float o in new[] { -h * 0.6f, h * 0.6f }) { var q = e.At(at, o); mb.Box(Concrete, new Vector3(q.x, (top + bot) * 0.5f - 0.4f, q.z), new Vector3(1.8f, top - bot - 0.8f, 1.8f), 0.25f, rot); } mb.Box(Concrete, new Vector3(p.x, top - 0.45f, p.z), new Vector3(h * 2f, 0.9f, 2.2f), 0.25f, rot); }
@@ -297,11 +383,15 @@ namespace BurningTires.EditorTools
         {
             if (e.kind == RoadKind.Dirt || e.kind == RoadKind.Country || e.kind == RoadKind.Runway) return; bool city = CityLayout.Urban(e.region), burb = e.region == Region.Suburbs || e.region == Region.Uptown; if (!city && !burb && e.kind != RoadKind.Motorway && e.kind != RoadKind.Track) return;
             float gap = e.kind == RoadKind.Lane ? 30f : e.kind == RoadKind.Motorway ? 58f : burb ? 52f : 46f, s0 = e.trimA + 9f, s1 = e.len - e.trimB - 6f; float h = e.Sky ? 6.1f : e.w * 0.5f; int k = 0;
-            for (float s = s0; s < s1; s += gap, k++)
+            for (float s2 = s0; s2 < s1; s2 += gap, k++)
                 foreach (int sd in new[] { -1, 1 })
                 {
+                    float s = s2;
                     if ((burb || e.kind == RoadKind.Lane || e.kind == RoadKind.Track) && (k & 1) == (sd > 0 ? 1 : 0)) continue; if (e.Sky && e.At(s).y < 2f || WorksGen.Inside(e, s, 6f)) continue; bool over = !e.Sky && Over(e, s);
-                    float off = e.Sky || over ? h + 0.25f : e.kind == RoadKind.Motorway || e.kind == RoadKind.Track ? h + 1.5f : h + 0.9f; var p = e.At(s, sd * off); p.y += e.Sky || over ? 1f : e.kind == RoadKind.Motorway || e.kind == RoadKind.Track ? -0.15f : CityLayout.Urban(e.region) ? CityLayout.Curb : 0.13f; var d = e.Dir(s) * sd; float yaw = Mathf.Atan2(-d.y, d.x) * Mathf.Rad2Deg; // the arm points at the road
+                    float off = e.Sky || over ? h + 0.25f : e.kind == RoadKind.Motorway || e.kind == RoadKind.Track ? h + 1.5f : h + 0.9f;
+                    // where another road runs into this one, the lamp moves along the kerb, or there is none
+                    bool free = false; foreach (float m in new[] { 0f, 3f, -3f, 6f, -6f, 9f, -9f, 12f, -12f }) { float t = s2 + m; if (t < s0 || t > s1 || m != 0f && (WorksGen.Inside(e, t, 6f) || !e.Sky && Over(e, t) != over)) continue; if (Free(W, e.At(t, sd * off))) { s = t; free = true; break; } } if (!free) continue;
+                    var p = e.At(s, sd * off); p.y += e.Sky || over ? 1f : e.kind == RoadKind.Motorway || e.kind == RoadKind.Track ? -0.15f : CityLayout.Urban(e.region) ? CityLayout.Curb : 0.13f; var d = e.Dir(s) * sd; float yaw = Mathf.Atan2(-d.y, d.x) * Mathf.Rad2Deg; // the arm points at the road
                     bool old = e.region == Region.OldTown || burb; WorldGen.Lamp(p, yaw, old ? 1 : 0, e.At(s, sd * (off - 3.8f)), T);
                 }
         }

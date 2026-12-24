@@ -11,7 +11,7 @@ namespace BurningTires.EditorTools
     // noise; forests, scrub and grass grow by region.
     public static class TerrainGen
     {
-        const float Size = 12000f, Base = -20f, Height = 640f;
+        public const float Size = 12000f, Base = -20f, Height = 640f;
         const int Res = 4097, SplatRes = 2048, GrassRes = 2048;
         const string Dir = GenAssets.Root + "/Terrain";
         static float Smooth(float a, float b, float x) => WorldPlan.Smooth(a, b, x);
@@ -35,6 +35,7 @@ namespace BurningTires.EditorTools
                     if (e.kind == RoadKind.Runway || e.kind == RoadKind.Track) t = Smooth(edge + 14f, edge + 14f + L * 1.6f, h.dist);
                     land = Mathf.Lerp(road, land, t);
                 }
+                else land = Mathf.Min(land, h.p.y - 0.34f + 1.3f * Mathf.Max(0f, h.dist - edge)); // but it never rises above the road: a cliff beside it is cut back
                 // the paving of a junction reaches past the roads themselves: keep the ground below all of it
                 foreach (bool atA in new[] { true, false })
                 {
@@ -103,7 +104,7 @@ namespace BurningTires.EditorTools
                     default: continue;
                 }
                 float nxz = (x + Size / 2) / Size, nz = (z + Size / 2) / Size, h = data.GetInterpolatedHeight(nxz, nz) + Base; if (h < 0.6f && reg != Region.Downtown && reg != Region.OldTown && reg != Region.Industrial || h > 330f || data.GetSteepness(nxz, nz) > (kind == 6 ? 40f : 33f)) continue; if (P.Shore(x, z) < 130f || P.RiverDist(x, z, out float ral) < P.RiverHalf(ral) + 9f || new Vector2(x - W.lake.x, z - W.lake.z).magnitude < W.lakeR * 1.32f) continue;
-                if (inside) { if (W.BlockAt(x, z) != null || W.Nearest(x, z, out var hit, 60f) && hit.dist < hit.edge.w * 0.5f + (hit.edge.kind == RoadKind.Track || hit.edge.kind == RoadKind.Runway ? 34f : kind >= 5 && kind <= 6 ? 4.5f : 6.5f) || SceneryGen.Occupied(x, z, 2.4f)) continue; }
+                if (inside) { if (W.BlockAt(x, z) != null || W.Nearest(x, z, out var hit, 60f) && hit.dist < hit.edge.w * 0.5f + (hit.edge.kind == RoadKind.Track || hit.edge.kind == RoadKind.Runway ? 34f : kind >= 5 && kind <= 6 ? 4.5f : 6.5f) || SceneryGen.Occupied(x, z, 2.4f) || !RoadGen.Free(W, new Vector3(x, h, z), 4.5f)) continue; }
                 trees.Add(new TreeInstance { position = new Vector3(nxz, (h - Base - 0.12f) / Height, nz), prototypeIndex = kind, widthScale = s, heightScale = s * (0.9f + Rn() * 0.25f), rotation = Rn() * 6.2832f, color = Color.white, lightmapColor = Color.white });
             }
             data.SetTreeInstances(trees.ToArray(), false);

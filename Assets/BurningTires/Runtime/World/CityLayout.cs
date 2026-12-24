@@ -190,6 +190,33 @@ namespace BurningTires.World
             return hit.edge != null && hit.dist <= maxDist;
         }
 
+        // on the lanes of any road at about this height, at least `inside` metres from its edge (less than 0: beside it); medians do not count,
+        // and neither does a pavement that rounds the corner at a road's end
+        public bool OnLanes(Vector3 p, float inside, out Hit hit)
+        {
+            hit = default; float deepest = inside; bool pavement = BlockAt(p.x, p.z) != null; var near = new Dictionary<int, Hit>(); // the nearest place on each road
+            int cx = Mathf.FloorToInt(p.x / Cell), cz = Mathf.FloorToInt(p.z / Cell), r = inside < 0f ? 1 : 0;
+            for (int i = -r; i <= r; i++) for (int j = -r; j <= r; j++)
+            {
+                if (!segs.TryGetValue(Key(cx + i, cz + j), out var l)) continue;
+                foreach (int v in l)
+                {
+                    var e = edges[v >> 12]; int k = v & 4095; Vector3 a = e.pts[k], b = e.pts[k + 1]; float dx = b.x - a.x, dz = b.z - a.z;
+                    float t = Mathf.Clamp01(((p.x - a.x) * dx + (p.z - a.z) * dz) / Mathf.Max(1e-6f, dx * dx + dz * dz)); var q = Vector3.Lerp(a, b, t);
+                    float d = Mathf.Sqrt((q.x - p.x) * (q.x - p.x) + (q.z - p.z) * (q.z - p.z)); if (Mathf.Abs(q.y - p.y) > 2.5f || near.TryGetValue(e.id, out var had) && had.dist <= d) continue;
+                    near[e.id] = new Hit { edge = e, s = e.cum[k] + (e.cum[k + 1] - e.cum[k]) * t, p = q, dist = d };
+                }
+            }
+            foreach (var h in near.Values)
+            {
+                var e = h.edge; float depth = (e.Sky ? Mathf.Min(6.1f, e.w * 0.5f) : e.w * 0.5f) - h.dist, middle = e.kind == RoadKind.Boulevard ? 2.7f : e.kind == RoadKind.Motorway ? 0.8f : 0f; if (depth <= deepest) continue;
+                if (h.dist < middle && h.s > e.trimA + 4f && h.s < e.len - e.trimB - 4f) continue;
+                if (pavement && (h.s < e.trimA + 2f || h.s > e.len - e.trimB - 2f)) continue;
+                deepest = depth; hit = h;
+            }
+            return hit.edge != null;
+        }
+
         public static bool Inside(Vector2[] p, float x, float z)
         {
             bool o = false;

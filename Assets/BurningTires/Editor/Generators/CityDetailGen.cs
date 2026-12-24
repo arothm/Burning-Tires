@@ -418,6 +418,10 @@ namespace BurningTires.EditorTools
         public static void Furnish(L W)
         {
             var r = new Rng(4711); float cy = L.Curb;
+            // nothing stands where another road crosses the pavement
+            bool Free(Vector3 p) => RoadGen.Free(W, p, 0.1f);
+            void Near(string name, Func<MeshBuilder> make, Vector3 p, float yaw, Vector3 solid = default, float back = 0f) { if (!Free(p) || solid.y > 0f && RoadGen.RaceTurn(W, p)) return; CityDetailGen.Near(name, make, p, yaw); if (solid.y > 0f) Solid(p - Quaternion.Euler(0, yaw, 0) * Vector3.forward * back, yaw, solid); }
+            void Loose(int i, Vector3 p, float yaw) { if (Free(p)) CityDetailGen.Loose(i, p, yaw); }
             foreach (var b in W.blocks)
             {
                 if (b.use == BlockUse.Water || b.use == BlockUse.Yard) continue;
@@ -435,40 +439,42 @@ namespace BurningTires.EditorTools
                     var p0 = At(a, 1f, out float face, out float bend); if (bend > 8f) continue; if (NearLamp(p0)) continue; float u = r.Next(); Vector3 P(float o) => At(a, o, out _, out _); Vector3 Q(float da, float o) => At(a + da, o, out _, out _);
                     if (park) { if (u < 0.2f) Loose(1, P(3.4f), face); else if (u < 0.28f) Loose(0, P(0.8f), face); continue; }
                     if (outer) { if (u < 0.08f) Loose(0, P(0.7f), face); else if (u < 0.16f) Loose(6, P(0.4f), face); else if (u < 0.2f) Loose(5, P(1.9f), face + 90f); else if (u < 0.24f) Loose(4, P(1.5f), face); continue; }
-                    if (u < 0.025f) { int poster = r.Int(3) * 7; Near("Shelter" + poster, () => Shelter(poster), P(1.25f), face); Solid(P(1.25f) - Quaternion.Euler(0, face, 0) * Vector3.forward * 0.65f, face, new Vector3(4f, 2.4f, 0.12f)); a += 5f; }
+                    if (u < 0.025f) { int poster = r.Int(3) * 7; Near("Shelter" + poster, () => Shelter(poster), P(1.25f), face, new Vector3(4f, 2.4f, 0.12f), 0.65f); a += 5f; }
                     else if (u < 0.11f) Loose(0, P(0.95f), face);
                     else if (u < 0.17f) { Loose(2 + r.Int(2), P(0.95f), face + 180f); if (r.Next() < 0.6f) Loose(2 + r.Int(2), Q(0.62f, 0.95f), face + 180f); }
                     else if (u < 0.25f) Loose(1, P(1.35f), face + 180f);
                     else if (u < 0.29f) Loose(7, P(0.6f), face);
-                    else if (u < 0.40f) { Near("Planter", Planter, P(1f), face); Solid(P(1f), face, new Vector3(1.5f, 0.6f, 0.62f)); }
+                    else if (u < 0.40f) Near("Planter", Planter, P(1f), face, new Vector3(1.5f, 0.6f, 0.62f));
                     else if (u < (centre ? 0.48f : 0.42f)) { for (int k = 0; k < 4; k++) Loose(6, Q((k - 1.5f) * 1.5f, 0.45f), face); a += 3f; }
                     else if (u < 0.53f) Near("BikeRack", () => BikeRack(new Rng(77)), P(1.2f), face);
-                    else if (u < 0.57f) { Near("Cabinet", Cabinet, P(0.85f), face + 180f); Solid(P(0.85f), face, new Vector3(1.2f, 1.4f, 0.45f)); }
-                    else if (u < 0.61f) { Near("PostBox", PostBox, P(0.9f), face + 180f); Solid(P(0.9f), face, new Vector3(0.5f, 1.4f, 0.46f)); }
+                    else if (u < 0.57f) Near("Cabinet", Cabinet, P(0.85f), face + 180f, new Vector3(1.2f, 1.4f, 0.45f));
+                    else if (u < 0.61f) Near("PostBox", PostBox, P(0.9f), face + 180f, new Vector3(0.5f, 1.4f, 0.46f));
                     else if (u < 0.78f) { for (int k = 0; k < 3; k++) { var m = At(a + k * 5.5f, 0.5f, out float f2, out float b2); if (b2 < 8f && !NearLamp(m)) Near("Meter", Meter, m, f2 + 180f); } }
                     else if (u < 0.83f) Loose(4, P(1f), face);
                     else if (u < 0.9f) Loose(5, P(4.1f), face + 90f);
                     else if (b.core < 0.8f && r.Next() < 0.6f) Trees.City(P(1.5f), r, false, tiles);
                 }
-                for (float a = 9f + r.Next() * 8f; a < per - 5f; a += 26f + r.Next() * 12f) { var p = At(a, -0.3f, out float f, out float bend); p.y = 0.013f; if (bend < 5f) Near("Drain", Drain, p, f); }
+                for (float a = 9f + r.Next() * 8f; a < per - 5f; a += 26f + r.Next() * 12f) { var p = At(a, -0.3f, out float f, out float bend); p.y = 0.013f; if (bend < 5f) CityDetailGen.Near("Drain", Drain, p, f); }
             }
             foreach (var e in W.edges)
             {
                 if (e.Sky || !L.Urban(e.region)) continue;
-                for (float s = e.trimA + 8f + r.Next() * 20f; s < e.len - e.trimB - 6f; s += 30f + r.Next() * 34f) { if (e.bridge) break; var p = e.At(s, (r.Next() < 0.5f ? -1 : 1) * e.w * (0.16f + 0.1f * r.Next())); if (Mathf.Abs(p.y) < 0.01f) Near("Manhole", Manhole, p + Vector3.up * 0.013f, 0f); }
+                for (float s = e.trimA + 8f + r.Next() * 20f; s < e.len - e.trimB - 6f; s += 30f + r.Next() * 34f) { if (e.bridge) break; var p = e.At(s, (r.Next() < 0.5f ? -1 : 1) * e.w * (0.16f + 0.1f * r.Next())); if (Mathf.Abs(p.y) < 0.01f) CityDetailGen.Near("Manhole", Manhole, p + Vector3.up * 0.013f, 0f); }
                 // signals: on the far right corner of each approach
                 foreach (bool atB in new[] { false, true })
                 {
                     var n = W.nodes[atB ? e.b : e.a]; if (!n.signal || e.kind < RoadKind.Street || e.kind > RoadKind.Motorway) continue; float s = atB ? e.len - e.trimB + 1f : e.trimA - 1f; int dir = atB ? 1 : -1; s = Mathf.Clamp(s - dir * 2.4f, 1f, e.len - 1f);
-                    var p = e.At(s, dir * (e.w * 0.5f + 0.95f)); p.y += L.Curb; var d = e.Dir(s) * dir; float yaw = Mathf.Atan2(-d.y, d.x) * Mathf.Rad2Deg; // the arm reaches over the road, to the left of the traffic
-                    Near("Signal", Signal, p, yaw); Solid(p, 0, new Vector3(0.26f, 5f, 0.26f)); var h = p + Quaternion.Euler(0, yaw, 0) * new Vector3(0, 8.3f, 2.85f); RoadGen.Lamps.Add(new Vector4(h.x, h.y, h.z, yaw));
+                    // where another road's paving is there, it moves back along the approach, else to the left side, else there is none
+                    int side = 0; float from = s; foreach (int sd in new[] { 1, -1 }) { for (float m = 0f; m <= 24f && side == 0; m += 2f) { float t = from - dir * m; if (t < 1f || t > e.len - 1f) break; var q = e.At(t, sd * dir * (e.w * 0.5f + 0.95f)); if (RoadGen.Free(W, q) && (m == 0f && sd > 0 || !NearLamp(q))) { s = t; side = sd; } } if (side != 0) break; } if (side == 0) continue;
+                    var p = e.At(s, side * dir * (e.w * 0.5f + 0.95f)); p.y += L.Curb; var d = e.Dir(s) * dir * side; float yaw = Mathf.Atan2(-d.y, d.x) * Mathf.Rad2Deg; // the arm reaches over the road, to the left of the traffic
+                    CityDetailGen.Near("Signal", Signal, p, yaw); Solid(p, 0, new Vector3(0.26f, 5f, 0.26f)); var h = p + Quaternion.Euler(0, yaw, 0) * new Vector3(0, 8.3f, 2.85f); RoadGen.Lamps.Add(new Vector4(h.x, h.y, h.z, yaw));
                 }
             }
             // small roadworks: a few cones at the kerb
             for (int k = 0; k < 60; k++)
             {
                 var e = W.edges[r.Int(W.edges.Count)]; if (e.Sky || e.bridge || !L.Urban(e.region) || e.len < 60f || e.kind == RoadKind.Lane) continue; float s = e.len * r.Range(0.35f, 0.55f);
-                for (int i = 0; i < 5; i++) Loose(8, e.At(s + i * 1.4f, e.w * 0.5f - 0.7f - (i == 0 || i == 4 ? 0f : 1f)) + Vector3.up * 0.012f, r.Next() * 90f);
+                for (int i = 0; i < 5; i++) CityDetailGen.Loose(8, e.At(s + i * 1.4f, e.w * 0.5f - 0.7f - (i == 0 || i == 4 ? 0f : 1f)) + Vector3.up * 0.012f, r.Next() * 90f);
             }
         }
 

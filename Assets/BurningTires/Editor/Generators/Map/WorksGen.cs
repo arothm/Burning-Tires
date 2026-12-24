@@ -100,7 +100,8 @@ namespace BurningTires.EditorTools
             var e = t.e; float deep = 0f; for (float s = t.a; s <= t.b; s += 4f) deep = Mathf.Max(deep, Depth(e, s)); float half = Mathf.Min(68f, hw + 9f + deep * 1.75f); int nu = Mathf.CeilToInt(half * 2f / 4f), ns = Mathf.CeilToInt((t.b - t.a) / 4f); int sub = e.region == Region.Canyon ? 1 : e.region == Region.Highlands ? 0 : 2; float tile = sub == 0 ? 6f : sub == 1 ? 11f : 9f;
             Vector3 At(int i, int j)
             {
-                float s = Mathf.Lerp(t.a + 0.3f, t.b - 0.3f, Mathf.Clamp01(j / (float)ns)), u = Mathf.Lerp(-half, half, i / (float)nu); var p = e.At(s, u); float y = e.At(s).y + Shell + 0.7f * Mathf.Min(s - t.a, t.b - s); return new Vector3(p.x, Mathf.Min(P.LandHeight(p.x, p.z) + 0.12f, y) - 1.6f * Smooth(half - 7f, half, Mathf.Abs(u)), p.z);
+                float s = Mathf.Lerp(t.a + 0.3f, t.b - 0.3f, Mathf.Clamp01(j / (float)ns)), u = Mathf.Lerp(-half, half, i / (float)nu); var p = e.At(s, u); float y = e.At(s).y + Shell + 0.7f * Mathf.Min(s - t.a, t.b - s); float ground = Mathf.Min(P.LandHeight(p.x, p.z) + 0.12f, y), cover = e.At(s).y + Shell - 0.5f - 1.1f * Mathf.Max(0f, Mathf.Abs(u) - hw - 1f); // beside a cliff the land can lie below the vault: a bank covers it, so it never cuts through the road
+                return new Vector3(p.x, Mathf.Max(ground, cover) - 1.6f * Smooth(half - 7f, half, Mathf.Abs(u)), p.z);
             }
             var g = new Vector3[nu + 1, ns + 1]; for (int i = 0; i <= nu; i++) for (int j = 0; j <= ns; j++) g[i, j] = At(i, j);
             for (int j = 0; j < ns; j += 12)

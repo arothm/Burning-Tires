@@ -97,6 +97,7 @@ namespace BurningTires.EditorTools
 
         public static void Put(int species, int look, Vector3 p, float scale, float yaw, bool solid = true)
         {
+            if (!RoadGen.Free(WorldGen.Map, p, 0.1f)) return;
             CityDetailGen.PlaceBig($"Tree{species}_{look}", () => Model(species, look), species == TreeGen.Shrub ? 45f : 85f, p, Quaternion.Euler(0, yaw, 0), Vector3.one * scale, species == TreeGen.Shrub ? 1.2f : 15f); if (solid && species != TreeGen.Shrub) CityDetailGen.Solid(p, 0f, new Vector3(0.4f, 3f, 0.4f));
         }
 
