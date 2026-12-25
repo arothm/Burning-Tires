@@ -504,7 +504,27 @@
                 "keywordNames": "FOG_EXP REFLECTION_PROBE_ROTATION _ADDITIONAL_LIGHT_SHADOWS _CLUSTER_LIGHT_LOOP _EMISSION _FOG_ANALYTIC _LIGHT_LAYERS _REFLECTION_PROBE_ATLAS _REFLECTION_PROBE_BLENDING _REFLECTION_PROBE_BOX_PROJECTION",
                 "subShaderIndex": 0,
                 "passIndex": 1,
-                "graphicsStateInfoSet": []
+                "graphicsStateInfoSet": [
+                    {
+                        "vertexLayout": 8999184934099765759,
+                        "renderPass": 18054941987877862129,
+                        "renderState": 17259535550629827284,
+                        "subPassIndex": -1,
+                        "topology": 0,
+                        "forceCullMode": -1,
+                        "shadingRateCombinerPrimitive": 0,
+                        "shadingRateCombinerFragment": 0,
+                        "baseShadingRate": 0,
+                        "depthBias": 1.0,
+                        "slopeDepthBias": 3.0,
+                        "userBackface": false,
+                        "appBackface": false,
+                        "wireframe": false,
+                        "invertProjectionMatrix": true,
+                        "unfilterableTextureBindings": 0,
+                        "nonfilteringSamplerBindings": 0
+                    }
+                ]
             }
         },
         {
@@ -517,6 +537,21 @@
                 "shaderAssetGUID": "30885b7244b90314ab8e08e8c8860ffc",
                 "shaderAssetLocalIdentifierInFile": 4800000,
                 "keywordNames": "FOG_EXP INSTANCING_ON _ADDITIONAL_LIGHT_SHADOWS _CLUSTER_LIGHT_LOOP _FOG_ANALYTIC _MAIN_LIGHT_SHADOWS _REFLECTION_PROBE_ATLAS _REFLECTION_PROBE_BLENDING _REFLECTION_PROBE_BOX_PROJECTION",
+                "subShaderIndex": 0,
+                "passIndex": 3,
+                "graphicsStateInfoSet": []
+            }
+        },
+        {
+            "first": {
+                "serializedVersion": "2",
+                "Hash": "2121bd052ceb7a0f40f13a57af63df99"
+            },
+            "second": {
+                "shaderName": "BurningTires/Water",
+                "shaderAssetGUID": "99e030073945aa441b16f939480632fd",
+                "shaderAssetLocalIdentifierInFile": 4800000,
+                "keywordNames": "FOG_EXP _ADDITIONAL_LIGHT_SHADOWS _CLUSTER_LIGHT_LOOP _FOG_ANALYTIC _MAIN_LIGHT_SHADOWS _REFLECTION_PROBE_ATLAS _REFLECTION_PROBE_BLENDING _REFLECTION_PROBE_BOX_PROJECTION",
                 "subShaderIndex": 0,
                 "passIndex": 3,
                 "graphicsStateInfoSet": []
@@ -569,7 +604,7 @@
                         "vertexLayout": 11058196604641490679,
                         "renderPass": 16862079738348285526,
                         "renderState": 15649462741326987297,
-                        "subPassIndex": 0,
+                        "subPassIndex": -1,
                         "topology": 0,
                         "forceCullMode": -1,
                         "shadingRateCombinerPrimitive": 0,
@@ -815,20 +850,39 @@
         {
             "first": {
                 "serializedVersion": "2",
-                "Hash": "c7422e8fcaca6057e74bd0d4dd013f91"
+                "Hash": "69127c8a59234af4903a5e89bdbcb4af"
             },
             "second": {
                 "shaderName": "Universal Render Pipeline/Lit",
                 "shaderAssetGUID": "933532a4fcc9baf4fa0491de14d08ed7",
                 "shaderAssetLocalIdentifierInFile": 4800000,
-                "keywordNames": "FOG_EXP REFLECTION_PROBE_ROTATION _ADDITIONAL_LIGHT_SHADOWS _ALPHAPREMULTIPLY_ON _CLUSTER_LIGHT_LOOP _FOG_ANALYTIC _LIGHT_LAYERS _MAIN_LIGHT_SHADOWS_CASCADE _REFLECTION_PROBE_ATLAS _REFLECTION_PROBE_BLENDING _REFLECTION_PROBE_BOX_PROJECTION _SCREEN_SPACE_OCCLUSION _SHADOWS_SOFT _SURFACE_TYPE_TRANSPARENT",
+                "keywordNames": "FOG_EXP INSTANCING_ON REFLECTION_PROBE_ROTATION _ADDITIONAL_LIGHT_SHADOWS _CLUSTER_LIGHT_LOOP _EMISSION _FOG_ANALYTIC _LIGHT_LAYERS _MAIN_LIGHT_SHADOWS_CASCADE _REFLECTION_PROBE_ATLAS _REFLECTION_PROBE_BLENDING _REFLECTION_PROBE_BOX_PROJECTION _SHADOWS_SOFT",
                 "subShaderIndex": 0,
-                "passIndex": 0,
+                "passIndex": 3,
                 "graphicsStateInfoSet": [
                     {
                         "vertexLayout": 3229103130305378362,
-                        "renderPass": 2976619084253659105,
-                        "renderState": 10674684948625014834,
+                        "renderPass": 16862079738348285526,
+                        "renderState": 15649462741326987297,
+                        "subPassIndex": -1,
+                        "topology": 0,
+                        "forceCullMode": -1,
+                        "shadingRateCombinerPrimitive": 0,
+                        "shadingRateCombinerFragment": 0,
+                        "baseShadingRate": 0,
+                        "depthBias": 0.0,
+                        "slopeDepthBias": 0.0,
+                        "userBackface": false,
+                        "appBackface": false,
+                        "wireframe": false,
+                        "invertProjectionMatrix": true,
+                        "unfilterableTextureBindings": 0,
+                        "nonfilteringSamplerBindings": 0
+                    },
+                    {
+                        "vertexLayout": 3460807511446102843,
+                        "renderPass": 16862079738348285526,
+                        "renderState": 15649462741326987297,
                         "subPassIndex": -1,
                         "topology": 0,
                         "forceCullMode": -1,
@@ -1038,60 +1092,6 @@
                         "vertexLayout": 1178411232534206369,
                         "renderPass": 2976619084253659105,
                         "renderState": 6372454957218125122,
-                        "subPassIndex": 0,
-                        "topology": 0,
-                        "forceCullMode": -1,
-                        "shadingRateCombinerPrimitive": 0,
-                        "shadingRateCombinerFragment": 0,
-                        "baseShadingRate": 0,
-                        "depthBias": 0.0,
-                        "slopeDepthBias": 0.0,
-                        "userBackface": false,
-                        "appBackface": false,
-                        "wireframe": false,
-                        "invertProjectionMatrix": true,
-                        "unfilterableTextureBindings": 0,
-                        "nonfilteringSamplerBindings": 0
-                    }
-                ]
-            }
-        },
-        {
-            "first": {
-                "serializedVersion": "2",
-                "Hash": "69127c8a59234af4903a5e89bdbcb4af"
-            },
-            "second": {
-                "shaderName": "Universal Render Pipeline/Lit",
-                "shaderAssetGUID": "933532a4fcc9baf4fa0491de14d08ed7",
-                "shaderAssetLocalIdentifierInFile": 4800000,
-                "keywordNames": "FOG_EXP INSTANCING_ON REFLECTION_PROBE_ROTATION _ADDITIONAL_LIGHT_SHADOWS _CLUSTER_LIGHT_LOOP _EMISSION _FOG_ANALYTIC _LIGHT_LAYERS _MAIN_LIGHT_SHADOWS_CASCADE _REFLECTION_PROBE_ATLAS _REFLECTION_PROBE_BLENDING _REFLECTION_PROBE_BOX_PROJECTION _SHADOWS_SOFT",
-                "subShaderIndex": 0,
-                "passIndex": 3,
-                "graphicsStateInfoSet": [
-                    {
-                        "vertexLayout": 3229103130305378362,
-                        "renderPass": 16862079738348285526,
-                        "renderState": 15649462741326987297,
-                        "subPassIndex": -1,
-                        "topology": 0,
-                        "forceCullMode": -1,
-                        "shadingRateCombinerPrimitive": 0,
-                        "shadingRateCombinerFragment": 0,
-                        "baseShadingRate": 0,
-                        "depthBias": 0.0,
-                        "slopeDepthBias": 0.0,
-                        "userBackface": false,
-                        "appBackface": false,
-                        "wireframe": false,
-                        "invertProjectionMatrix": true,
-                        "unfilterableTextureBindings": 0,
-                        "nonfilteringSamplerBindings": 0
-                    },
-                    {
-                        "vertexLayout": 3460807511446102843,
-                        "renderPass": 16862079738348285526,
-                        "renderState": 15649462741326987297,
                         "subPassIndex": -1,
                         "topology": 0,
                         "forceCullMode": -1,
@@ -1232,6 +1232,41 @@
         {
             "first": {
                 "serializedVersion": "2",
+                "Hash": "bc0349ce0de7fafaa0c558c91053326d"
+            },
+            "second": {
+                "shaderName": "BurningTires/Water",
+                "shaderAssetGUID": "99e030073945aa441b16f939480632fd",
+                "shaderAssetLocalIdentifierInFile": 4800000,
+                "keywordNames": "FOG_EXP _ADDITIONAL_LIGHT_SHADOWS _CLUSTER_LIGHT_LOOP _FOG_ANALYTIC _MAIN_LIGHT_SHADOWS_CASCADE _REFLECTION_PROBE_ATLAS _REFLECTION_PROBE_BLENDING _REFLECTION_PROBE_BOX_PROJECTION _SHADOWS_SOFT",
+                "subShaderIndex": 0,
+                "passIndex": 3,
+                "graphicsStateInfoSet": [
+                    {
+                        "vertexLayout": 3229103130305378362,
+                        "renderPass": 16862079738348285526,
+                        "renderState": 15649462741326987297,
+                        "subPassIndex": 0,
+                        "topology": 0,
+                        "forceCullMode": -1,
+                        "shadingRateCombinerPrimitive": 0,
+                        "shadingRateCombinerFragment": 0,
+                        "baseShadingRate": 0,
+                        "depthBias": 0.0,
+                        "slopeDepthBias": 0.0,
+                        "userBackface": false,
+                        "appBackface": false,
+                        "wireframe": false,
+                        "invertProjectionMatrix": true,
+                        "unfilterableTextureBindings": 0,
+                        "nonfilteringSamplerBindings": 0
+                    }
+                ]
+            }
+        },
+        {
+            "first": {
+                "serializedVersion": "2",
                 "Hash": "c8a31a3d9fe195e5de0541ff6e44b660"
             },
             "second": {
@@ -1335,41 +1370,6 @@
                         "vertexLayout": 15807068410263000910,
                         "renderPass": 11153651944126498063,
                         "renderState": 17623681824384884761,
-                        "subPassIndex": 0,
-                        "topology": 0,
-                        "forceCullMode": -1,
-                        "shadingRateCombinerPrimitive": 0,
-                        "shadingRateCombinerFragment": 0,
-                        "baseShadingRate": 0,
-                        "depthBias": 0.0,
-                        "slopeDepthBias": 0.0,
-                        "userBackface": false,
-                        "appBackface": false,
-                        "wireframe": false,
-                        "invertProjectionMatrix": true,
-                        "unfilterableTextureBindings": 0,
-                        "nonfilteringSamplerBindings": 0
-                    }
-                ]
-            }
-        },
-        {
-            "first": {
-                "serializedVersion": "2",
-                "Hash": "fed372f5703293fe2c109d05e47d7d2a"
-            },
-            "second": {
-                "shaderName": "Universal Render Pipeline/Lit",
-                "shaderAssetGUID": "933532a4fcc9baf4fa0491de14d08ed7",
-                "shaderAssetLocalIdentifierInFile": 4800000,
-                "keywordNames": "FOG_EXP REFLECTION_PROBE_ROTATION _ADDITIONAL_LIGHT_SHADOWS _ALPHAPREMULTIPLY_ON _CLUSTER_LIGHT_LOOP _FOG_ANALYTIC _LIGHT_LAYERS _MAIN_LIGHT_SHADOWS _REFLECTION_PROBE_ATLAS _REFLECTION_PROBE_BLENDING _REFLECTION_PROBE_BOX_PROJECTION _SCREEN_SPACE_OCCLUSION _SURFACE_TYPE_TRANSPARENT",
-                "subShaderIndex": 0,
-                "passIndex": 0,
-                "graphicsStateInfoSet": [
-                    {
-                        "vertexLayout": 3229103130305378362,
-                        "renderPass": 2976619084253659105,
-                        "renderState": 10674684948625014834,
                         "subPassIndex": 0,
                         "topology": 0,
                         "forceCullMode": -1,
@@ -1579,7 +1579,7 @@
                         "vertexLayout": 13323905712205734607,
                         "renderPass": 16601766632021574017,
                         "renderState": 15649462741326987297,
-                        "subPassIndex": 1,
+                        "subPassIndex": -1,
                         "topology": 0,
                         "forceCullMode": -1,
                         "shadingRateCombinerPrimitive": 0,
@@ -1768,8 +1768,8 @@
                     {
                         "vertexLayout": 14009135144228644600,
                         "renderPass": 2976619084253659105,
-                        "renderState": 1698731472292646774,
-                        "subPassIndex": 0,
+                        "renderState": 9683383176710841523,
+                        "subPassIndex": -1,
                         "topology": 0,
                         "forceCullMode": -1,
                         "shadingRateCombinerPrimitive": 0,
@@ -1787,7 +1787,7 @@
                     {
                         "vertexLayout": 14009135144228644600,
                         "renderPass": 2976619084253659105,
-                        "renderState": 9683383176710841523,
+                        "renderState": 1698731472292646774,
                         "subPassIndex": -1,
                         "topology": 0,
                         "forceCullMode": -1,
@@ -1923,7 +1923,7 @@
                         "vertexLayout": 3229103130305378362,
                         "renderPass": 16601766632021574017,
                         "renderState": 15649462741326987297,
-                        "subPassIndex": -1,
+                        "subPassIndex": 0,
                         "topology": 0,
                         "forceCullMode": -1,
                         "shadingRateCombinerPrimitive": 0,
@@ -2466,7 +2466,7 @@
                         "vertexLayout": 3229103130305378362,
                         "renderPass": 16862079738348285526,
                         "renderState": 15649462741326987297,
-                        "subPassIndex": 0,
+                        "subPassIndex": -1,
                         "topology": 0,
                         "forceCullMode": -1,
                         "shadingRateCombinerPrimitive": 0,
@@ -2497,6 +2497,41 @@
                 "subShaderIndex": 0,
                 "passIndex": 3,
                 "graphicsStateInfoSet": []
+            }
+        },
+        {
+            "first": {
+                "serializedVersion": "2",
+                "Hash": "c07864ad9432fb0b1e0f43382388ee40"
+            },
+            "second": {
+                "shaderName": "Universal Render Pipeline/Lit",
+                "shaderAssetGUID": "933532a4fcc9baf4fa0491de14d08ed7",
+                "shaderAssetLocalIdentifierInFile": 4800000,
+                "keywordNames": "FOG_EXP REFLECTION_PROBE_ROTATION _ADDITIONAL_LIGHT_SHADOWS _CLUSTER_LIGHT_LOOP _FOG_ANALYTIC _LIGHT_LAYERS _MAIN_LIGHT_SHADOWS _METALLICSPECGLOSSMAP _NORMALMAP _OCCLUSIONMAP _REFLECTION_PROBE_ATLAS _REFLECTION_PROBE_BLENDING _REFLECTION_PROBE_BOX_PROJECTION _SCREEN_SPACE_OCCLUSION _SURFACE_TYPE_TRANSPARENT",
+                "subShaderIndex": 0,
+                "passIndex": 0,
+                "graphicsStateInfoSet": [
+                    {
+                        "vertexLayout": 3229103130305378362,
+                        "renderPass": 2976619084253659105,
+                        "renderState": 10674684948625014834,
+                        "subPassIndex": -1,
+                        "topology": 0,
+                        "forceCullMode": -1,
+                        "shadingRateCombinerPrimitive": 0,
+                        "shadingRateCombinerFragment": 0,
+                        "baseShadingRate": 0,
+                        "depthBias": 0.0,
+                        "slopeDepthBias": 0.0,
+                        "userBackface": false,
+                        "appBackface": false,
+                        "wireframe": false,
+                        "invertProjectionMatrix": true,
+                        "unfilterableTextureBindings": 0,
+                        "nonfilteringSamplerBindings": 0
+                    }
+                ]
             }
         },
         {
@@ -2886,7 +2921,7 @@
                         "vertexLayout": 13323905712205734607,
                         "renderPass": 16862079738348285526,
                         "renderState": 15649462741326987297,
-                        "subPassIndex": 0,
+                        "subPassIndex": -1,
                         "topology": 0,
                         "forceCullMode": -1,
                         "shadingRateCombinerPrimitive": 0,
@@ -3042,10 +3077,10 @@
                 "passIndex": 3,
                 "graphicsStateInfoSet": [
                     {
-                        "vertexLayout": 3229103130305378362,
+                        "vertexLayout": 3460807511446102843,
                         "renderPass": 16862079738348285526,
                         "renderState": 15649462741326987297,
-                        "subPassIndex": -1,
+                        "subPassIndex": 0,
                         "topology": 0,
                         "forceCullMode": -1,
                         "shadingRateCombinerPrimitive": 0,
@@ -3061,7 +3096,7 @@
                         "nonfilteringSamplerBindings": 0
                     },
                     {
-                        "vertexLayout": 3460807511446102843,
+                        "vertexLayout": 3229103130305378362,
                         "renderPass": 16862079738348285526,
                         "renderState": 15649462741326987297,
                         "subPassIndex": -1,
@@ -3083,7 +3118,7 @@
                         "vertexLayout": 8999184934099765759,
                         "renderPass": 16862079738348285526,
                         "renderState": 15649462741326987297,
-                        "subPassIndex": -1,
+                        "subPassIndex": 1,
                         "topology": 0,
                         "forceCullMode": -1,
                         "shadingRateCombinerPrimitive": 0,
@@ -3172,7 +3207,7 @@
                         "vertexLayout": 8999184934099765759,
                         "renderPass": 16601766632021574017,
                         "renderState": 15649462741326987297,
-                        "subPassIndex": 1,
+                        "subPassIndex": -1,
                         "topology": 0,
                         "forceCullMode": -1,
                         "shadingRateCombinerPrimitive": 0,
@@ -3529,6 +3564,41 @@
         {
             "first": {
                 "serializedVersion": "2",
+                "Hash": "c71c1042d701ffee490630109115b0e5"
+            },
+            "second": {
+                "shaderName": "BurningTires/Water",
+                "shaderAssetGUID": "99e030073945aa441b16f939480632fd",
+                "shaderAssetLocalIdentifierInFile": 4800000,
+                "keywordNames": "FOG_EXP _ADDITIONAL_LIGHT_SHADOWS _CLUSTER_LIGHT_LOOP _FOG_ANALYTIC _MAIN_LIGHT_SHADOWS_CASCADE _REFLECTION_PROBE_ATLAS _REFLECTION_PROBE_BLENDING _REFLECTION_PROBE_BOX_PROJECTION _SCREEN_SPACE_OCCLUSION _SHADOWS_SOFT",
+                "subShaderIndex": 0,
+                "passIndex": 0,
+                "graphicsStateInfoSet": [
+                    {
+                        "vertexLayout": 3229103130305378362,
+                        "renderPass": 16601766632021574017,
+                        "renderState": 15649462741326987297,
+                        "subPassIndex": -1,
+                        "topology": 0,
+                        "forceCullMode": -1,
+                        "shadingRateCombinerPrimitive": 0,
+                        "shadingRateCombinerFragment": 0,
+                        "baseShadingRate": 0,
+                        "depthBias": 0.0,
+                        "slopeDepthBias": 0.0,
+                        "userBackface": false,
+                        "appBackface": false,
+                        "wireframe": false,
+                        "invertProjectionMatrix": true,
+                        "unfilterableTextureBindings": 0,
+                        "nonfilteringSamplerBindings": 0
+                    }
+                ]
+            }
+        },
+        {
+            "first": {
+                "serializedVersion": "2",
                 "Hash": "ebdc8be59ea16bd1f9273292525fe9f6"
             },
             "second": {
@@ -3613,7 +3683,7 @@
                         "vertexLayout": 3460807511446102843,
                         "renderPass": 18054941987877862129,
                         "renderState": 5139698867707353204,
-                        "subPassIndex": 0,
+                        "subPassIndex": 1,
                         "topology": 0,
                         "forceCullMode": -1,
                         "shadingRateCombinerPrimitive": 0,
@@ -3648,7 +3718,7 @@
                         "vertexLayout": 13678896785387586723,
                         "renderPass": 18054941987877862129,
                         "renderState": 17259535550629827284,
-                        "subPassIndex": 0,
+                        "subPassIndex": 1,
                         "topology": 0,
                         "forceCullMode": -1,
                         "shadingRateCombinerPrimitive": 0,
@@ -3683,6 +3753,41 @@
                         "vertexLayout": 3460807511446102843,
                         "renderPass": 16601766632021574017,
                         "renderState": 15649462741326987297,
+                        "subPassIndex": -1,
+                        "topology": 0,
+                        "forceCullMode": -1,
+                        "shadingRateCombinerPrimitive": 0,
+                        "shadingRateCombinerFragment": 0,
+                        "baseShadingRate": 0,
+                        "depthBias": 0.0,
+                        "slopeDepthBias": 0.0,
+                        "userBackface": false,
+                        "appBackface": false,
+                        "wireframe": false,
+                        "invertProjectionMatrix": true,
+                        "unfilterableTextureBindings": 0,
+                        "nonfilteringSamplerBindings": 0
+                    }
+                ]
+            }
+        },
+        {
+            "first": {
+                "serializedVersion": "2",
+                "Hash": "4aadf3f80e715c1341b0b96349c58905"
+            },
+            "second": {
+                "shaderName": "Universal Render Pipeline/Lit",
+                "shaderAssetGUID": "933532a4fcc9baf4fa0491de14d08ed7",
+                "shaderAssetLocalIdentifierInFile": 4800000,
+                "keywordNames": "FOG_EXP REFLECTION_PROBE_ROTATION _ADDITIONAL_LIGHT_SHADOWS _CLUSTER_LIGHT_LOOP _FOG_ANALYTIC _LIGHT_LAYERS _MAIN_LIGHT_SHADOWS_CASCADE _REFLECTION_PROBE_ATLAS _REFLECTION_PROBE_BLENDING _REFLECTION_PROBE_BOX_PROJECTION _SCREEN_SPACE_OCCLUSION _SHADOWS_SOFT _SURFACE_TYPE_TRANSPARENT",
+                "subShaderIndex": 0,
+                "passIndex": 0,
+                "graphicsStateInfoSet": [
+                    {
+                        "vertexLayout": 3229103130305378362,
+                        "renderPass": 2976619084253659105,
+                        "renderState": 10674684948625014834,
                         "subPassIndex": -1,
                         "topology": 0,
                         "forceCullMode": -1,
@@ -3801,25 +3906,6 @@
                 "graphicsStateInfoSet": [
                     {
                         "vertexLayout": 13323905712205734607,
-                        "renderPass": 18054941987877862129,
-                        "renderState": 17259535550629827284,
-                        "subPassIndex": -1,
-                        "topology": 0,
-                        "forceCullMode": -1,
-                        "shadingRateCombinerPrimitive": 0,
-                        "shadingRateCombinerFragment": 0,
-                        "baseShadingRate": 0,
-                        "depthBias": 1.0,
-                        "slopeDepthBias": 3.0,
-                        "userBackface": false,
-                        "appBackface": false,
-                        "wireframe": false,
-                        "invertProjectionMatrix": true,
-                        "unfilterableTextureBindings": 0,
-                        "nonfilteringSamplerBindings": 0
-                    },
-                    {
-                        "vertexLayout": 8999184934099765759,
                         "renderPass": 18054941987877862129,
                         "renderState": 17259535550629827284,
                         "subPassIndex": -1,
@@ -4003,6 +4089,76 @@
                         "vertexLayout": 15807068410263000910,
                         "renderPass": 16491354994805046927,
                         "renderState": 17623681824384884761,
+                        "subPassIndex": 0,
+                        "topology": 0,
+                        "forceCullMode": -1,
+                        "shadingRateCombinerPrimitive": 0,
+                        "shadingRateCombinerFragment": 0,
+                        "baseShadingRate": 0,
+                        "depthBias": 0.0,
+                        "slopeDepthBias": 0.0,
+                        "userBackface": false,
+                        "appBackface": false,
+                        "wireframe": false,
+                        "invertProjectionMatrix": true,
+                        "unfilterableTextureBindings": 0,
+                        "nonfilteringSamplerBindings": 0
+                    }
+                ]
+            }
+        },
+        {
+            "first": {
+                "serializedVersion": "2",
+                "Hash": "5f0eaf57b1ee35241762f380ba686e48"
+            },
+            "second": {
+                "shaderName": "Universal Render Pipeline/Lit",
+                "shaderAssetGUID": "933532a4fcc9baf4fa0491de14d08ed7",
+                "shaderAssetLocalIdentifierInFile": 4800000,
+                "keywordNames": "FOG_EXP REFLECTION_PROBE_ROTATION _ADDITIONAL_LIGHT_SHADOWS _CLUSTER_LIGHT_LOOP _FOG_ANALYTIC _LIGHT_LAYERS _MAIN_LIGHT_SHADOWS_CASCADE _METALLICSPECGLOSSMAP _NORMALMAP _OCCLUSIONMAP _REFLECTION_PROBE_ATLAS _REFLECTION_PROBE_BLENDING _REFLECTION_PROBE_BOX_PROJECTION _SCREEN_SPACE_OCCLUSION _SHADOWS_SOFT _SURFACE_TYPE_TRANSPARENT",
+                "subShaderIndex": 0,
+                "passIndex": 0,
+                "graphicsStateInfoSet": [
+                    {
+                        "vertexLayout": 3229103130305378362,
+                        "renderPass": 2976619084253659105,
+                        "renderState": 10674684948625014834,
+                        "subPassIndex": -1,
+                        "topology": 0,
+                        "forceCullMode": -1,
+                        "shadingRateCombinerPrimitive": 0,
+                        "shadingRateCombinerFragment": 0,
+                        "baseShadingRate": 0,
+                        "depthBias": 0.0,
+                        "slopeDepthBias": 0.0,
+                        "userBackface": false,
+                        "appBackface": false,
+                        "wireframe": false,
+                        "invertProjectionMatrix": true,
+                        "unfilterableTextureBindings": 0,
+                        "nonfilteringSamplerBindings": 0
+                    }
+                ]
+            }
+        },
+        {
+            "first": {
+                "serializedVersion": "2",
+                "Hash": "815e074fc0b188a063fd361b230641f7"
+            },
+            "second": {
+                "shaderName": "Universal Render Pipeline/Lit",
+                "shaderAssetGUID": "933532a4fcc9baf4fa0491de14d08ed7",
+                "shaderAssetLocalIdentifierInFile": 4800000,
+                "keywordNames": "FOG_EXP REFLECTION_PROBE_ROTATION _ADDITIONAL_LIGHT_SHADOWS _CLUSTER_LIGHT_LOOP _FOG_ANALYTIC _LIGHT_LAYERS _MAIN_LIGHT_SHADOWS _REFLECTION_PROBE_ATLAS _REFLECTION_PROBE_BLENDING _REFLECTION_PROBE_BOX_PROJECTION _SCREEN_SPACE_OCCLUSION _SURFACE_TYPE_TRANSPARENT",
+                "subShaderIndex": 0,
+                "passIndex": 0,
+                "graphicsStateInfoSet": [
+                    {
+                        "vertexLayout": 3229103130305378362,
+                        "renderPass": 2976619084253659105,
+                        "renderState": 10674684948625014834,
                         "subPassIndex": 0,
                         "topology": 0,
                         "forceCullMode": -1,
@@ -4468,6 +4624,41 @@
         {
             "first": {
                 "serializedVersion": "2",
+                "Hash": "e5ef9f8cd07dfb095189ed7e3a19f5c3"
+            },
+            "second": {
+                "shaderName": "BurningTires/Water",
+                "shaderAssetGUID": "99e030073945aa441b16f939480632fd",
+                "shaderAssetLocalIdentifierInFile": 4800000,
+                "keywordNames": "FOG_EXP _ADDITIONAL_LIGHT_SHADOWS _CLUSTER_LIGHT_LOOP _FOG_ANALYTIC _MAIN_LIGHT_SHADOWS _REFLECTION_PROBE_ATLAS _REFLECTION_PROBE_BLENDING _REFLECTION_PROBE_BOX_PROJECTION _SCREEN_SPACE_OCCLUSION",
+                "subShaderIndex": 0,
+                "passIndex": 0,
+                "graphicsStateInfoSet": [
+                    {
+                        "vertexLayout": 3229103130305378362,
+                        "renderPass": 16601766632021574017,
+                        "renderState": 15649462741326987297,
+                        "subPassIndex": -1,
+                        "topology": 0,
+                        "forceCullMode": -1,
+                        "shadingRateCombinerPrimitive": 0,
+                        "shadingRateCombinerFragment": 0,
+                        "baseShadingRate": 0,
+                        "depthBias": 0.0,
+                        "slopeDepthBias": 0.0,
+                        "userBackface": false,
+                        "appBackface": false,
+                        "wireframe": false,
+                        "invertProjectionMatrix": true,
+                        "unfilterableTextureBindings": 0,
+                        "nonfilteringSamplerBindings": 0
+                    }
+                ]
+            }
+        },
+        {
+            "first": {
+                "serializedVersion": "2",
                 "Hash": "fbef69158033e980d092fca9010c802d"
             },
             "second": {
@@ -4520,7 +4711,7 @@
                         "vertexLayout": 13323905712205734607,
                         "renderPass": 2976619084253659105,
                         "renderState": 6372454957218125122,
-                        "subPassIndex": -1,
+                        "subPassIndex": 0,
                         "topology": 0,
                         "forceCullMode": -1,
                         "shadingRateCombinerPrimitive": 0,
